@@ -1,0 +1,19 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f193234761-960.jpg",
+   "files": [
+    "photo-f193234761-500.jpg",
+    "photo-f193234761-960.jpg"
+   ],
+   "id": "f193234761",
+   "alt": "Mohamed Abdel Khalek portrait in Saudi attire 2026",
+   "by": "MohamedAKN",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Mohamed_Abdel_Khalek_portrait_in_Saudi_attire_2026.jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f112410878.jpg",
+   "files": [
+    "photo-f112410878-500.jpg",
+    "photo-f112410878-960.jpg",
+    "photo-f112410878.jpg"
+   ],
+   "id": "f112410878",
+   "alt": "Learning Mathematics",
+   "by": "Preply.com Images",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Learning_Mathematics.jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

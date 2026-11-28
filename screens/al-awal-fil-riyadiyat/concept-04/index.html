@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-type="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الأول في الرياضيات: رحلة الأرقام</title>
+<meta name="description" content="دروس رياضيات مسجّلة على شكل رحلة: أربع محطات من الرابع الابتدائي حتى القدرات والتحصيلي، مع اختبارات تُصحَّح لحظة التسليم. الاشتراك عبر واتساب." data-en-content="Recorded maths lessons laid out as a journey: four stops from grade 4 to Qudurat and Tahsili, with tests marked the moment you submit. Subscribe on WhatsApp.">
+<meta name="site-kind" content="other"><meta name="page-type" content="service">
+<meta name="theme-color" content="#fff7ec">
+<meta property="og:title" content="الأول في الرياضيات: رحلة الأرقام">
+<meta property="og:description" content="أربع محطات من الابتدائي حتى القمة.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ff6b4a'/%3E%3Crect x='16' y='9' width='8' height='24' rx='4' fill='%23fff'/%3E%3Ccircle cx='20' cy='6' r='3' fill='%23ffc83d'/%3E%3C/svg%3E">
+<script>(function(){var r=document.documentElement,t,l;try{t=localStorage.getItem('awal4-theme');l=localStorage.getItem('awal4-lang')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';r.dataset.theme=t;if(l==='en'){r.lang='en';r.dir='ltr'}})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marhey:wght@500;700&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="journey.css">
+</head>
+<body>
+<!-- Concept 04 · رحلة الأرقام (the game map) · screens/al-awal-fil-riyadiyat/DECISIONS.md
+     kind: service · world (decision 9): the page is a journey; the stage picker is the map itself, four worlds on a winding road
+     the teacher (decision 6) appears as an illustrated guide: «الأوّل», a living ١ in a graduation cap, built from geometry
+     palette: cream, teal, coral, sun yellow; dark is the same map under a night sky · type: Marhey (display) + Rubik (text)
+     the maths toy: a number machine you feed and watch plot (decision 17)
+     Every figure, name, price, hour and quote is SAMPLE content (data-assumed), decision 8.
+     Standalone (decision 18), one page only (decision 14). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="guide" viewBox="0 0 120 190">
+    <ellipse cx="60" cy="182" rx="30" ry="6" style="fill:var(--shadow-soft)"/>
+    <rect x="42" y="164" width="14" height="14" rx="7" style="fill:var(--ink)"/><rect x="64" y="164" width="14" height="14" rx="7" style="fill:var(--ink)"/>
+    <path d="M40 108L18 86" style="fill:none;stroke:var(--coral);stroke-width:9;stroke-linecap:round"/>
+    <path d="M80 110L100 126" style="fill:none;stroke:var(--coral);stroke-width:9;stroke-linecap:round"/>
+    <rect x="38" y="44" width="44" height="126" rx="22" style="fill:var(--coral)"/>
+    <circle cx="51" cy="80" r="8" style="fill:#fff"/><circle cx="69" cy="80" r="8" style="fill:#fff"/>
+    <circle cx="53" cy="82" r="4" style="fill:#1c2333"/><circle cx="71" cy="82" r="4" style="fill:#1c2333"/>
+    <path d="M50 98q10 10 20 0" style="fill:none;stroke:#1c2333;stroke-width:3.5;stroke-linecap:round"/>
+    <circle cx="44" cy="95" r="4" style="fill:#ffb3a1"/><circle cx="76" cy="95" r="4" style="fill:#ffb3a1"/>
+    <rect x="46" y="38" width="28" height="12" rx="3" style="fill:var(--ink)"/>
+    <path d="M18 34L60 16L102 34L60 52Z" style="fill:var(--ink)"/>
+    <path d="M98 34v26" style="fill:none;stroke:var(--sun);stroke-width:3"/><circle cx="98" cy="62" r="5" style="fill:var(--sun)"/>
+  </symbol>
+</svg>
+<a class="skip" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
+<header class="bar">
+  <div class="wrap bar__in">
+    <a class="logo" href="#main">
+      <svg class="logo__mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" class="logo__bg"/><rect x="16" y="9" width="8" height="24" rx="4" fill="#fff"/><circle cx="20" cy="6" r="3" class="logo__dot"/></svg>
+      <span class="logo__word" data-en="Al-Awal in Maths">الأول في الرياضيات</span>
+    </a>
+    <nav class="bar__nav" aria-label="الرئيسية" data-en-aria-label="Main">
+      <a href="#map" data-en="The map">الخريطة</a>
+      <a href="#machine" data-en="Number machine">آلة الأرقام</a>
+      <a href="#guide-sec" data-en="Your guide">دليلك</a>
+      <a href="#heroes" data-en="Champions">الأبطال</a>
+      <a href="#faq" data-en="Questions">الأسئلة</a>
+    </nav>
+    <div class="bar__tools">
+      <a class="bar__plain" href="#code" data-en="I have a code">عندي كود</a>
+      <a class="bar__plain" href="#login" data-en="Log in">دخول</a>
+      <button class="tool lang-btn" type="button" aria-label="English">EN</button>
+      <button class="tool theme-btn" type="button" aria-pressed="false" aria-label="الوضع الليلي" data-en-aria-label="Night mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="btn btn--go bar__cta" href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83" data-en="Start on WhatsApp">ابدأ عبر واتساب</a>
+      <button class="tool menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="القائمة" data-en-aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </div>
+  <div class="sheet" id="sheet" hidden>
+    <a href="#map" data-en="The map">الخريطة</a><a href="#machine" data-en="Number machine">آلة الأرقام</a><a href="#guide-sec" data-en="Your guide">دليلك</a><a href="#heroes" data-en="Champions">الأبطال</a><a href="#faq" data-en="Questions">الأسئلة</a><a href="#code" data-en="I have a code">عندي كود</a><a href="#login" data-en="Log in">دخول</a>
+    <a class="btn btn--go" href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83" data-en="Start on WhatsApp">ابدأ عبر واتساب</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO: the start of the road, the guide at the bottom, the flag ١ at the top, number coins in the air -->
+  <section class="screen hero" aria-labelledby="hero-h">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <h1 id="hero-h" class="enter" style="--d:0"><span data-en="Maths as a journey:">الرياضيات رحلة:</span> <mark data-en="four stops to first place">أربع محطات إلى المركز الأول</mark></h1>
+        <p class="hero__lead enter" style="--d:1"><span data-en="From grade 4 to Qudurat and Tahsili. Every lesson is a short step, every test shows its mark on submit. A stop starts at">من الرابع الابتدائي حتى القدرات والتحصيلي. كل درس خطوة قصيرة، وكل اختبار تظهر درجته لحظة التسليم. المحطة من</span> <b data-assumed data-en="200 riyals a term.">٢٠٠ ريال للفصل.</b></p>
+        <div class="btn-row enter" style="--d:2">
+          <a class="btn btn--go btn--lg" href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83"><img src="assets/icons/whatsapp.svg" alt="" width="22" height="22"><span data-en="Start on WhatsApp">ابدأ عبر واتساب</span></a>
+          <a class="btn btn--soft btn--lg" href="#map" data-en="See the map">شاهد الخريطة</a>
+        </div>
+        <ul class="hero__chips enter" style="--d:3" data-assumed>
+          <li><b data-en="420">٤٢٠</b><span data-en="lessons">درسًا</span></li>
+          <li><b data-en="4">٤</b><span data-en="stops">محطات</span></li>
+          <li><b data-en="3,100">٣١٠٠</b><span data-en="travellers">مسافر</span></li>
+        </ul>
+      </div>
+      <div class="hero__art" aria-hidden="true">
+        <svg viewBox="0 0 600 560" dir="ltr">
+          <circle cx="470" cy="110" r="56" class="sun"/>
+          <g class="cloud"><rect x="70" y="80" width="130" height="40" rx="20"/><rect x="100" y="60" width="70" height="40" rx="20"/></g>
+          <path d="M0 470C120 400 230 430 330 380S520 300 600 330V560H0z" class="hill hill--back"/>
+          <path d="M0 520C160 470 300 500 420 450S560 420 600 430V560H0z" class="hill"/>
+          <path d="M150 200L230 70L310 200z" class="peak"/><path d="M206 108L230 70L254 108L242 104L230 116L218 104z" class="snow"/>
+          <path d="M230 70V18" class="pole"/><path d="M230 20h52l-12 14 12 14h-52z" class="flag"/><text x="252" y="41" text-anchor="middle" class="flag__n">١</text>
+          <path d="M470 520C420 470 470 430 400 400S330 330 340 290S300 230 260 205" class="road"/>
+          <path d="M470 520C420 470 470 430 400 400S330 330 340 290S300 230 260 205" class="road__dash"/>
+          <g class="coin c1"><circle cx="120" cy="300" r="26"/><text x="120" y="310" text-anchor="middle">+</text></g>
+          <g class="coin c2"><circle cx="560" cy="230" r="22"/><text x="560" y="239" text-anchor="middle">×</text></g>
+          <g class="coin c3"><circle cx="70" cy="420" r="20"/><text x="70" y="428" text-anchor="middle">÷</text></g>
+          <g class="coin c4"><circle cx="400" cy="250" r="18"/><text x="400" y="257" text-anchor="middle">=</text></g>
+          <use href="#guide" x="420" y="330" width="120" height="190" class="hero__guide"/>
+          <g class="bubble"><rect x="300" y="300" width="130" height="50" rx="16"/><path d="M400 348l10 16 4-16z"/><text x="365" y="333" text-anchor="middle" data-en="Let's go!">يلّا نبدأ!</text></g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAP: the stage picker is the road itself; each stop opens its world card -->
+  <section class="screen map-sec" id="map" aria-labelledby="map-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="map-h" data-en="The map: pick your stop">الخريطة: اختر محطتك</h2>
+        <p data-en="Each stop is a stage with its own subscription. Tap a stop to see its levels and what it opens.">كل محطة مرحلة لها اشتراكها. اضغط محطة لترى مستوياتها وما يفتحه اشتراكها.</p>
+      </div>
+      <div class="map-row">
+      <div class="map" dir="ltr">
+        <svg class="map__art" viewBox="0 0 1200 640" aria-hidden="true">
+          <circle cx="1100" cy="90" r="46" class="sun"/>
+          <g class="cloud"><rect x="560" y="60" width="150" height="44" rx="22"/><rect x="600" y="38" width="80" height="44" rx="22"/></g>
+          <path d="M0 640V360C200 300 420 380 640 330S1000 300 1200 360V640z" class="land land--back"/>
+          <path d="M0 640V470C260 430 520 520 800 470S1060 430 1200 480V640z" class="land"/>
+          <path d="M20 330L130 90L250 330z" class="peak"/><path d="M100 155L130 90L160 155L146 148L130 166L114 148z" class="snow"/>
+          <path d="M290 420L370 300L450 420z" class="peak peak--2"/><path d="M380 420Q430 300 480 420" class="hillcurve"/>
+          <path d="M470 610q40-22 80 0t80 0t80 0t80 0" class="river"/><path d="M600 588h50M600 600h50" class="bridge"/>
+          <g class="cube"><rect x="960" y="380" width="56" height="56" rx="10"/><text x="988" y="418" text-anchor="middle">١</text></g>
+          <g class="cube cube--b"><rect x="1030" y="412" width="56" height="56" rx="10"/><text x="1058" y="450" text-anchor="middle">٢</text></g>
+          <g class="cube cube--c"><rect x="995" y="322" width="56" height="56" rx="10"/><text x="1023" y="360" text-anchor="middle">٣</text></g>
+          <g class="tree"><path d="M760 400v30"/><circle cx="760" cy="388" r="20"/></g><g class="tree"><path d="M300 500v30"/><circle cx="300" cy="488" r="22"/></g><g class="tree"><path d="M1140 520v30"/><circle cx="1140" cy="508" r="18"/></g>
+          <path d="M1150 600C1060 610 1000 510 900 500S720 520 640 470S500 330 420 330S250 290 210 200S150 90 130 90" class="road"/>
+          <path d="M1150 600C1060 610 1000 510 900 500S720 520 640 470S500 330 420 330S250 290 210 200S150 90 130 90" class="road__dash"/>
+          <path d="M130 90V30" class="pole"/><path d="M130 32h50l-12 14 12 14h-50z" class="flag"/><text x="151" y="53" text-anchor="middle" class="flag__n">١</text>
+          <g class="start"><circle cx="1150" cy="600" r="14"/></g>
+        </svg>
+        <div class="stops" role="tablist" aria-label="المحطات" data-en-aria-label="Stops">
+          <button class="stop" type="button" role="tab" id="t-pri" aria-controls="p-pri" aria-selected="true" style="--x:75%;--y:78.1%"><span class="stop__n" data-en="1">١</span><span class="stop__name" data-en="Number Land">أرض الأعداد</span><span class="stop__sub" data-en="Primary">الابتدائي</span></button>
+          <button class="stop" type="button" role="tab" id="t-mid" aria-controls="p-mid" aria-selected="false" style="--x:53.3%;--y:73.4%"><span class="stop__n" data-en="2">٢</span><span class="stop__name" data-en="Equation Valley">وادي المعادلات</span><span class="stop__sub" data-en="Intermediate">المتوسط</span></button>
+          <button class="stop" type="button" role="tab" id="t-sec" aria-controls="p-sec" aria-selected="false" style="--x:35%;--y:51.6%"><span class="stop__n" data-en="3">٣</span><span class="stop__name" data-en="Function Hills">جبال الدوال</span><span class="stop__sub" data-en="Secondary">الثانوي</span></button>
+          <button class="stop" type="button" role="tab" id="t-qud" aria-controls="p-qud" aria-selected="false" style="--x:17.5%;--y:31.3%"><span class="stop__n" data-en="4">٤</span><span class="stop__name" data-en="The Summit">القمة</span><span class="stop__sub" data-en="Qudurat and Tahsili">القدرات والتحصيلي</span></button>
+        </div>
+      </div>
+      <div class="worlds">
+      <div class="world" id="p-pri" role="tabpanel" aria-labelledby="t-pri">
+        <div class="world__head"><h3 data-en="Number Land · grades 4 to 6">أرض الأعداد · الرابع إلى السادس</h3><p class="world__price" data-assumed><b data-en="200 riyals">٢٠٠ ريال</b> <span data-en="a term">للفصل</span></p></div>
+        <ol class="levels" data-assumed><li class="lv lv--done" data-en="Place value">القيمة المنزلية</li><li class="lv lv--done" data-en="Multiplication">الضرب</li><li class="lv lv--now" data-en="Fractions">الكسور</li><li class="lv" data-en="Decimals">الكسور العشرية</li><li class="lv" data-en="Area">المساحة</li><li class="lv lv--boss" data-en="End-of-term test">اختبار نهاية الفصل</li></ol>
+        <div class="world__foot"><svg class="world__art" viewBox="0 0 220 90" dir="ltr" aria-hidden="true"><rect x="10" y="20" width="200" height="40" rx="8" class="w-line"/><rect x="10" y="20" width="150" height="40" rx="8" class="w-fill"/><path d="M60 20v40M110 20v40M160 20v40" class="w-line"/><text x="110" y="84" text-anchor="middle" class="w-t">٣/٤</text></svg>
+          <ul class="incl"><li data-assumed data-en="72 lessons">٧٢ درسًا</li><li data-assumed data-en="18 short tests">١٨ اختبارًا قصيرًا</li><li data-en="Questions under each lesson">أسئلتك تحت كل درس</li></ul>
+          <a class="btn btn--go" href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%A7%D9%84%D8%A7%D8%A8%D8%AA%D8%AF%D8%A7%D8%A6%D9%8A" data-en="Start at Number Land">ابدأ من أرض الأعداد</a></div>
+      </div>
+      <div class="world" id="p-mid" role="tabpanel" aria-labelledby="t-mid" hidden>
+        <div class="world__head"><h3 data-en="Equation Valley · grades 1 to 3">وادي المعادلات · الأول إلى الثالث</h3><p class="world__price" data-assumed><b data-en="250 riyals">٢٥٠ ريالًا</b> <span data-en="a term">للفصل</span></p></div>
+        <ol class="levels" data-assumed><li class="lv lv--done" data-en="Integers">الأعداد الصحيحة</li><li class="lv lv--now" data-en="Expressions">العبارات الجبرية</li><li class="lv" data-en="Linear equations">المعادلات الخطية</li><li class="lv" data-en="Ratio">النسبة والتناسب</li><li class="lv" data-en="Pythagoras">فيثاغورس</li><li class="lv lv--boss" data-en="End-of-term test">اختبار نهاية الفصل</li></ol>
+        <div class="world__foot"><svg class="world__art" viewBox="0 0 220 90" dir="ltr" aria-hidden="true"><path d="M20 70h80M110 70h80" class="w-line"/><path d="M60 70V40M150 70V40" class="w-line"/><path d="M20 40h80M110 40h80" class="w-line"/><text x="60" y="34" text-anchor="middle" class="w-t">٢س + ١</text><text x="150" y="34" text-anchor="middle" class="w-t">٧</text><path d="M105 52h10M105 58h10" class="w-fill-l"/></svg>
+          <ul class="incl"><li data-assumed data-en="96 lessons">٩٦ درسًا</li><li data-assumed data-en="24 tests">٢٤ اختبارًا</li><li data-en="Questions under each lesson">أسئلتك تحت كل درس</li></ul>
+          <a class="btn btn--go" href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7" data-en="Start at Equation Valley">ابدأ من وادي المعادلات</a></div>
+      </div>
+      <div class="world" id="p-sec" role="tabpanel" aria-labelledby="t-sec" hidden>
+        <div class="world__head"><h3 data-en="Function Hills · grades 1 to 3">جبال الدوال · الأول إلى الثالث</h3><p class="world__price" data-assumed><b data-en="300 riyals">٣٠٠ ريال</b> <span data-en="a term">للفصل</span></p></div>
+        <ol class="levels" data-assumed><li class="lv lv--done" data-en="Functions">الدوال</li><li class="lv lv--done" data-en="Limits">النهايات</li><li class="lv lv--now" data-en="Derivatives">الاشتقاق</li><li class="lv" data-en="Integration">التكامل</li><li class="lv" data-en="Trigonometry">المثلثات</li><li class="lv lv--boss" data-en="End-of-term test">اختبار نهاية الفصل</li></ol>
+        <div class="world__foot"><svg class="world__art" viewBox="0 0 220 90" dir="ltr" aria-hidden="true"><path d="M10 80h200M30 88V6" class="w-line"/><path d="M36 76Q90 74 120 46T206 10" class="w-curve"/><circle cx="120" cy="46" r="5" class="w-dot"/></svg>
+          <ul class="incl"><li data-assumed data-en="120 lessons">١٢٠ درسًا</li><li data-assumed data-en="30 tests">٣٠ اختبارًا</li><li data-en="Questions under each lesson">أسئلتك تحت كل درس</li></ul>
+          <a class="btn btn--go" href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%88%D9%8A" data-en="Start at Function Hills">ابدأ من جبال الدوال</a></div>
+      </div>
+      <div class="world" id="p-qud" role="tabpanel" aria-labelledby="t-qud" hidden>
+        <div class="world__head"><h3 data-en="The Summit · Qudurat and Tahsili">القمة · القدرات والتحصيلي</h3><p class="world__price" data-assumed><b data-en="350 riyals">٣٥٠ ريالًا</b> <span data-en="until test day">حتى يوم الاختبار</span></p></div>
+        <ol class="levels" data-assumed><li class="lv lv--done" data-en="Quick arithmetic">الحساب السريع</li><li class="lv lv--now" data-en="Percentages">النسب المئوية</li><li class="lv" data-en="Algebra">الجبر</li><li class="lv" data-en="Geometry">الهندسة</li><li class="lv" data-en="Data">البيانات</li><li class="lv lv--boss" data-en="Timed mock test">اختبار محاكي بالوقت</li></ol>
+        <div class="world__foot"><svg class="world__art" viewBox="0 0 220 90" dir="ltr" aria-hidden="true"><path d="M40 70l40-50 40 50z" class="w-line"/><path d="M80 20V8h24l-6 6 6 6H80" class="w-fill-l"/><text x="170" y="56" text-anchor="middle" class="w-t">٢، ٤، ٨، ؟</text></svg>
+          <ul class="incl"><li data-assumed data-en="80 lessons">٨٠ درسًا</li><li data-assumed data-en="12 timed mocks">١٢ اختبارًا محاكيًا</li><li data-assumed data-en="1,200 practice questions">١٢٠٠ سؤال تدريب</li></ul>
+          <a class="btn btn--go" href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%A7%D9%84%D9%82%D8%AF%D8%B1%D8%A7%D8%AA" data-en="Climb the Summit">اصعد القمة</a></div>
+      </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MACHINE: feed a number, pick a rule, watch it plot -->
+  <section class="screen machine-sec" id="machine" aria-labelledby="machine-h">
+    <div class="wrap machine__grid">
+      <div class="machine__text">
+        <h2 id="machine-h" data-en="The number machine">آلة الأرقام</h2>
+        <p class="lead" data-en="Pick a rule, slide the number in, and watch what comes out. This is how functions start in the Equation Valley.">اختر قاعدة، أدخل رقمًا، وشاهد ما يخرج. هكذا تبدأ الدوال في وادي المعادلات.</p>
+        <div class="rules" role="radiogroup" aria-label="القاعدة" data-en-aria-label="Rule">
+          <button class="rule" type="button" role="radio" aria-checked="true" data-rule="lin">ص = ٢س + ٣</button>
+          <button class="rule" type="button" role="radio" aria-checked="false" data-rule="sq">ص = س²</button>
+          <button class="rule" type="button" role="radio" aria-checked="false" data-rule="dn">ص = ١٠ − س</button>
+        </div>
+        <label class="slider"><span data-en="Your number (x)">رقمك (س)</span><input type="range" min="0" max="8" step="1" value="3" id="xin" dir="ltr"></label>
+      </div>
+      <div class="machine" aria-live="polite">
+        <div class="mach">
+          <p class="mach__in"><span data-en="in">يدخل</span><b id="m-in">س = ٣</b></p>
+          <div class="mach__box"><span class="mach__gear g1"></span><span class="mach__gear g2"></span><b id="m-rule">٢س + ٣</b></div>
+          <p class="mach__out"><span data-en="out">يخرج</span><b id="m-out">ص = ٩</b></p>
+        </div>
+        <svg class="plot" viewBox="0 0 360 260" dir="ltr" aria-hidden="true">
+          <path class="plot__grid" d="M40 220H340M40 20V220M77.5 220V20M115 220V20M152.5 220V20M190 220V20M227.5 220V20M265 220V20M302.5 220V20M340 220V20M40 195H340M40 170H340M40 145H340M40 120H340M40 95H340M40 70H340M40 45H340M40 20H340"/>
+          <path class="plot__curve" id="p-curve" d=""/>
+          <g id="p-dots"></g>
+          <circle class="plot__now" id="p-now" r="8" cx="0" cy="0"/>
+          <text class="plot__ax" x="348" y="226" data-en="x">س</text><text class="plot__ax" x="34" y="12" text-anchor="middle" data-en="y">ص</text><text class="plot__t" x="40" y="242" text-anchor="middle" data-en="0">٠</text><text class="plot__t" x="190" y="242" text-anchor="middle" data-en="4">٤</text><text class="plot__t" x="340" y="242" text-anchor="middle" data-en="8">٨</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIDE: the teacher, as the journey's guide, with badges for the record -->
+  <section class="screen guide-sec" id="guide-sec" aria-labelledby="guide-h">
+    <div class="wrap guide__grid">
+      <svg class="guide__big" viewBox="0 0 120 190" aria-hidden="true"><use href="#guide"/></svg>
+      <div>
+        <h2 id="guide-h" data-en="Your guide on the road">دليلك في الطريق</h2>
+        <p class="lead" data-assumed data-en="Fourteen years teaching maths, and the same voice from the first stop to the summit: every lesson starts with a drawing, then three worked problems, then your turn.">أربعة عشر عامًا في تدريس الرياضيات، وصوت واحد من أول محطة حتى القمة: كل درس يبدأ برسمة، ثم ثلاث مسائل محلولة، ثم دورك.</p>
+        <ul class="badges" data-assumed>
+          <li><svg viewBox="0 0 100 110" aria-hidden="true"><path d="M50 4l44 25v52L50 106 6 81V29z"/></svg><b data-en="14">١٤</b><span data-en="years">سنة</span></li>
+          <li><svg viewBox="0 0 100 110" aria-hidden="true"><path d="M50 4l44 25v52L50 106 6 81V29z"/></svg><b data-en="420">٤٢٠</b><span data-en="lessons">درسًا</span></li>
+          <li><svg viewBox="0 0 100 110" aria-hidden="true"><path d="M50 4l44 25v52L50 106 6 81V29z"/></svg><b data-en="1,200">١٢٠٠</b><span data-en="questions">سؤال</span></li>
+          <li class="badge--gold"><svg viewBox="0 0 100 110" aria-hidden="true"><path d="M50 4l44 25v52L50 106 6 81V29z"/></svg><b data-en="97">٩٧</b><span data-en="top mark">أعلى درجة</span></li>
+        </ul>
+        <blockquote class="say" data-assumed><p data-en="Nobody is bad at maths. Some people just skipped a stop. We go back for it together.">ما فيه أحد ضعيف في الرياضيات. فيه أحد فاتته محطة، ونرجع لها سوا.</p></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- HEROES: last term's champions as player cards -->
+  <section class="screen heroes" id="heroes" aria-labelledby="heroes-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="heroes-h" data-en="Last term's champions">أبطال الفصل الماضي</h2>
+        <p data-en="Four travellers who reached the end of their stop, shown with their permission.">أربعة مسافرين وصلوا نهاية محطتهم، منشورون بإذنهم.</p>
+      </div>
+      <div class="cards" data-assumed>
+        <figure class="pc pc--sun"><span class="pc__stop" data-en="Number Land">أرض الأعداد</span><span class="pc__av" data-en="A">ع</span><figcaption><b data-en="Abdullah N.">عبدالله ن.</b><span data-en="Primary 6">السادس الابتدائي</span></figcaption><p class="pc__score" data-en="20/20">٢٠/٢٠</p><p class="pc__stars" aria-label="٣ نجوم" data-en-aria-label="3 stars">★★★</p><blockquote data-en="Fractions finally make sense.">الكسور صارت مفهومة.</blockquote></figure>
+        <figure class="pc pc--teal"><span class="pc__stop" data-en="Equation Valley">وادي المعادلات</span><span class="pc__av" data-en="J">ج</span><figcaption><b data-en="Joud S.">جود س.</b><span data-en="Intermediate 2">الثاني المتوسط</span></figcaption><p class="pc__score" data-en="49/50">٤٩/٥٠</p><p class="pc__stars" aria-label="٣ نجوم" data-en-aria-label="3 stars">★★★</p><blockquote data-en="The drawing first, then the rule.">الرسمة أولًا، ثم القانون.</blockquote></figure>
+        <figure class="pc pc--coral"><span class="pc__stop" data-en="Function Hills">جبال الدوال</span><span class="pc__av" data-en="R">ر</span><figcaption><b data-en="Reem A.">ريم ع.</b><span data-en="Secondary 3">الثالث الثانوي</span></figcaption><p class="pc__score" data-en="97">٩٧</p><p class="pc__stars" aria-label="٣ نجوم" data-en-aria-label="3 stars">★★★</p><blockquote data-en="I solve without opening the booklet now.">صرت أحل بدون ما أفتح الملزمة.</blockquote></figure>
+        <figure class="pc pc--ink"><span class="pc__stop" data-en="The Summit">القمة</span><span class="pc__av" data-en="F">ف</span><figcaption><b data-en="Faisal M.">فيصل م.</b><span data-en="Qudurat">القدرات</span></figcaption><p class="pc__score" data-en="95">٩٥</p><p class="pc__stars" aria-label="٣ نجوم" data-en-aria-label="3 stars">★★★</p><blockquote data-en="Twenty minutes to spare on test day.">بقي معي عشرين دقيقة يوم الاختبار.</blockquote></figure>
+      </div>
+      <p class="parent-say" data-assumed><span class="q" aria-hidden="true">”</span><span data-en="My son studies on his own laptop, and I see his mark after every test.">ابني يذاكر من جهازه، وأشوف درجته بعد كل اختبار.</span> <small data-en="Umm Faisal, parent">أم فيصل، ولية أمر</small></p>
+    </div>
+  </section>
+
+  <!-- PARENTS: the shield -->
+  <section class="screen parents" id="parents" aria-labelledby="parents-h">
+    <div class="wrap parents__grid">
+      <svg class="shield" viewBox="0 0 300 340" aria-hidden="true">
+        <path d="M150 12l124 44v86c0 88-56 152-124 186C82 294 26 230 26 142V56z" class="shield__b"/>
+        <path d="M150 40l98 35v68c0 70-44 121-98 148-54-27-98-78-98-148V75z" class="shield__i"/>
+        <rect x="104" y="150" width="92" height="74" rx="14" class="lock__b"/><path d="M122 150v-22a28 28 0 0 1 56 0v22" class="lock__a"/><circle cx="150" cy="186" r="9" class="lock__k"/><path d="M150 192v14" class="lock__k2"/>
+      </svg>
+      <div>
+        <h2 id="parents-h" data-en="For parents: a safe road">لأولياء الأمور: طريق آمن</h2>
+        <ul class="promise">
+          <li><b data-en="One device per account">جهاز واحد لكل حساب</b><span data-en="The account opens only on your child's device. Changing devices is a request we approve.">الحساب يفتح على جهاز الطالب فقط، وتغيير الجهاز بطلب نوافق عليه.</span></li>
+          <li><b data-en="Your consent first">موافقتك قبل التسجيل</b><span data-en="For students under 18 we email you a consent link, or you sign a paper form.">لمن هم دون ١٨ عامًا نرسل رابط موافقة إلى بريدك، أو توقّع ورقيًا.</span></li>
+          <li><b data-en="Every mark is kept">كل درجة محفوظة</b><span data-en="Each test with its mark and date, in the student's account.">كل اختبار بدرجته وتاريخه في حساب الطالب، تراجعها معه متى شئت.</span></li>
+          <li><b data-en="A direct line on WhatsApp">واتساب مباشر</b><span data-en="For questions about the subscription and payment.">لأسئلة الاشتراك والدفع.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- START: three levels to begin -->
+  <section class="screen start-sec" id="start" aria-labelledby="start-h">
+    <div class="wrap">
+      <div class="head"><h2 id="start-h" data-en="Three levels before the first lesson">ثلاثة مستويات قبل أول درس</h2><p data-en="Usually the same day.">غالبًا في اليوم نفسه.</p></div>
+      <ol class="lvl3">
+        <li><span class="lvl3__n" data-en="Level 1">المستوى ١</span><img src="assets/icons/whatsapp.svg" alt="" width="44" height="44"><h3 data-en="Message us on WhatsApp">راسلنا على واتساب</h3><p data-en="Write your stage and grade. We reply with the price and how to pay, Sunday to Thursday.">اكتب مرحلتك وصفّك، ونرد بالسعر وطريقة الدفع من الأحد إلى الخميس.</p></li>
+        <li><span class="lvl3__n" data-en="Level 2">المستوى ٢</span><span class="lvl3__key" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="15" cy="22" r="9"/><path d="M24 22h16M34 22v7M40 22v5"/></svg></span><h3 data-en="Pay and get your key">ادفع واستلم المفتاح</h3><p data-en="By transfer or cash. A 12-character code arrives on WhatsApp: it opens your whole stop.">تحويل أو نقدًا، ويصلك كود من ١٢ خانة يفتح محطتك كاملة.</p></li>
+        <li><span class="lvl3__n" data-en="Level 3">المستوى ٣</span><span class="lvl3__key" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><path d="M18 14v16l12-8z" class="fill"/></svg></span><h3 data-en="Enter the code and go">فعّل الكود وانطلق</h3><p data-en="On your own device: the account works on one device.">من جهازك أنت: الحساب يعمل على جهاز واحد.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="screen faq" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="head"><h2 id="faq-h" data-en="Questions before you set off">أسئلة قبل الانطلاق</h2></div>
+      <div class="faq__grid">
+        <div><h3 data-en="How do I pay?">كيف أدفع؟</h3><p data-en="By bank transfer or cash. After you pay, your activation code arrives on WhatsApp.">تحويل بنكي أو نقدًا. بعد الدفع يصلك كود التفعيل على واتساب.</p></div>
+        <div><h3 data-en="How long does a stop stay open?">إلى متى تبقى المحطة مفتوحة؟</h3><p data-en="The code opens your stage with no end date, so you can go back to any lesson.">الكود يفتح المرحلة بلا تاريخ انتهاء، فترجع لأي درس متى احتجت.</p></div>
+        <div><h3 data-en="Can I study on my phone and my laptop?">أقدر أذاكر من الجوال واللابتوب؟</h3><p data-en="The account works on one device. If you change device, ask from your account page and we approve it.">الحساب يعمل على جهاز واحد. إذا غيّرت جهازك اطلب التغيير من صفحة حسابك ونوافق عليه.</p></div>
+        <div><h3 data-en="Are the lessons live?">هل الدروس مباشرة؟</h3><p data-en="They are recorded, so you watch them any time. Write your questions under the lesson and the answer comes within a day.">الدروس مسجّلة تشاهدها في أي وقت. اكتب سؤالك تحت الدرس ويأتيك الرد خلال يوم.</p></div>
+        <div><h3 data-en="When do I see the right answers?">متى أشوف الإجابات الصحيحة؟</h3><p data-en="Your mark shows the moment you submit. The right answers open once the test closes for everyone.">درجتك تظهر لحظة التسليم، والإجابات الصحيحة تُفتح بعد أن يُغلق الاختبار للجميع.</p></div>
+        <div><h3 data-en="Can I start at a later stop?">أقدر أبدأ من محطة متقدمة؟</h3><p data-en="Yes. Each stop is its own subscription, so you join the stage you are in.">نعم، كل محطة اشتراك مستقل، فتبدأ من مرحلتك الحالية.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen account" id="account" aria-labelledby="account-h">
+    <div class="wrap">
+      <div class="head"><h2 id="account-h" data-en="Already on the road?">مشترك معنا؟</h2><p data-en="Activate the code you received, or log in to carry on from your last lesson.">فعّل الكود الذي وصلك، أو ادخل لتكمل من آخر درس.</p></div>
+      <div class="doors">
+        <form class="door" id="code" novalidate data-form="code">
+          <h3 data-en="Activate your code">فعّل كودك</h3>
+          <p class="door__lead" data-en="12 characters, sent to you on WhatsApp after payment.">١٢ خانة، وصلتك على واتساب بعد الدفع.</p>
+          <div class="field"><label for="code-in" data-en="Activation code">كود التفعيل</label><input id="code-in" name="code" dir="ltr" autocomplete="off" spellcheck="false" placeholder="AWL7-Q2K9-M4TX" aria-describedby="code-err" required><p class="err" id="code-err" hidden data-en="The code is 12 letters and numbers, like AWL7-Q2K9-M4TX.">الكود ١٢ حرفًا ورقمًا، مثل AWL7-Q2K9-M4TX.</p></div>
+          <button class="btn btn--go" type="submit" data-en="Activate the code">فعّل الكود</button>
+          <p class="ok" role="status" hidden><b data-en="Code accepted.">الكود صحيح.</b> <span data-en="Function Hills is open: your first lesson is waiting.">جبال الدوال مفتوحة، وأول درس بانتظارك.</span></p>
+        </form>
+        <form class="door" id="login" novalidate data-form="login">
+          <h3 data-en="Log in">دخول الطلاب</h3>
+          <p class="door__lead" data-en="Your account works on one device: the one you registered.">حسابك يعمل على جهاز واحد، الجهاز الذي سجّلت منه.</p>
+          <div class="field"><label for="mail-in" data-en="Email">البريد الإلكتروني</label><input id="mail-in" name="email" type="email" dir="ltr" autocomplete="email" aria-describedby="mail-err" required><p class="err" id="mail-err" hidden data-en="Write your full email, with the @ sign.">اكتب بريدك الإلكتروني كاملًا مع علامة @.</p></div>
+          <div class="field"><label for="pass-in" data-en="Password">كلمة المرور</label><input id="pass-in" name="password" type="password" dir="ltr" autocomplete="current-password" aria-describedby="pass-err" required><p class="err" id="pass-err" hidden data-en="Write your password.">اكتب كلمة المرور.</p></div>
+          <button class="btn btn--soft" type="submit" data-en="Log in">ادخل</button>
+          <p class="ok" role="status" hidden><b data-en="Welcome back.">أهلًا بعودتك.</b> <span data-en="Next on your road: derivatives, lesson 5.">التالي في طريقك: الاشتقاق، الدرس ٥.</span></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="screen close" id="contact" aria-labelledby="close-h">
+  <div class="wrap close__in">
+    <div class="close__cta">
+      <svg class="close__guide" viewBox="0 0 120 190" aria-hidden="true"><use href="#guide"/></svg>
+      <h2 id="close-h" data-en="Level 1 starts with a message">المستوى الأول يبدأ برسالة</h2>
+      <p data-assumed data-en="We reply on WhatsApp Sunday to Thursday, 4 pm to 10 pm.">نرد على واتساب من الأحد إلى الخميس، من ٤ عصرًا حتى ١٠ مساءً.</p>
+      <a class="btn btn--sun btn--xl" href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83"><img src="assets/icons/whatsapp.svg" alt="" width="26" height="26"><span data-en="Start on WhatsApp">ابدأ عبر واتساب</span></a>
+    </div>
+    <div class="close__links">
+      <a class="logo" href="#main"><svg class="logo__mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" class="logo__bg"/><rect x="16" y="9" width="8" height="24" rx="4" fill="#fff"/><circle cx="20" cy="6" r="3" class="logo__dot"/></svg><span class="logo__word" data-en="Al-Awal in Maths">الأول في الرياضيات</span></a>
+      <nav aria-label="روابط الصفحة" data-en-aria-label="Page links"><a href="#map" data-en="The map">الخريطة</a><a href="#machine" data-en="Number machine">آلة الأرقام</a><a href="#guide-sec" data-en="Your guide">دليلك</a><a href="#faq" data-en="Questions">الأسئلة</a><a href="#code" data-en="I have a code">عندي كود</a><a href="#login" data-en="Log in">دخول</a></nav>
+      <p class="legal">&copy; ٢٠٢٦ <span data-en="Al-Awal in Maths">الأول في الرياضيات</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="journey.js" defer></script>
+</body>
+</html>
