@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>عن المحاضر — الأول في الرياضيات</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D3B46',
+        'primary-hover': '#00252D',
+        'board-deep': '#07262E',
+        'board-border': '#195361',
+        'accent': '#D97706',
+        'accent-strong': '#B45309',
+        'accent-text': '#92400E',
+        'accent-on-board': '#FDBA74',
+        'background': '#FAF8F5',
+        'surface': '#FFFFFF',
+        'surface-low': '#F5F3F0',
+        'surface-high': '#EAE8E5',
+        'border': '#C1C8CA',
+        'control-border': '#71787B',
+        'text': '#1B1C1A',
+        'text-muted': '#41484A',
+        'on-primary': '#FFFFFF',
+        'success': '#1B7F4B',
+        'warning-text': '#92400E',
+        'warning-bg': '#FFF4D6',
+        'error': '#BA1A1A',
+        'error-bg': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '40px',
+      },
+      fontFamily: {
+        'display': ['"Alexandria"', 'sans-serif'],
+        'h1': ['"Alexandria"', 'sans-serif'],
+        'h2': ['"Alexandria"', 'sans-serif'],
+        'h3': ['"Alexandria"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'small': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'caption': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display': ['40px', { lineHeight: '54px', fontWeight: '700' }],
+        'display-mobile': ['30px', { lineHeight: '40px', fontWeight: '700' }],
+        'h1': ['32px', { lineHeight: '44px', fontWeight: '600' }],
+        'h2': ['24px', { lineHeight: '34px', fontWeight: '600' }],
+        'h3': ['20px', { lineHeight: '30px', fontWeight: '600' }],
+        'body': ['16px', { lineHeight: '28px', fontWeight: '400' }],
+        'small': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'code': ['14px', { lineHeight: '22px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .graph-paper { background-image: linear-gradient(to right, rgba(13, 59, 70, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(13, 59, 70, 0.05) 1px, transparent 1px); background-size: 28px 28px; }
+  </style>
+</head>
+<body class="bg-background text-text font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Public Header -->
+  <header class="bg-surface border-b border-border sticky top-0 z-30">
+    <div class="max-w-[1200px] mx-auto px-lg py-md flex items-center justify-between gap-lg">
+      <a href="../landing/Landing.html" class="flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="40" height="40" role="img" aria-label="الأول في الرياضيات" class="shrink-0"><rect width="128" height="128" rx="28" fill="#0D3B46"></rect><path d="M26 102H102" stroke="#3C6470" stroke-width="6" stroke-linecap="round" fill="none"></path><path d="M38 66C55 63 68 50 75 32V102" stroke="#FAF8F5" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"></path><circle cx="75" cy="30" r="10" fill="#D97706"></circle></svg>
+        <span data-design-text-token="h3" class="font-h3 text-h3 text-primary">الأول في الرياضيات</span>
+      </a>
+      <nav aria-label="التنقل الرئيسي" class="hidden md:flex items-center gap-lg">
+        <a href="../landing/Landing.html" data-design-text-token="label" class="font-label text-label text-text-muted hover:text-primary">الرئيسية</a>
+        <a href="#top" data-design-text-token="label" class="font-label text-label text-primary border-b-2 border-accent pb-xs">عن المحاضر</a>
+        <a href="../how-it-works/HowItWorks.html" data-design-text-token="label" class="font-label text-label text-text-muted hover:text-primary">كيف تعمل المنصة</a>
+      </nav>
+      <div class="flex items-center gap-sm">
+        <a href="../auth-login/Login.html" class="inline-flex items-center justify-center bg-surface hover:bg-surface-low text-primary border border-control-border font-label text-label px-md py-sm min-h-[44px] rounded-md">تفعيل بالكود</a>
+        <a href="../auth-login/Login.html" class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-label text-label px-md py-sm min-h-[44px] rounded-md">دخول المنصة</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+    <!-- Page Header on Graph Paper -->
+    <section class="graph-paper border-b border-border py-xl">
+      <div class="max-w-[1200px] mx-auto px-lg grid grid-cols-1 md:grid-cols-12 gap-xl items-center">
+        <div class="md:col-span-7 flex flex-col gap-md">
+          <span data-design-text-token="label" class="font-label text-label text-accent-text">عن المحاضر</span>
+          <h1 data-design-text-token="display" class="font-display text-display text-primary">[اسم الدكتور]</h1>
+          <p data-design-text-token="h3" class="font-h3 text-h3 text-text-muted">[الدرجة العلمية والقسم والجامعة]</p>
+        </div>
+        <div class="md:col-span-5 flex items-center justify-center">
+          <div class="relative w-60 h-60 mx-auto flex items-center justify-center">
+            <svg viewBox="0 0 240 240" class="w-full h-full absolute inset-0 pointer-events-none" fill="none" aria-hidden="true">
+              <circle cx="120" cy="120" r="110" stroke="#0D3B46" stroke-width="1.5"></circle>
+              <circle cx="120" cy="120" r="98" stroke="#D97706" stroke-width="1.2" stroke-dasharray="5 5"></circle>
+              <path d="M8 120 H232 M120 8 V232" stroke="#C1C8CA" stroke-width="1"></path>
+              <path d="M36 36 L204 204" stroke="#C1C8CA" stroke-width="1" stroke-dasharray="3 3"></path>
+              <circle cx="198" cy="42" r="5" fill="#D97706"></circle>
+            </svg>
+            <div class="relative w-44 h-44 rounded-full overflow-hidden border-2 border-primary bg-surface shadow-sm flex items-center justify-center">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_MAdImEjdHFePeAdYIwuFI71t41otfxQh5JJFvzqBcvGr3vkxfbPQDr44j6wJue-kBVJ2FdTiqaNWqJp9B11P8k_QDKkVV_lsqPqPq6O0-Utr7fz7u4ma3QNuYfGHL1IFBjfHanchwJ-4OdBrNIaFv4LzXaTaC20tlSJ2oMXkte9ifXDUebJQYOsHKTjzTDwARCZDen7asYobOcgzzupX7_JInK9rWGK-NubBAPjnwo4oU7gWuq7OSJHl" alt="[اسم الدكتور]" class="w-full h-full object-cover object-center">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bio & About Desk Illustration -->
+    <section class="py-xl bg-surface border-b border-border">
+      <div class="max-w-[1200px] mx-auto px-lg grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
+        <div class="lg:col-span-7 flex flex-col gap-md">
+          <h2 data-design-text-token="h1" class="font-h1 text-h1 text-primary">نبذة</h2>
+          <p data-design-text-token="body" class="font-body text-body text-text max-w-[70ch]">
+            [فقرة تعريفية أولى حول المسيرة الأكاديمية في تدريس الرياضيات الجامعية وتبسيط المفاهيم التحليلية والجبرية للطلاب في مختلف التخصصات العلمية.]
+          </p>
+          <p data-design-text-token="body" class="font-body text-body text-text max-w-[70ch]">
+            [فقرة تعريفية ثانية حول إعداد المذكرات المنهجية وبنوك الأسئلة المتدرجة التي تربط بين البرهان النظري والتطبيق العملي في الاختبارات.]
+          </p>
+        </div>
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="bg-surface-low border border-border rounded-xl p-lg w-full">
+            <svg viewBox="0 0 320 180" class="w-full h-44" fill="none" role="img" aria-label="رسم مكتب دراسة الرياضيات">
+              <!-- Notebook -->
+              <rect x="40" y="25" width="140" height="120" rx="8" fill="#FFFFFF" stroke="#0D3B46" stroke-width="1.8"></rect>
+              <path d="M60 95 Q95 45 125 75 T165 55" stroke="#D97706" stroke-width="1.8"></path>
+              <path d="M55 115 H165" stroke="#C1C8CA" stroke-width="1.2"></path>
+              <!-- Ruler -->
+              <rect x="195" y="35" width="90" height="24" rx="4" fill="#FAF8F5" stroke="#0D3B46" stroke-width="1.6"></rect>
+              <path d="M210 35 V44 M225 35 V42 M240 35 V44 M255 35 V42 M270 35 V44" stroke="#0D3B46" stroke-width="1.2"></path>
+              <!-- Compass -->
+              <path d="M240 80 L215 150 M240 80 L265 150" stroke="#0D3B46" stroke-width="2" stroke-linecap="round"></path>
+              <circle cx="240" cy="78" r="6" fill="#D97706"></circle>
+              <!-- Chalk -->
+              <rect x="205" y="152" width="42" height="10" rx="3" fill="#FAF8F5" stroke="#0D3B46" stroke-width="1.4"></rect>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vertical Timeline on Right Edge -->
+    <section class="py-xl bg-background">
+      <div class="max-w-[1200px] mx-auto px-lg flex flex-col gap-lg">
+        <h2 data-design-text-token="h1" class="font-h1 text-h1 text-primary">المؤهلات والخبرات</h2>
+        <div class="border-r-2 border-primary pr-lg flex flex-col gap-lg">
+          <div class="relative bg-surface border border-border rounded-lg p-lg">
+            <span class="font-code text-code text-accent-text">[السنة]</span>
+            <h3 data-design-text-token="h3" class="font-h3 text-h3 text-text">[الدرجة العلمية أو المنصب]</h3>
+            <p data-design-text-token="small" class="font-small text-small text-text-muted">[اسم المؤسسة أو الجامعة]</p>
+          </div>
+          <div class="relative bg-surface border border-border rounded-lg p-lg">
+            <span class="font-code text-code text-accent-text">[السنة]</span>
+            <h3 data-design-text-token="h3" class="font-h3 text-h3 text-text">[الدرجة العلمية أو المنصب]</h3>
+            <p data-design-text-token="small" class="font-small text-small text-text-muted">[اسم المؤسسة أو الجامعة]</p>
+          </div>
+          <div class="relative bg-surface border border-border rounded-lg p-lg">
+            <span class="font-code text-code text-accent-text">[السنة]</span>
+            <h3 data-design-text-token="h3" class="font-h3 text-h3 text-text">[الدرجة العلمية أو المنصب]</h3>
+            <p data-design-text-token="small" class="font-small text-small text-text-muted">[اسم المؤسسة أو الجامعة]</p>
+          </div>
+          <div class="relative bg-surface border border-border rounded-lg p-lg">
+            <span class="font-code text-code text-accent-text">[السنة]</span>
+            <h3 data-design-text-token="h3" class="font-h3 text-h3 text-text">[الدرجة العلمية أو المنصب]</h3>
+            <p data-design-text-token="small" class="font-small text-small text-text-muted">[اسم المؤسسة أو الجامعة]</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Teaching Philosophy on Teal Band -->
+    <section class="py-xl bg-primary text-on-primary">
+      <div class="max-w-[1200px] mx-auto px-lg flex flex-col gap-lg">
+        <h2 data-design-text-token="h1" class="font-h1 text-h1 text-on-primary">فلسفة التدريس</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+          <article class="bg-board-deep border border-board-border rounded-lg p-lg flex flex-col gap-md">
+            <svg viewBox="0 0 120 50" class="w-28 h-12" fill="none" aria-hidden="true">
+              <path d="M10 40 Q45 10 110 20" stroke="#FDBA74" stroke-width="1.8"></path>
+              <circle cx="55" cy="22" r="4" fill="#D97706"></circle>
+            </svg>
+            <span data-design-text-token="label" class="font-label text-label text-accent-on-board">نظرية 1</span>
+            <h3 data-design-text-token="h3" class="font-h3 text-h3 text-on-primary">الفهم قبل الحفظ</h3>
+            <p data-design-text-token="small" class="font-small text-small text-on-primary/85 text-balance">نبدأ دائمًا بالمعنى الهندسي والحدس الرياضي قبل صياغة القانون.</p>
+          </article>
+          <article class="bg-board-deep border border-board-border rounded-lg p-lg flex flex-col gap-md">
+            <svg viewBox="0 0 120 50" class="w-28 h-12" fill="none" aria-hidden="true">
+              <path d="M10 40 H40 V28 H75 V16 H110" stroke="#FAF8F5" stroke-width="1.8"></path>
+              <circle cx="110" cy="16" r="4" fill="#D97706"></circle>
+            </svg>
+            <span data-design-text-token="label" class="font-label text-label text-accent-on-board">نظرية 2</span>
+            <h3 data-design-text-token="h3" class="font-h3 text-h3 text-on-primary">التدريب المتدرج</h3>
+            <p data-design-text-token="small" class="font-small text-small text-on-primary/85">مسائل متسلسلة من الفكرة المباشرة إلى الأفكار المركبة بثبات.</p>
+          </article>
+          <article class="bg-board-deep border border-board-border rounded-lg p-lg flex flex-col gap-md">
+            <svg viewBox="0 0 120 50" class="w-28 h-12" fill="none" aria-hidden="true">
+              <circle cx="35" cy="25" r="14" stroke="#FAF8F5" stroke-width="1.8"></circle>
+              <path d="M55 25 H90" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4 3"></path>
+              <circle cx="95" cy="25" r="6" fill="#D97706"></circle>
+            </svg>
+            <span data-design-text-token="label" class="font-label text-label text-accent-on-board">نظرية 3</span>
+            <h3 data-design-text-token="h3" class="font-h3 text-h3 text-on-primary">كل سؤال مرحّب به</h3>
+            <p data-design-text-token="small" class="font-small text-small text-on-primary/85">طرح الاستفسار تحت كل درس جزء أساسي من بناء الفهم الصحيح.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Topics, Goals, Contact -->
+    <section class="py-xl bg-background">
+      <div class="max-w-[1200px] mx-auto px-lg grid grid-cols-1 lg:grid-cols-12 gap-xl">
+        <div class="lg:col-span-7 flex flex-col gap-lg">
+          <div>
+            <h2 data-design-text-token="h2" class="font-h2 text-h2 text-primary mb-md">مجالات التدريس</h2>
+            <div class="flex flex-wrap gap-sm">
+              <span class="bg-surface border border-border font-label text-label text-text px-md py-xs rounded-full">التفاضل والتكامل</span>
+              <span class="bg-surface border border-border font-label text-label text-text px-md py-xs rounded-full">الجبر الخطي</span>
+              <span class="bg-surface border border-border font-label text-label text-text px-md py-xs rounded-full">المعادلات التفاضلية</span>
+              <span class="bg-surface border border-border font-label text-label text-text px-md py-xs rounded-full">الاحتمالات والإحصاء</span>
+              <span class="bg-surface border border-border font-label text-label text-text px-md py-xs rounded-full">التحليل العددي</span>
+            </div>
+          </div>
+
+          <div>
+            <h2 data-design-text-token="h2" class="font-h2 text-h2 text-primary mb-md">أهداف المنصة</h2>
+            <ul class="flex flex-col gap-sm text-text">
+              <li class="flex items-center gap-sm"><span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span><span class="font-body text-body">تنظيم المنهج في فصول ومحاضرات واضحة يسهل الرجوع إليها.</span></li>
+              <li class="flex items-center gap-sm"><span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span><span class="font-body text-body">تمكين الطالب من التقييم الذاتي عبر اختبارات دورية منظمة.</span></li>
+              <li class="flex items-center gap-sm"><span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span><span class="font-body text-body">فتح قناة مباشرة للأسئلة العلمية أسفل كل درس.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+            <h2 data-design-text-token="h2" class="font-h2 text-h2 text-primary">تواصل معي</h2>
+            <div class="flex flex-col gap-xs">
+              <span class="font-caption text-caption text-text-muted">البريد الإلكتروني</span>
+              <span dir="ltr" class="font-code text-code text-text text-right">[contact@example.com]</span>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <span class="font-caption text-caption text-text-muted">رقم التواصل</span>
+              <span dir="ltr" class="font-code text-code text-text text-right">[+20 100 000 0000]</span>
+            </div>
+            <a href="../auth-login/Login.html" class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-label text-label px-lg py-sm min-h-[44px] rounded-md mt-sm">
+              تسجيل الدخول
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Public Footer -->
+  <footer class="bg-primary text-on-primary border-t border-board-border py-xl">
+    <div class="max-w-[1200px] mx-auto px-lg flex flex-col md:flex-row items-center justify-between gap-md">
+      <span data-design-text-token="caption" class="font-caption text-caption text-on-primary/80">© 2026 الأول في الرياضيات</span>
+      <div class="flex items-center gap-lg">
+        <a href="../landing/Landing.html" class="font-small text-small text-on-primary/90 hover:text-on-primary">الرئيسية</a>
+        <a href="#top" class="font-small text-small text-on-primary/90 hover:text-on-primary">عن المحاضر</a>
+        <a href="../how-it-works/HowItWorks.html" class="font-small text-small text-on-primary/90 hover:text-on-primary">كيف تعمل المنصة</a>
+      </div>
+    </div>
+  </footer>
+
+
+
+</body></html>

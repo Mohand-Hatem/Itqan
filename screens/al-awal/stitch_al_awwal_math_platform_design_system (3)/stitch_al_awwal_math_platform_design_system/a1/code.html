@@ -1,0 +1,429 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الأول في الرياضيات — منصة تعليمية متخصصة في الرياضيات الجامعية</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D3B46',
+        'primary-hover': '#00252D',
+        'board-deep': '#07262E',
+        'board-border': '#195361',
+        'accent': '#D97706',
+        'accent-strong': '#B45309',
+        'accent-text': '#92400E',
+        'accent-on-board': '#FDBA74',
+        'background': '#FAF8F5',
+        'surface': '#FFFFFF',
+        'surface-low': '#F5F3F0',
+        'surface-high': '#EAE8E5',
+        'border': '#C1C8CA',
+        'control-border': '#71787B',
+        'text': '#1B1C1A',
+        'text-muted': '#41484A',
+        'on-primary': '#FFFFFF',
+        'success': '#1B7F4B',
+        'warning-text': '#92400E',
+        'warning-bg': '#FFF4D6',
+        'error': '#BA1A1A',
+        'error-bg': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '40px',
+      },
+      fontFamily: {
+        'display': ['"Alexandria"', 'sans-serif'],
+        'h1': ['"Alexandria"', 'sans-serif'],
+        'h2': ['"Alexandria"', 'sans-serif'],
+        'h3': ['"Alexandria"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'small': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'caption': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display': ['40px', { lineHeight: '54px', fontWeight: '700' }],
+        'display-mobile': ['30px', { lineHeight: '40px', fontWeight: '700' }],
+        'h1': ['32px', { lineHeight: '44px', fontWeight: '600' }],
+        'h2': ['24px', { lineHeight: '34px', fontWeight: '600' }],
+        'h3': ['20px', { lineHeight: '30px', fontWeight: '600' }],
+        'body': ['16px', { lineHeight: '28px', fontWeight: '400' }],
+        'small': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'code': ['14px', { lineHeight: '22px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .graph-paper { background-image: linear-gradient(to right, rgba(13, 59, 70, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(13, 59, 70, 0.05) 1px, transparent 1px); background-size: 28px 28px; }
+  </style>
+</head>
+<body class="bg-background text-text font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Public Header -->
+  <header class="bg-surface border-b border-border sticky top-0 z-30">
+    <div class="max-w-[1200px] mx-auto px-lg py-md flex items-center justify-between gap-lg">
+      <a href="#top" class="flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="40" height="40" role="img" aria-label="الأول في الرياضيات" class="shrink-0"><rect width="128" height="128" rx="28" fill="#0D3B46"></rect><path d="M26 102H102" stroke="#3C6470" stroke-width="6" stroke-linecap="round" fill="none"></path><path d="M38 66C55 63 68 50 75 32V102" stroke="#FAF8F5" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"></path><circle cx="75" cy="30" r="10" fill="#D97706"></circle></svg>
+        <span data-design-text-token="h3" class="font-h3 text-h3 text-primary">الأول في الرياضيات</span>
+      </a>
+
+      <nav aria-label="التنقل الرئيسي" class="hidden md:flex items-center gap-lg">
+        <a href="#top" data-design-text-token="label" class="font-label text-label text-primary border-b-2 border-accent pb-xs">الرئيسية</a>
+        <a href="../about/About.html" data-design-text-token="label" class="font-label text-label text-text-muted hover:text-primary transition-colors duration-state-change">عن المحاضر</a>
+        <a href="../how-it-works/HowItWorks.html" data-design-text-token="label" class="font-label text-label text-text-muted hover:text-primary transition-colors duration-state-change">كيف تعمل المنصة</a>
+      </nav>
+
+      <div class="flex items-center gap-sm">
+        <a href="../auth-login/Login.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center bg-surface hover:bg-surface-low text-primary border border-control-border font-label text-label px-md py-sm min-h-[44px] rounded-md transition-colors duration-state-change">
+          <span data-design-text-token="label">تفعيل بالكود</span>
+        </a>
+        <a href="../auth-login/Login.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-label text-label px-md py-sm min-h-[44px] rounded-md transition-colors duration-state-change">
+          <span data-design-text-token="label">دخول المنصة</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+    <!-- Hero Section -->
+    <section class="graph-paper border-b border-border py-xl">
+      <div class="max-w-[1200px] mx-auto px-lg grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
+        <div class="lg:col-span-6 flex flex-col gap-lg">
+          <h1 data-design-text-token="display" class="font-display text-display text-primary text-balance">
+            الرياضيات الجامعية بمنهجية واضحة من الفكرة إلى الحل
+          </h1>
+          <p data-design-text-token="body" class="font-body text-body text-text-muted max-w-[60ch] text-pretty">
+            منصة تعليمية مخصصة لطلاب مقررات [اسم المحاضر]، تجمع المحاضرات المرئية والمذكرات المنظمة والاختبارات التفاعلية في مسار دراسي هادئ ومرتبط بحسابك.
+          </p>
+
+          <!-- Three Feature Chips -->
+          <div class="flex flex-wrap items-center gap-sm">
+            <span class="inline-flex items-center gap-xs bg-surface border border-border text-text font-label text-label px-md py-xs rounded-full">
+              <span class="material-symbols-outlined text-[18px] text-accent-text" aria-hidden="true">play_circle</span>
+              <span data-design-text-token="label">فيديو يستكمل من حيث توقفت</span>
+            </span>
+            <span class="inline-flex items-center gap-xs bg-surface border border-border text-text font-label text-label px-md py-xs rounded-full">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">description</span>
+              <span data-design-text-token="label">ملفات PDF</span>
+            </span>
+            <span class="inline-flex items-center gap-xs bg-surface border border-border text-text font-label text-label px-md py-xs rounded-full">
+              <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">task_alt</span>
+              <span data-design-text-token="label">اختبارات بتصحيح تلقائي</span>
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-md pt-sm">
+            <a href="../auth-login/Login.html" class="inline-flex items-center gap-sm bg-accent hover:bg-accent-strong text-text font-label text-label px-lg py-sm min-h-[44px] rounded-md transition-colors duration-state-change">
+              <span data-design-text-token="label">تفعيل حسابك بالكود</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            </a>
+            <a href="../how-it-works/HowItWorks.html" class="inline-flex items-center gap-sm bg-surface hover:bg-surface-low text-primary border border-control-border font-label text-label px-lg py-sm min-h-[44px] rounded-md transition-colors duration-state-change">
+              <span data-design-text-token="label">كيف تعمل المنصة؟</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 3D Surface Card (Teal Board) -->
+        <div class="lg:col-span-6">
+          <div class="bg-primary border border-board-border rounded-xl p-lg shadow-md flex flex-col gap-md">
+            <div class="flex items-center justify-between border-b border-board-border pb-sm">
+              <span data-design-text-token="label" class="font-label text-label text-accent-on-board">سطح دالة متعددة المتغيرات</span>
+              <span dir="ltr" data-design-text-token="code" class="font-code text-code text-on-primary">f(x, y) = x² − y² + sin(xy)</span>
+            </div>
+            <div class="bg-board-deep rounded-lg p-md border border-board-border flex items-center justify-center">
+              <svg viewBox="0 0 440 240" class="w-full h-56" fill="none" role="img" aria-label="رسم ثلاثي الأبعاد لسطح رياضي">
+                <!-- Grid & Axes -->
+                <path d="M40 190 L220 220 L400 175" stroke="#195361" stroke-width="1.2"></path>
+                <path d="M220 220 V30" stroke="#195361" stroke-width="1.2" stroke-dasharray="4 4"></path>
+                <!-- Surface Mesh Curves -->
+                <path d="M60 150 Q140 80 220 110 T380 85" stroke="#3C6470" stroke-width="1.5"></path>
+                <path d="M75 165 Q150 95 225 125 T375 100" stroke="#3C6470" stroke-width="1.5"></path>
+                <path d="M90 180 Q160 110 230 140 T370 115" stroke="#FAF8F5" stroke-width="1.8"></path>
+                <path d="M110 190 Q175 130 240 155 T360 130" stroke="#FDBA74" stroke-width="1.8"></path>
+                <path d="M130 130 C160 170 200 90 250 140 C290 180 330 100 355 125" stroke="#D97706" stroke-width="2"></path>
+                <circle cx="225" cy="125" r="5" fill="#D97706"></circle>
+                <circle cx="310" cy="112" r="4" fill="#FAF8F5"></circle>
+              </svg>
+            </div>
+            <div class="flex items-center justify-between text-on-primary/90">
+              <span dir="ltr" data-design-text-token="code" class="font-code text-code text-accent-on-board">∇f(x, y) = (2x + y cos(xy), −2y + x cos(xy))</span>
+              <span data-design-text-token="caption" class="font-caption text-caption text-on-primary/80">نقطة سرجية عند الأصل</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Courses Section -->
+    <section class="py-xl bg-background">
+      <div class="max-w-[1200px] mx-auto px-lg flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <h2 data-design-text-token="h1" class="font-h1 text-h1 text-primary">المقررات المتاحة على المنصة</h2>
+          <p data-design-text-token="body" class="font-body text-body text-text-muted">أربعة مسارات جامعية منظمة بالفصول والمحاضرات والاختبارات الدورية.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
+          <!-- Course 1 -->
+          <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col justify-between gap-md">
+            <div class="flex flex-col gap-md">
+              <div class="h-28 bg-primary rounded-md border border-board-border flex items-center justify-center p-sm">
+                <svg viewBox="0 0 180 80" class="w-full h-20" fill="none" aria-hidden="true">
+                  <path d="M15 65 H165 M25 15 V70" stroke="#3C6470" stroke-width="1.4"></path>
+                  <path d="M25 60 C55 58 75 20 110 28 C135 34 150 18 165 15" stroke="#FAF8F5" stroke-width="1.8"></path>
+                  <path d="M60 44 L125 18" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4 3"></path>
+                  <circle cx="92" cy="31" r="4" fill="#D97706"></circle>
+                </svg>
+              </div>
+              <h3 data-design-text-token="h3" class="font-h3 text-h3 text-text">التفاضل والتكامل</h3>
+              <p data-design-text-token="small" class="font-small text-small text-text-muted">النهايات، الاشتقاق، تطبيقات التكامل المحدود، والمتسلسلات اللانهائية.</p>
+            </div>
+            <span dir="ltr" data-design-text-token="code" class="font-code text-code text-primary bg-surface-low px-sm py-xs rounded-sm self-start">∫₀¹ 3x² dx = 1</span>
+          </article>
+
+          <!-- Course 2 -->
+          <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col justify-between gap-md">
+            <div class="flex flex-col gap-md">
+              <div class="h-28 bg-primary rounded-md border border-board-border flex items-center justify-center p-sm">
+                <svg viewBox="0 0 180 80" class="w-full h-20" fill="none" aria-hidden="true">
+                  <path d="M35 15 V65 M145 15 V65" stroke="#3C6470" stroke-width="1.8"></path>
+                  <path d="M35 15 H45 M35 65 H45 M135 15 H145 M135 65 H145" stroke="#FAF8F5" stroke-width="1.8"></path>
+                  <circle cx="65" cy="30" r="3" fill="#FDBA74"></circle>
+                  <circle cx="115" cy="30" r="3" fill="#FAF8F5"></circle>
+                  <circle cx="65" cy="52" r="3" fill="#FAF8F5"></circle>
+                  <circle cx="115" cy="52" r="3" fill="#D97706"></circle>
+                  <path d="M65 30 L115 52" stroke="#D97706" stroke-width="1.5"></path>
+                </svg>
+              </div>
+              <h3 data-design-text-token="h3" class="font-h3 text-h3 text-text">الجبر الخطي</h3>
+              <p data-design-text-token="small" class="font-small text-small text-text-muted">المصفوفات، الفضاءات المتجهة، التحويلات الخطية، والقيم والمتجهات الذاتية.</p>
+            </div>
+            <span dir="ltr" data-design-text-token="code" class="font-code text-code text-primary bg-surface-low px-sm py-xs rounded-sm self-start">Av = λv</span>
+          </article>
+
+          <!-- Course 3 -->
+          <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col justify-between gap-md">
+            <div class="flex flex-col gap-md">
+              <div class="h-28 bg-primary rounded-md border border-board-border flex items-center justify-center p-sm">
+                <svg viewBox="0 0 180 80" class="w-full h-20" fill="none" aria-hidden="true">
+                  <path d="M30 25 L45 20 M65 25 L80 18 M100 28 L115 22 M135 30 L150 26" stroke="#3C6470" stroke-width="1.5" stroke-linecap="round"></path>
+                  <path d="M30 50 L45 42 M65 52 L80 44 M100 54 L115 48 M135 55 L150 50" stroke="#3C6470" stroke-width="1.5" stroke-linecap="round"></path>
+                  <path d="M25 60 Q75 30 155 20" stroke="#D97706" stroke-width="2"></path>
+                </svg>
+              </div>
+              <h3 data-design-text-token="h3" class="font-h3 text-h3 text-text">المعادلات التفاضلية</h3>
+              <p data-design-text-token="small" class="font-small text-small text-text-muted">المعادلات من الرتبة الأولى والثانية، تحويل لابلاس، والأنظمة الخطية.</p>
+            </div>
+            <span dir="ltr" data-design-text-token="code" class="font-code text-code text-primary bg-surface-low px-sm py-xs rounded-sm self-start">y″ + ω²y = 0</span>
+          </article>
+
+          <!-- Course 4 -->
+          <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col justify-between gap-md">
+            <div class="flex flex-col gap-md">
+              <div class="h-28 bg-primary rounded-md border border-board-border flex items-center justify-center p-sm">
+                <svg viewBox="0 0 180 80" class="w-full h-20" fill="none" aria-hidden="true">
+                  <path d="M15 65 H165" stroke="#3C6470" stroke-width="1.4"></path>
+                  <path d="M20 64 C50 64 65 18 90 18 C115 18 130 64 160 64" stroke="#FAF8F5" stroke-width="1.8"></path>
+                  <path d="M72 64 V28 M108 64 V28" stroke="#D97706" stroke-width="1.5" stroke-dasharray="3 3"></path>
+                  <circle cx="90" cy="18" r="4" fill="#D97706"></circle>
+                </svg>
+              </div>
+              <h3 data-design-text-token="h3" class="font-h3 text-h3 text-text">الإحصاء والاحتمالات</h3>
+              <p data-design-text-token="small" class="font-small text-small text-text-muted">المتغيرات العشوائية، التوزيعات الاحتمالية، التقدير، واختبار الفرضيات.</p>
+            </div>
+            <span dir="ltr" data-design-text-token="code" class="font-code text-code text-primary bg-surface-low px-sm py-xs rounded-sm self-start">P(A|B) = P(A∩B)/P(B)</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lecturer Section -->
+    <section class="py-xl bg-surface border-y border-border">
+      <div class="max-w-[1200px] mx-auto px-lg grid grid-cols-1 md:grid-cols-12 gap-xl items-center">
+        <div class="md:col-span-4 flex items-center justify-center">
+          <div class="w-56 h-56 rounded-full bg-surface-low border-2 border-primary ring-4 ring-accent/20 overflow-hidden shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_MAdImEjdHFePeAdYIwuFI71t41otfxQh5JJFvzqBcvGr3vkxfbPQDr44j6wJue-kBVJ2FdTiqaNWqJp9B11P8k_QDKkVV_lsqPqPq6O0-Utr7fz7u4ma3QNuYfGHL1IFBjfHanchwJ-4OdBrNIaFv4LzXaTaC20tlSJ2oMXkte9ifXDUebJQYOsHKTjzTDwARCZDen7asYobOcgzzupX7_JInK9rWGK-NubBAPjnwo4oU7gWuq7OSJHl" alt="[اسم المحاضر]" class="w-full h-full object-cover object-center">
+          </div>
+        </div>
+        <div class="md:col-span-8 flex flex-col gap-md">
+          <span data-design-text-token="label" class="font-label text-label text-accent-text">عن المحاضر</span>
+          <h2 data-design-text-token="h1" class="font-h1 text-h1 text-primary">[اسم المحاضر]</h2>
+          <p data-design-text-token="body" class="font-body text-body text-text max-w-[70ch]">
+            [نبذة تعريفية عن المحاضر وخبرته في تدريس مقررات الرياضيات الجامعية بأسلوب يجمع بين التأسيس النظري الدقيق والتطبيق المتدرج على المسائل.]
+          </p>
+          <div>
+            <a href="../about/About.html" class="inline-flex items-center gap-xs text-primary hover:text-primary-hover font-label text-label">
+              <span data-design-text-token="label">اقرأ السيرة الكاملة وفلسفة التدريس</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform Features (4 items) -->
+    <section class="py-xl bg-background">
+      <div class="max-w-[1200px] mx-auto px-lg flex flex-col gap-lg">
+        <h2 data-design-text-token="h1" class="font-h1 text-h1 text-primary">أدوات الدراسة داخل المنصة</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+          <div class="bg-surface border border-border rounded-lg p-lg flex items-start gap-md">
+            <span class="material-symbols-outlined text-[28px] text-primary shrink-0" aria-hidden="true">smart_display</span>
+            <div class="flex flex-col gap-xs">
+              <h3 data-design-text-token="h3" class="font-h3 text-h3 text-text">مشغل فيديو مع حفظ موضع المشاهدة</h3>
+              <p data-design-text-token="small" class="font-small text-small text-text-muted">تعود إلى آخر دقيقة توقفت عندها تلقائيًا في أي درس داخل المقرر.</p>
+            </div>
+          </div>
+          <div class="bg-surface border border-border rounded-lg p-lg flex items-start gap-md">
+            <span class="material-symbols-outlined text-[28px] text-primary shrink-0" aria-hidden="true">menu_book</span>
+            <div class="flex flex-col gap-xs">
+              <h3 data-design-text-token="h3" class="font-h3 text-h3 text-text">مذكرات PDF منظمة بالفصول</h3>
+              <p data-design-text-token="small" class="font-small text-small text-text-muted">ملفات محاضرات مرتبة حسب الفصول والوحدات لمتابعة القوانين والأمثلة.</p>
+            </div>
+          </div>
+          <div class="bg-surface border border-border rounded-lg p-lg flex items-start gap-md">
+            <span class="material-symbols-outlined text-[28px] text-primary shrink-0" aria-hidden="true">quiz</span>
+            <div class="flex flex-col gap-xs">
+              <h3 data-design-text-token="h3" class="font-h3 text-h3 text-text">اختبارات اختيار من متعدد وصح وخطأ بتصحيح تلقائي</h3>
+              <p data-design-text-token="small" class="font-small text-small text-text-muted">تقييم سريع مع حفظ تلقائي للإجابات ومراجعة الدرجات حسب إعدادات المحاضر.</p>
+            </div>
+          </div>
+          <div class="bg-surface border border-border rounded-lg p-lg flex items-start gap-md">
+            <span class="material-symbols-outlined text-[28px] text-primary shrink-0" aria-hidden="true">forum</span>
+            <div class="flex flex-col gap-xs">
+              <h3 data-design-text-token="h3" class="font-h3 text-h3 text-text">أسئلة وأجوبة تحت كل درس</h3>
+              <p data-design-text-token="small" class="font-small text-small text-text-muted">اطرح سؤالك أسفل الدرس مباشرة ليصلك رد المحاضر أو فريق المقرر.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Steps -->
+    <section class="py-xl bg-primary text-on-primary">
+      <div class="max-w-[1200px] mx-auto px-lg flex flex-col gap-lg">
+        <h2 data-design-text-token="h1" class="font-h1 text-h1 text-on-primary">خطوات البدء في المنصة</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
+          <div class="bg-board-deep border border-board-border rounded-lg p-lg flex flex-col gap-sm">
+            <span data-design-text-token="code" class="font-code text-code text-accent-on-board">1</span>
+            <h3 data-design-text-token="h3" class="font-h3 text-h3 text-on-primary">استلم دعوة أو كودًا</h3>
+          </div>
+          <div class="bg-board-deep border border-board-border rounded-lg p-lg flex flex-col gap-sm">
+            <span data-design-text-token="code" class="font-code text-code text-accent-on-board">2</span>
+            <h3 data-design-text-token="h3" class="font-h3 text-h3 text-on-primary">أنشئ حسابك</h3>
+          </div>
+          <div class="bg-board-deep border border-board-border rounded-lg p-lg flex flex-col gap-sm">
+            <span data-design-text-token="code" class="font-code text-code text-accent-on-board">3</span>
+            <h3 data-design-text-token="h3" class="font-h3 text-h3 text-on-primary">أكد بريدك</h3>
+          </div>
+          <div class="bg-board-deep border border-board-border rounded-lg p-lg flex flex-col gap-sm">
+            <span data-design-text-token="code" class="font-code text-code text-accent-on-board">4</span>
+            <h3 data-design-text-token="h3" class="font-h3 text-h3 text-on-primary">ابدأ التعلم</h3>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="py-xl bg-background">
+      <div class="max-w-[900px] mx-auto px-lg flex flex-col gap-md">
+        <h2 data-design-text-token="h1" class="font-h1 text-h1 text-primary mb-sm">الأسئلة الشائعة</h2>
+        <details open class="bg-surface border border-border rounded-lg p-lg">
+          <summary class="font-h3 text-h3 text-text cursor-pointer">هل يمكنني فتح حسابي من أكثر من جهاز؟</summary>
+          <p data-design-text-token="body" class="font-body text-body text-text-muted mt-sm">حسابك مرتبط بجهاز واحد وجلسة نشطة واحدة. إذا احتجت لتغيير جهازك يمكنك إرسال طلب من شاشة الدخول ليراجعه المحاضر أو المساعد.</p>
+        </details>
+        <details class="bg-surface border border-border rounded-lg p-lg">
+          <summary class="font-h3 text-h3 text-text cursor-pointer">كيف أحصل على كود التفعيل؟</summary>
+          <p data-design-text-token="body" class="font-body text-body text-text-muted mt-sm">يُسلَّم كود التفعيل أو رابط الدعوة من المحاضر مباشرة لطلاب المقرر.</p>
+        </details>
+        <details class="bg-surface border border-border rounded-lg p-lg">
+          <summary class="font-h3 text-h3 text-text cursor-pointer">كيف يتم الاشتراك والدفع؟</summary>
+          <p data-design-text-token="body" class="font-body text-body text-text-muted mt-sm">الدفع يتم مع المحاضر مباشرة وليس عبر الموقع الإلكتروني.</p>
+        </details>
+        <details class="bg-surface border border-border rounded-lg p-lg">
+          <summary class="font-h3 text-h3 text-text cursor-pointer">نسيت كلمة المرور، ماذا أفعل؟</summary>
+          <p data-design-text-token="body" class="font-body text-body text-text-muted mt-sm">من صفحة تسجيل الدخول اختر «نسيت كلمة المرور؟» وأدخل بريدك الإلكتروني لاستلام رابط الاستعادة.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Public Footer -->
+  <footer class="bg-primary text-on-primary border-t border-board-border py-xl">
+    <div class="max-w-[1200px] mx-auto px-lg grid grid-cols-1 md:grid-cols-3 gap-xl items-start">
+      <div class="flex flex-col gap-sm">
+        <div class="flex items-center gap-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="36" height="36" role="img" aria-label="الأول في الرياضيات"><rect width="128" height="128" rx="28" fill="#07262E"></rect><path d="M26 102H102" stroke="#3C6470" stroke-width="6" stroke-linecap="round" fill="none"></path><path d="M38 66C55 63 68 50 75 32V102" stroke="#FAF8F5" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"></path><circle cx="75" cy="30" r="10" fill="#D97706"></circle></svg>
+          <span data-design-text-token="h3" class="font-h3 text-h3 text-on-primary">الأول في الرياضيات</span>
+        </div>
+        <p data-design-text-token="small" class="font-small text-small text-on-primary/80">منصة تعليمية لمتابعة مقررات الرياضيات الجامعية.</p>
+      </div>
+
+      <div class="flex flex-col gap-sm">
+        <span data-design-text-token="label" class="font-label text-label text-accent-on-board">الصفحات</span>
+        <a href="#top" class="font-small text-small text-on-primary/90 hover:text-on-primary">الرئيسية</a>
+        <a href="../about/About.html" class="font-small text-small text-on-primary/90 hover:text-on-primary">عن المحاضر</a>
+        <a href="../how-it-works/HowItWorks.html" class="font-small text-small text-on-primary/90 hover:text-on-primary">كيف تعمل المنصة</a>
+      </div>
+
+      <div class="flex flex-col gap-sm">
+        <span data-design-text-token="label" class="font-label text-label text-accent-on-board">التواصل</span>
+        <span dir="ltr" class="font-code text-code text-on-primary/90 text-right">contact@example.com</span>
+        <span dir="ltr" class="font-code text-code text-on-primary/90 text-right">+20 100 000 0000</span>
+        <div class="flex items-center gap-sm pt-xs">
+          <a href="#whatsapp" aria-label="واتساب" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-board-deep border border-board-border text-on-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span></a>
+          <a href="#youtube" aria-label="يوتيوب" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-board-deep border border-board-border text-on-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_display</span></a>
+          <a href="#telegram" aria-label="تيليجرام" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-board-deep border border-board-border text-on-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-[1200px] mx-auto px-lg mt-lg pt-md border-t border-board-border flex items-center justify-between text-on-primary/75">
+      <span data-design-text-token="caption" class="font-caption text-caption">© 2026 الأول في الرياضيات</span>
+      <div class="flex items-center gap-md">
+        <a href="#terms" class="font-caption text-caption hover:text-on-primary">الشروط</a>
+        <a href="#privacy" class="font-caption text-caption hover:text-on-primary">الخصوصية</a>
+      </div>
+    </div>
+  </footer>
+
+
+
+</body></html>

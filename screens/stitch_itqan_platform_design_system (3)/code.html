@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+
+<html class="light" dir="rtl" lang="ar"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #FAF8F5;
+    color: #1b1c1a;
+  }
+  body {
+    overscroll-behavior: none;
+  }
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
+}
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Micro-interaction & Dynamic Styles */
+@keyframes mathGridFloat {
+  0% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-8px) scale(1.008); }
+  100% { transform: translateY(0px) scale(1); }
+}
+
+@keyframes pulseGlowTeal {
+  0%, 100% { box-shadow: 0 0 15px rgba(13, 59, 70, 0.25), inset 0 0 10px rgba(56, 189, 248, 0.1); }
+  50% { box-shadow: 0 0 28px rgba(13, 59, 70, 0.45), inset 0 0 16px rgba(56, 189, 248, 0.22); }
+}
+
+@keyframes pulseGlowAmber {
+  0%, 100% { box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35); }
+  50% { box-shadow: 0 6px 24px rgba(217, 119, 6, 0.6); }
+}
+
+@keyframes shimmerEffect {
+  0% { transform: translateX(150%); }
+  100% { transform: translateX(-150%); }
+}
+
+@keyframes floatParticle {
+  0%, 100% { transform: translate(0, 0) opacity(0.4); }
+  50% { transform: translate(-10px, -15px) opacity(0.85); }
+}
+
+.math-ambient-grid {
+  animation: mathGridFloat 16s ease-in-out infinite;
+}
+
+.glow-card-teal {
+  animation: pulseGlowTeal 6s ease-in-out infinite;
+}
+
+.glow-btn-amber:hover {
+  animation: pulseGlowAmber 2s ease-in-out infinite;
+}
+
+/* SVG Line Drawing / Dash animation on course card hover */
+.curriculum-card svg path, 
+.curriculum-card svg line {
+  transition: stroke-dashoffset 0.85s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.3s ease, filter 0.3s ease;
+}
+
+.curriculum-card:hover svg path {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 0;
+  animation: dashCycle 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes dashCycle {
+  0% { stroke-dashoffset: 25; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* Accordion Smooth Height Handling */
+.faq-content {
+  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, padding 0.3s ease;
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .math-ambient-grid {
+    animation: none !important;
+  }
+}
+</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-secondary-fixed": "#2f1500",
+          "secondary": "#D97706",
+          "secondary-container": "#fe932c",
+          "on-error": "#ffffff",
+          "inverse-primary": "#a4cddb",
+          "outline-variant": "#c1c8ca",
+          "surface-container-low": "#f5f3f0",
+          "surface-variant": "#e4e2df",
+          "primary-fixed": "#bfe9f7",
+          "inverse-surface": "#30312f",
+          "on-secondary-fixed-variant": "#6e3900",
+          "on-secondary-container": "#663500",
+          "surface-container-high": "#eae8e5",
+          "tertiary": "#351a01",
+          "surface-bright": "#fbf9f6",
+          "primary": "#0D3B46",
+          "surface-container-lowest": "#ffffff",
+          "on-tertiary-container": "#c39670",
+          "tertiary-fixed-dim": "#eebd94",
+          "on-primary-fixed": "#001f27",
+          "surface-dim": "#dbdad7",
+          "secondary-fixed": "#ffdcc3",
+          "surface-container": "#efeeeb",
+          "error-container": "#ffdad6",
+          "on-background": "#1b1c1a",
+          "outline": "#71787b",
+          "on-secondary": "#ffffff",
+          "on-primary-fixed-variant": "#224c58",
+          "tertiary-fixed": "#ffdcc1",
+          "surface": "#FAF8F5",
+          "inverse-on-surface": "#f2f0ed",
+          "on-primary-container": "#ffffff",
+          "primary-fixed-dim": "#a4cddb",
+          "on-primary": "#ffffff",
+          "on-tertiary-fixed": "#2e1500",
+          "on-tertiary": "#ffffff",
+          "secondary-fixed-dim": "#ffb77d",
+          "tertiary-container": "#4e2f11",
+          "surface-container-highest": "#e4e2df",
+          "on-surface-variant": "#41484a",
+          "background": "#FAF8F5",
+          "on-surface": "#1b1c1a",
+          "on-tertiary-fixed-variant": "#613f20",
+          "on-error-container": "#93000a",
+          "surface-tint": "#3c6470",
+          "error": "#ba1a1a",
+          "primary-container": "#0D3B46"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-xl": "2.5rem",
+          "margin": "2rem",
+          "gutter": "1.5rem",
+          "space-md": "1rem",
+          "space-xs": "0.25rem",
+          "space-sm": "0.5rem",
+          "space-lg": "1.5rem",
+          "gutter-lg": "2rem",
+          "margin-md": "2.5rem",
+          "margin-lg": "3.5rem"
+        },
+        "fontFamily": {
+          "headline-lg-mobile": ["Alexandria", "sans-serif"],
+          "headline-md": ["Alexandria", "sans-serif"],
+          "label-lg": ["IBM Plex Sans Arabic", "sans-serif"],
+          "title-lg": ["IBM Plex Sans Arabic", "sans-serif"],
+          "body-lg": ["IBM Plex Sans Arabic", "sans-serif"],
+          "title-md": ["IBM Plex Sans Arabic", "sans-serif"],
+          "display-lg": ["Alexandria", "sans-serif"],
+          "display-lg-mobile": ["Alexandria", "sans-serif"],
+          "body-sm": ["IBM Plex Sans Arabic", "sans-serif"],
+          "label-sm": ["IBM Plex Sans Arabic", "sans-serif"],
+          "label-md": ["IBM Plex Sans Arabic", "sans-serif"],
+          "headline-lg": ["Alexandria", "sans-serif"],
+          "headline-sm": ["Alexandria", "sans-serif"],
+          "body-md": ["IBM Plex Sans Arabic", "sans-serif"],
+          "code-md": ["JetBrains Mono", "monospace"]
+        },
+        "fontSize": {
+          "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+          "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+          "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+          "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+          "body-lg": ["18px", { "lineHeight": "30px", "fontWeight": "400" }],
+          "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+          "display-lg": ["40px", { "lineHeight": "54px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+          "display-lg-mobile": ["28px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+          "body-sm": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+          "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+          "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }],
+          "headline-lg": ["32px", { "lineHeight": "42px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+          "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+          "body-md": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+          "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "500" }]
+        }
+      }
+    }
+  }
+</script></head><body class="bg-surface font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl border-b border-outline-variant/50 transition-all duration-300 shadow-sm"><div class="h-16 max-w-7xl mx-auto px-gutter-lg flex items-center justify-between gap-space-lg"><div class="flex items-center gap-space-md group cursor-pointer"><div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary text-on-primary shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:rotate-6"><span class="material-symbols-outlined text-headline-sm">functions</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight transition-colors duration-200 group-hover:text-primary/90">الأول في الرياضيات</span><span class="font-label-sm text-[11px] text-secondary tracking-wider font-semibold">النواة الرياضية الأكاديمية</span></div></div><nav class="hidden lg:flex items-center gap-space-sm" data-active-classes="text-primary bg-surface-container-high font-semibold rounded-lg"><a aria-current="page" class="relative px-space-md py-space-xs transition-all duration-300 text-primary bg-surface-container-high font-semibold rounded-lg shadow-sm" data-path="curricula" href="#">المناهج الجامعية</a><a class="relative px-space-md py-space-xs font-body-md text-body-md text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all duration-200 rounded-lg" data-path="instructors" href="#">المحاضر</a><a class="relative px-space-md py-space-xs font-body-md text-body-md text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all duration-200 rounded-lg" data-path="computational-lab" href="#">المختبر الرياضي</a><a class="relative px-space-md py-space-xs font-body-md text-body-md text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all duration-200 rounded-lg" data-path="activation" href="#">تفعيل الحساب</a></nav><div class="flex items-center gap-space-md"><div class="hidden sm:flex items-center gap-space-sm"><a class="px-space-md py-space-xs rounded-lg bg-surface-container-low border border-outline-variant text-primary hover:bg-surface-container hover:border-primary/40 active:scale-95 transition-all font-label-md text-label-md flex items-center gap-space-xs shadow-sm hover:shadow" data-path="activation" href="#"><span class="font-bold text-secondary transition-transform hover:rotate-12">#</span>تفعيل بالكود</a><a class="px-space-md py-space-xs rounded-lg bg-primary text-on-primary hover:bg-[#00252d] active:scale-95 transition-all duration-200 font-body-md text-body-md font-semibold shadow-sm hover:shadow-md hover:ring-2 hover:ring-primary/20" data-path="platform-entry" href="#">دخول المنصة</a></div><div class="flex items-center pr-space-xs"><img alt="الملف الشخصي" class="w-8 h-8 rounded-full object-cover border border-outline-variant hover:ring-2 hover:ring-secondary/40 transition-all cursor-pointer" src="https://lh3.googleusercontent.com/aida/ALJJyrBYnK0_i5Dn94eS0fKllsxEw5jxewBNjGN4D8ONd5eYBWgT5YmpTL5fR9CoiMYvn0K5jxXoxScxymPRy7DBjd0lolzNEBgFlisYO8gW1iLEe0cMMCIdjiBjHzSQiL_gEGKtKe42TAPugJdcARRGTOvkZVQH4MvZCeY8g9jaOm-4EnGNooV4LSbOaTtK_Yf3hj43t4zHG5jOGkVEZ6rjbVfNwVXhxdBZEfprWOJfuNbNp0wFASkA50Tz0AQ"/></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-16rem)]"><div class="flex flex-col w-full">
+<!-- Hero Section -->
+<section class="relative w-full overflow-hidden bg-surface pt-space-xl pb-space-xl lg:py-margin-lg border-b border-outline-variant/40">
+<!-- Subtle Editorial Cartesian Grid (SVG Underlay with animated float) -->
+<div class="absolute inset-0 pointer-events-none opacity-[0.07] math-ambient-grid">
+<svg class="w-full h-full text-primary" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="48" id="cartesian-grid" patternunits="userSpaceOnUse" width="48">
+<path d="M 48 0 L 0 0 0 48" fill="none" stroke="currentColor" stroke-dasharray="2,4" stroke-width="0.75"></path>
+<circle cx="48" cy="48" fill="currentColor" opacity="0.6" r="1"></circle>
+</pattern>
+</defs>
+<rect fill="url(#cartesian-grid)" height="100%" width="100%"></rect>
+</svg>
+</div>
+<div class="max-w-7xl mx-auto px-gutter-lg relative z-10">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<!-- Hero Meta & Headline Column (7 cols) -->
+<div class="lg:col-span-7 flex flex-col gap-space-lg text-right">
+<!-- Editorial Status Pill -->
+<!-- Hero Headline -->
+<h1 class="font-display-lg text-display-lg-mobile lg:text-display-lg text-on-surface tracking-tight leading-tight">الأول في الرياضيات <br/><span class="text-primary underline decoration-secondary/60 decoration-4 underline-offset-8 transition-colors duration-300 hover:decoration-secondary">الحاسوبية والهندسية</span> <br/>المتقدمة</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
+            منظومة تعلم رقمية متطورة مصممة وفق أحدث محركات الحوسبة الرمزية. تغطي التحليل الدالي، الجبر الخطي المتجهي، ونمذجة المعادلات التفاضلية لطلاب كليات الهندسة، والعلوم الفيزيائية، والذكاء الاصطناعي.
+          </p>
+<!-- Action Matrix with interactive scale & glow -->
+<div class="flex flex-wrap items-center gap-space-md pt-space-sm">
+<a class="relative group px-space-lg py-space-md rounded-lg bg-primary text-on-primary font-headline-sm text-headline-sm font-semibold shadow-md hover:bg-[#00252d] transform hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 active:scale-100 hover:shadow-xl hover:ring-2 hover:ring-primary-fixed/40 transition-all duration-200 flex items-center gap-space-sm overflow-hidden" href="#">
+<span class="absolute inset-0 w-1/2 h-full bg-white/10 skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000"></span>
+<span class="material-symbols-outlined text-headline-sm text-secondary-container transition-transform duration-300 group-hover:rotate-12">terminal</span>
+              دخول المنصة التفاعلية
+            </a>
+<a class="px-space-lg py-space-md rounded-lg bg-surface-container-lowest border border-outline-variant text-primary hover:border-primary/50 hover:bg-surface-container transform hover:-translate-y-0.5 hover:scale-[1.01] active:translate-y-0 active:scale-100 transition-all duration-200 font-headline-sm text-headline-sm flex items-center gap-space-sm shadow-sm hover:shadow-md" href="#">
+<span class="material-symbols-outlined text-headline-sm text-secondary transition-transform duration-300 hover:scale-110">key</span>
+              تفعيل بواسطة الكود
+            </a>
+</div>
+<!-- Live Engineering Readouts with Interactive Hover Glow -->
+<div class="grid grid-cols-3 gap-space-md pt-space-lg">
+<div class="group flex flex-col bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300 p-space-md rounded-xl shadow-sm cursor-default">
+<div class="flex items-center gap-space-xs text-secondary font-label-md text-label-sm font-semibold">
+<span class="material-symbols-outlined text-body-md transition-transform duration-300 group-hover:scale-110">group</span>
+<span>الطلاب المسجلون</span>
+</div>
+<span class="font-headline-lg text-headline-lg text-primary font-bold mt-space-xs font-mono transition-colors group-hover:text-secondary">+12,400</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">طالب جامعي وباحث</span>
+</div>
+<div class="group flex flex-col bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300 p-space-md rounded-xl shadow-sm cursor-default">
+<div class="flex items-center gap-space-xs text-secondary font-label-md text-label-sm font-semibold">
+<span class="material-symbols-outlined text-body-md transition-transform duration-300 group-hover:scale-110">verified</span>
+<span>مؤشر التقييم الأكاديمي</span>
+</div>
+<span class="font-headline-lg text-headline-lg text-primary font-bold mt-space-xs font-mono transition-colors group-hover:text-secondary">4.9 / 5.0</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">مؤشر رضا الدارسين</span>
+</div>
+<div class="group flex flex-col bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300 p-space-md rounded-xl shadow-sm cursor-default">
+<div class="flex items-center gap-space-xs text-secondary font-label-md text-label-sm font-semibold">
+<span class="material-symbols-outlined text-body-md transition-transform duration-300 group-hover:scale-110">timer</span>
+<span>ساعات المحاكاة</span>
+</div>
+<span class="font-headline-lg text-headline-lg text-primary font-bold mt-space-xs font-mono transition-colors group-hover:text-secondary">+450</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">ساعة محتوى تفاعلي</span>
+</div>
+</div>
+</div>
+<!-- 3D Vector & Parametric Canvas Visualization Card (5 cols) - Deep Petrol Teal Hero Board with Dynamic Shimmer & Glow -->
+<div class="lg:col-span-5 relative">
+<div class="bg-primary rounded-2xl p-space-md shadow-xl relative overflow-hidden border border-[#195361] glow-card-teal transition-all duration-300">
+<!-- Subtle ambient particle light dots in top corners -->
+<div class="absolute -top-12 -left-12 w-36 h-36 bg-secondary-container/10 rounded-full blur-2xl pointer-events-none"></div>
+<div class="absolute -bottom-12 -right-12 w-36 h-36 bg-cyan-400/10 rounded-full blur-2xl pointer-events-none"></div>
+<!-- Simulated Cartesian Telemetry Bar -->
+<div class="flex items-center justify-between pb-space-sm font-label-sm text-label-sm text-primary-fixed/80">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container animate-pulse"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary-fixed"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-[#3c6470]"></span>
+<span class="text-on-primary mr-space-xs font-medium">محاكي السطوح ومستويات المماس</span>
+</div>
+<span class="text-secondary-fixed font-mono tracking-wider transition-all duration-150" dir="ltr" id="hud-coordinates">س: 2.1 ص: -1.4 ع: 0.8</span>
+</div>
+<!-- Interactive Three.js 3D Mathematical Scene Container -->
+<div class="relative w-full h-[380px] bg-[#07262e] rounded-xl flex items-center justify-center overflow-hidden border border-[#195361]/60 cursor-grab active:cursor-grabbing select-none transition-shadow hover:border-cyan-400/50" id="threejs-canvas-wrapper">
+<!-- Floating Interactive Hint Badge -->
+<div class="absolute top-space-xs left-space-xs right-space-xs z-20 flex items-center justify-between gap-space-xs bg-[#0D3B46]/85 backdrop-blur-md px-space-sm py-1 rounded-lg border border-[#195361] pointer-events-none transition-opacity duration-300">
+<div class="flex items-center gap-1.5 text-secondary-container font-body-sm text-[12px]">
+<span class="material-symbols-outlined text-label-md animate-spin" style="animation-duration: 9s;">3d_rotation</span>
+<span class="font-medium">تدوير تفاعلي ثلاثي الأبعاد 360° | حرك عجلة الماوس للتكبير</span>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-secondary/20 text-secondary-fixed font-label-sm text-[11px] font-semibold border border-secondary/30">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+</span>
+    محاكاة ثلاثية الأبعاد حية
+  </span>
+</div>
+<!-- Three.js Canvas Container Element -->
+<div class="w-full h-full pointer-events-auto" id="threejs-surface-container"></div>
+<!-- Real-time dynamic overlay HUD -->
+<div class="absolute bottom-space-sm left-space-sm right-space-sm z-20 flex items-center justify-between bg-[#0D3B46]/90 backdrop-blur-md px-space-sm py-space-xs rounded-lg text-label-sm font-label-md border border-[#195361] pointer-events-none shadow-sm"><span class="text-secondary-fixed flex items-center gap-space-xs font-mono font-medium" dir="ltr">
+<span class="material-symbols-outlined text-label-md text-secondary-container animate-bounce" style="animation-duration: 2.5s;">data_exploration</span>
+  \nabla f(x_0, y_0) = \mathbf{n}
+</span>
+<span class="text-primary-fixed font-medium flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+  محدد هسيان: قيمة سرجية (نقطة حرجة)
+</span></div>
+</div>
+<!-- Mathematical Parameters Panel Below Graph -->
+<div class="grid grid-cols-2 gap-space-sm mt-space-sm text-right">
+<div class="bg-[#07262e] p-space-sm rounded-lg border border-[#195361]/60 hover:border-secondary/50 transition-colors duration-200">
+<span class="font-label-sm text-label-sm text-primary-fixed/80 block mb-0.5">السطح الهندسي z:</span>
+<span class="font-code-md text-body-sm text-secondary-fixed font-mono font-medium" dir="ltr">z = x^2 + 2y^2 - 4xy</span>
+</div>
+<div class="bg-[#07262e] p-space-sm rounded-lg border border-[#195361]/60 hover:border-cyan-400/50 transition-colors duration-200">
+<span class="font-label-sm text-label-sm text-primary-fixed/80 block mb-0.5">معامل المتجه العمودي:</span>
+<span class="font-code-md text-body-sm text-on-primary font-mono font-medium" dir="ltr">\| \mathbf{n} \| = 1.4142 \cdot \lambda</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Curricula & Academic Tracks Section -->
+<section class="w-full py-space-xl bg-surface">
+<div class="max-w-7xl mx-auto px-gutter-lg">
+<!-- Section Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl text-right">
+<div>
+<div class="flex items-center gap-space-xs text-secondary font-label-md text-label-sm mb-space-xs font-semibold">
+<span class="material-symbols-outlined text-body-md animate-pulse">account_tree</span>
+<span>أنظمة الحوسبة المنهجية</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">المسارات الأكاديمية والمناهج الهندسية</h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md leading-relaxed">
+          خرائط تدريسية عميقة تجمع بين الصرامة الرياضية البحتة والتمثيل الحسابي بواسطة بايثون وماتلاب وMathematica.
+        </p>
+</div>
+<!-- 4 Editorial Course Cards with Micro-elevations & dynamic SVG interactions -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-lg">
+<!-- Card 1: Multivariable Calculus -->
+<div class="group curriculum-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer">
+<div class="flex flex-col gap-space-md">
+<div class="w-full h-36 bg-surface-container-low rounded-lg flex items-center justify-center p-space-sm relative overflow-hidden border border-outline-variant/40 group-hover:border-primary/30 transition-colors">
+<svg class="w-full h-full text-primary transition-transform duration-500 group-hover:scale-105" viewbox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+<path d="M 10 80 Q 80 10 150 80" fill="none" stroke="currentColor" stroke-width="1.8"></path>
+<path d="M 20 65 Q 80 20 140 65" fill="none" stroke="#D97706" stroke-dasharray="2,2" stroke-width="1.5"></path>
+<path d="M 30 50 Q 80 30 130 50" fill="none" stroke="currentColor" stroke-width="1.8"></path>
+<circle class="transition-all duration-300 group-hover:r-[5]" cx="80" cy="45" fill="#D97706" r="3.5"></circle>
+<line stroke="#D97706" stroke-width="2" x1="80" x2="110" y1="45" y2="25"></line>
+</svg>
+<span class="absolute top-space-xs right-space-xs font-label-sm text-[11px] text-primary bg-surface-container-lowest border border-outline-variant/60 px-space-xs py-0.5 rounded font-semibold group-hover:border-primary/40 transition-colors shadow-xs">رياض-٣٠١</span>
+</div>
+<div class="flex flex-col gap-space-xs text-right">
+<span class="font-code-md text-[12px] text-secondary font-mono font-semibold inline-flex items-center gap-1" dir="ltr"><span>∭</span><sub>V</sub><span>(∇ · <b>F</b>) dV</span></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors duration-200">التفاضل والتكامل المتقدم</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3 leading-relaxed">
+                التكاملات المتعددة، سطوح ريمان، مبرهنات غرين وستوكس وغاوس مع النمذجة ثلاثية الأبعاد لحقول المتجهات في الفضاء الإقليدي.
+              </p>
+</div>
+</div>
+<div class="pt-space-md mt-space-md border-t border-outline-variant/30 flex items-center justify-between text-on-surface-variant font-label-md text-label-sm">
+<span class="flex items-center gap-space-xs group-hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-body-md text-secondary transition-transform duration-300 group-hover:scale-110">play_lesson</span> 36 محاضرة</span>
+<span class="text-primary font-semibold flex items-center gap-1 transition-all duration-300 group-hover:-translate-x-1"><span>استكشاف المنهج</span> <span>←</span></span>
+</div>
+</div>
+<!-- Card 2: Linear Algebra -->
+<div class="group curriculum-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer"><div class="flex flex-col gap-space-md"><div class="w-full h-36 bg-surface-container-low rounded-lg flex items-center justify-center p-space-sm relative overflow-hidden border border-outline-variant/40 group-hover:border-primary/30 transition-colors"><svg class="w-full h-full text-primary transition-transform duration-500 group-hover:scale-105" viewbox="0 0 160 100" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow-eig" markerheight="5" markerwidth="5" orient="auto-start-reverse" refx="4" refy="2.5" viewbox="0 0 5 5"><path d="M 0 0 L 5 2.5 L 0 5 z" fill="#D97706"></path></marker><marker id="arrow-vec" markerheight="5" markerwidth="5" orient="auto-start-reverse" refx="4" refy="2.5" viewbox="0 0 5 5"><path d="M 0 0 L 5 2.5 L 0 5 z" fill="#0D3B46"></path></marker></defs><line opacity="0.25" stroke="currentColor" stroke-width="1" x1="15" x2="145" y1="75" y2="75"></line><line opacity="0.25" stroke="currentColor" stroke-width="1" x1="45" x2="45" y1="10" y2="90"></line><line opacity="0.4" stroke="#D97706" stroke-dasharray="3,3" stroke-width="1" x1="20" x2="140" y1="85" y2="25"></line><path d="M 45 75 L 85 75 L 115 45 L 75 45 Z" fill="rgba(13, 59, 70, 0.08)" stroke="#0D3B46" stroke-dasharray="2,2" stroke-width="1"></path><line marker-end="url(#arrow-vec)" stroke="#0D3B46" stroke-width="2" x1="45" x2="80" y1="75" y2="57.5"></line><circle cx="80" cy="57.5" fill="#0D3B46" r="2"></circle><line marker-end="url(#arrow-eig)" stroke="#D97706" stroke-width="2.2" x1="45" x2="125" y1="75" y2="35"></line><circle cx="125" cy="35" fill="#D97706" r="2.5"></circle><text class="font-code-md text-[8px] font-mono" fill="#0D3B46" font-weight="600" x="82" y="68">v</text><text class="font-code-md text-[8px] font-mono" fill="#D97706" font-weight="600" x="116" y="28">Av = λv</text><text class="font-code-md text-[7px] font-mono" fill="currentColor" opacity="0.5" x="140" y="72">x</text><text class="font-code-md text-[7px] font-mono" fill="currentColor" opacity="0.5" x="48" y="18">y</text></svg><span class="absolute top-space-xs right-space-xs font-label-sm text-[11px] text-primary bg-surface-container-lowest border border-outline-variant/60 px-space-xs py-0.5 rounded font-semibold group-hover:border-primary/40 transition-colors shadow-xs">رياض-٢٠٤</span></div><div class="flex flex-col gap-space-xs text-right"><span class="font-code-md text-[12px] text-secondary font-mono font-semibold inline-flex items-center gap-1" dir="ltr"><span>A</span><span class="font-bold">v</span><span>=</span><span>λ</span><span class="font-bold">v</span><span class="text-[10px] text-on-surface-variant font-mono mr-space-xs">| det(A-λI)=0</span></span><h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors duration-200">الجبر الخطي والمصفوفات</h3><p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3 leading-relaxed">الفضاءات الجزئية، القيم والمتجهات الذاتية، تفكيك القيم الشاذة (SVD)، وتطبيقات تحويلات فورييه المتقطعة ونظم الرؤية الحاسوبية.</p></div></div><div class="pt-space-md mt-space-md border-t border-outline-variant/30 flex items-center justify-between text-on-surface-variant font-label-md text-label-sm"><span class="flex items-center gap-space-xs group-hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-body-md text-secondary transition-transform duration-300 group-hover:scale-110">play_lesson</span> 30 محاضرة</span><span class="text-primary font-semibold flex items-center gap-1 transition-all duration-300 group-hover:-translate-x-1"><span>استكشاف المنهج</span> <span>←</span></span></div></div>
+<!-- Card 3: Differential Equations -->
+<div class="group curriculum-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer">
+<div class="flex flex-col gap-space-md">
+<div class="w-full h-36 bg-surface-container-low rounded-lg flex items-center justify-center p-space-sm relative overflow-hidden border border-outline-variant/40 group-hover:border-primary/30 transition-colors">
+<svg class="w-full h-full text-primary transition-transform duration-500 group-hover:scale-105" viewbox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+<!-- Phase portrait curves -->
+<path d="M 20 50 Q 80 10 140 50" fill="none" stroke="currentColor" stroke-width="1.8"></path>
+<path d="M 20 50 Q 80 90 140 50" fill="none" stroke="currentColor" stroke-width="1.8"></path>
+<path d="M 40 50 Q 80 25 120 50" fill="none" stroke="#D97706" stroke-width="1.5"></path>
+<path d="M 40 50 Q 80 75 120 50" fill="none" stroke="#D97706" stroke-width="1.5"></path>
+<circle class="transition-all duration-300 group-hover:r-[5]" cx="80" cy="50" fill="#D97706" r="3.5"></circle>
+</svg>
+<span class="absolute top-space-xs right-space-xs font-label-sm text-[11px] text-primary bg-surface-container-lowest border border-outline-variant/60 px-space-xs py-0.5 rounded font-semibold group-hover:border-primary/40 transition-colors shadow-xs">رياض-٣٠٥</span>
+</div>
+<div class="flex flex-col gap-space-xs text-right">
+<span class="font-code-md text-[12px] text-secondary font-mono font-semibold inline-flex items-center gap-1" dir="ltr"><span>d²y/dt²</span><span>+</span><span>γ(dy/dt)</span><span>+</span><span>ω²y</span><span>=</span><span>0</span></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors duration-200">المعادلات التفاضلية والنمذجة</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3 leading-relaxed">
+                المعادلات التفاضلية الاعتيادية والجزئية، تحويلات لابلاس، مخططات طور الاتزان الحركي، وحلول رونج-كوتا الحسابية للأنظمة الفوضوية.
+              </p>
+</div>
+</div>
+<div class="pt-space-md mt-space-md border-t border-outline-variant/30 flex items-center justify-between text-on-surface-variant font-label-md text-label-sm">
+<span class="flex items-center gap-space-xs group-hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-body-md text-secondary transition-transform duration-300 group-hover:scale-110">play_lesson</span> 28 محاضرة</span>
+<span class="text-primary font-semibold flex items-center gap-1 transition-all duration-300 group-hover:-translate-x-1"><span>استكشاف المنهج</span> <span>←</span></span>
+</div>
+</div>
+<!-- Card 4: Computational Statistics -->
+<div class="group curriculum-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer"><div class="flex flex-col gap-space-md"><div class="w-full h-36 bg-surface-container-low rounded-lg flex items-center justify-center p-space-sm relative overflow-hidden border border-outline-variant/40 group-hover:border-primary/30 transition-colors"><svg class="w-full h-full text-primary transition-transform duration-500 group-hover:scale-105" viewbox="0 0 160 100" xmlns="http://www.w3.org/2000/svg"><line opacity="0.35" stroke="currentColor" stroke-width="1" x1="10" x2="150" y1="85" y2="85"></line><path d="M 52 85 Q 60 76 68 48 Q 74 24 80 20 Q 86 24 92 48 Q 100 76 108 85 Z" fill="rgba(217, 119, 6, 0.16)" stroke="#D97706" stroke-width="1.2"></path><path d="M 12 85 C 36 85 54 82 66 52 C 72 26 76 18 80 18 C 84 18 88 26 94 52 C 106 82 124 85 148 85" fill="none" stroke="currentColor" stroke-width="1.8"></path><line stroke="#D97706" stroke-dasharray="2,2" stroke-width="1.2" x1="80" x2="80" y1="18" y2="85"></line><circle cx="80" cy="18" fill="#D97706" r="2.5"></circle><line opacity="0.5" stroke="#D97706" stroke-dasharray="1.5,1.5" stroke-width="1" x1="52" x2="52" y1="65" y2="85"></line><line opacity="0.5" stroke="#D97706" stroke-dasharray="1.5,1.5" stroke-width="1" x1="108" x2="108" y1="65" y2="85"></line><text class="font-code-md text-[8px] font-mono" fill="currentColor" opacity="0.6" text-anchor="middle" x="80" y="94">μ</text><text class="font-code-md text-[7px] font-mono" fill="#D97706" opacity="0.8" text-anchor="middle" x="52" y="94">-σ</text><text class="font-code-md text-[7px] font-mono" fill="#D97706" opacity="0.8" text-anchor="middle" x="108" y="94">+σ</text></svg><span class="absolute top-space-xs right-space-xs font-label-sm text-[11px] text-primary bg-surface-container-lowest border border-outline-variant/60 px-space-xs py-0.5 rounded font-semibold group-hover:border-primary/40 transition-colors shadow-xs">إحصاء-٢١٠</span></div><div class="flex flex-col gap-space-xs text-right"><span class="font-code-md text-[12px] text-secondary font-mono font-semibold inline-flex items-center gap-1" dir="ltr"><span>f(x)</span><span>=</span><span class="inline-flex items-center text-[11px]"><span class="inline-flex flex-col text-center leading-none mx-0.5"><span class="border-b border-secondary/70 pb-0.5 text-[10px]">1</span><span class="pt-0.5 text-[10px]">σ√(2π)</span></span><span class="mx-0.5">e</span><sup class="text-[9px] -mt-1">-½((x-μ)/σ)²</sup></span></span><h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors duration-200">الإحصاء الرياضي والاحتمالات</h3><p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3 leading-relaxed">سلاسل ماركوف، المتغيرات العشوائية المستمرة، تقدير الأرجحية العظمى (MLE)، وعمليات بواسون الاحتمالية في بيئات اتخاذ القرار.</p></div></div><div class="pt-space-md mt-space-md border-t border-outline-variant/30 flex items-center justify-between text-on-surface-variant font-label-md text-label-sm"><span class="flex items-center gap-space-xs group-hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-body-md text-secondary transition-transform duration-300 group-hover:scale-110">play_lesson</span> 26 محاضرة</span><span class="text-primary font-semibold flex items-center gap-1 transition-all duration-300 group-hover:-translate-x-1"><span>استكشاف المنهج</span> <span>←</span></span></div></div>
+</div>
+</div>
+</section>
+<!-- Platform Technological Advantages Section -->
+<section class="w-full py-space-xl bg-surface-container-low border-y border-outline-variant/40">
+<div class="max-w-7xl mx-auto px-gutter-lg">
+<div class="text-center max-w-3xl mx-auto mb-space-xl flex flex-col items-center">
+<span class="px-space-md py-space-xs rounded-full bg-surface-container-lowest border border-outline-variant/70 text-secondary font-label-md text-label-sm mb-space-sm font-semibold shadow-xs">أدوات الحوسبة عالية الدقة</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">تقنيات منصة الأول في الرياضيات</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs leading-relaxed">
+          بنيت المنصة بأدوات هندسية ومحركات استجابة تفاعلية تجعل دراسة الرياضيات المكثفة تجربة سلسة، دقيقة، وموجهة للبحث والعمل الأكاديمي المباشر.
+        </p>
+</div>
+<!-- Bento-style Grid Features with Micro-elevation & Icon Transitions -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Feature 1 -->
+<div class="group bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col text-right">
+<div class="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-space-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-on-primary">
+<span class="material-symbols-outlined text-headline-md">smart_display</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs font-semibold group-hover:text-primary transition-colors">مشغل فيديو تفاعلي دقيق</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed mb-space-md">
+            استئناف لحظي بدقة أجزاء الثانية مع فهرسة موضوعية شاملة لكل برهان ومعادلة وتمرين يظهر على اللوح الرقمي الذكي.
+          </p>
+<div class="mt-auto pt-space-sm font-label-sm text-[12px] text-primary bg-surface-container-low border border-outline-variant/40 p-space-xs rounded font-medium group-hover:bg-primary/5 transition-colors">
+            التوقيت المرجعي: 00:42:18.04
+          </div>
+</div>
+<!-- Feature 2 -->
+<div class="group bg-surface-container-lowest border border-outline-variant/60 hover:border-secondary/40 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col text-right">
+<div class="w-12 h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center mb-space-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-secondary group-hover:text-on-secondary">
+<span class="material-symbols-outlined text-headline-md">picture_as_pdf</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs font-semibold group-hover:text-secondary transition-colors">مذكرات رقمية بصيغة LaTeX</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed mb-space-md">
+            مذكرات وحلول بصيغة LaTeX عالية النقاء، مزودة بهوامش جانبية مخصصة للتدوين والملاحظات ومخططات دالية فائقة الوضوح.
+          </p>
+<div class="mt-auto pt-space-sm font-label-sm text-[12px] text-secondary bg-surface-container-low border border-outline-variant/40 p-space-xs rounded font-medium group-hover:bg-secondary/5 transition-colors">الحالة: تم تجميع متجهات LaTeX</div>
+</div>
+<!-- Feature 3 -->
+<div class="group bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col text-right">
+<div class="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-space-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-on-primary">
+<span class="material-symbols-outlined text-headline-md">troubleshoot</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs font-semibold group-hover:text-primary transition-colors">مختبر تقييم رمزي آني</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed mb-space-md">
+            حل المسائل وكتابة الصيغ الرياضية مع تصحيح خوارزمي فوري يفحص منطقية الخطوات المتتابعة وليس النتيجة النهائية فقط.
+          </p>
+<div class="mt-auto pt-space-sm font-label-sm text-[12px] text-primary bg-surface-container-low border border-outline-variant/40 p-space-xs rounded font-medium group-hover:bg-primary/5 transition-colors">
+            التحقق: اجتياز الخطوات بنجاح (١٠٠٪)
+          </div>
+</div>
+<!-- Feature 4 -->
+<div class="group bg-surface-container-lowest border border-outline-variant/60 hover:border-secondary/40 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col text-right">
+<div class="w-12 h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center mb-space-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-secondary group-hover:text-on-secondary">
+<span class="material-symbols-outlined text-headline-md">forum</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs font-semibold group-hover:text-secondary transition-colors">نقاش استشاري وتوجيه أكاديمي</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed mb-space-md">
+            قنوات نقاش بحثية مباشرة مع المحاضر والمعيدين أسفل كل تمرين؛ لطرح الاستفسارات الدقيقة ومناقشة طرق البرهان البديلة.
+          </p>
+<div class="mt-auto pt-space-sm font-label-sm text-[12px] text-secondary bg-surface-container-low border border-outline-variant/40 p-space-xs rounded font-medium group-hover:bg-secondary/5 transition-colors">
+            الحالة: نشط - إفادة فورية
+          </div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4-Stage Pathway to Mastery (Interactive Roadmap) -->
+<section class="w-full py-space-xl bg-surface">
+<div class="max-w-7xl mx-auto px-gutter-lg">
+<div class="flex flex-col items-center text-center mb-space-xl">
+<span class="font-label-md text-label-sm text-secondary tracking-widest mb-space-xs font-semibold">مسار الاندماج الأكاديمي والتعلم</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">خارطة رحلة الأول في الرياضيات</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl mt-space-xs leading-relaxed">
+          أربعة مسارات واضحة تمكنك من البدء الفوري واستيعاب أعقد النظريات وتطبيقاتها الحسابية في أسابيع قليلة.
+        </p>
+</div>
+<!-- Editorial Flow Matrix with sequential highlight micro-interactions -->
+<div class="relative grid grid-cols-1 md:grid-cols-4 gap-space-lg pt-space-md"><!-- Connecting Editorial Line (Desktop only) -->
+<div class="hidden md:block absolute top-1/2 left-8 right-8 h-0.5 bg-gradient-to-r from-secondary/40 via-primary/40 to-secondary/40 -translate-y-12 z-0"></div>
+<!-- Step 1 (Rightmost in RTL) -->
+<div class="group relative z-10 flex flex-col items-center text-center bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+<div class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center font-code-md text-headline-sm font-bold mb-space-md shadow-md ring-4 ring-primary/10 group-hover:ring-8 group-hover:ring-primary/20 transition-all duration-300 group-hover:scale-110">
+            01
+          </div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs font-semibold group-hover:text-primary transition-colors">استلام كود المسار</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            الحصول على مفتاح التشفير الرقمي المعتمد لكليتك أو مساقك الدراسي من الموزع المعتمد.
+          </p>
+<span class="mt-space-md font-label-sm text-[12px] text-secondary bg-surface-container-low border border-outline-variant/40 px-space-sm py-0.5 rounded font-medium group-hover:bg-secondary/10 transition-colors">توليد مفتاح التحقق</span>
+</div>
+<!-- Step 2 -->
+<div class="group relative z-10 flex flex-col items-center text-center bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+<div class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center font-code-md text-headline-sm font-bold mb-space-md shadow-md ring-4 ring-primary/10 group-hover:ring-8 group-hover:ring-primary/20 transition-all duration-300 group-hover:scale-110">
+            02
+          </div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs font-semibold group-hover:text-primary transition-colors">إنشاء الهوية الأكاديمية</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            تسجيل حسابك الطلابي وربط جامعتك والتخصص لضبط بيئة المحاكاة والمتطلبات السابقة تلقائياً.
+          </p>
+<span class="mt-space-md font-label-sm text-[12px] text-primary bg-surface-container-low border border-outline-variant/40 px-space-sm py-0.5 rounded font-medium group-hover:bg-primary/10 transition-colors">الهوية: موثقة</span>
+</div>
+<!-- Step 3 -->
+<div class="group relative z-10 flex flex-col items-center text-center bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+<div class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center font-code-md text-headline-sm font-bold mb-space-md shadow-md ring-4 ring-primary/10 group-hover:ring-8 group-hover:ring-primary/20 transition-all duration-300 group-hover:scale-110">
+            03
+          </div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs font-semibold group-hover:text-primary transition-colors">تفعيل المادة ومختبرها</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            إدخال الكود لتنشيط الفصول والوصول الفوري للمكتبة الرقمية وشفرات كود بايثون التفاعلية.
+          </p>
+<span class="mt-space-md font-label-sm text-[12px] text-secondary bg-surface-container-low border border-outline-variant/40 px-space-sm py-0.5 rounded font-medium group-hover:bg-secondary/10 transition-colors">فتح المقررات الأساسية</span>
+</div>
+<!-- Step 4 (Leftmost in RTL) -->
+<div class="group relative z-10 flex flex-col items-center text-center bg-surface-container-lowest border border-outline-variant/60 hover:border-secondary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+<div class="w-14 h-14 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-code-md text-headline-sm font-bold mb-space-md shadow-md ring-4 ring-secondary/20 group-hover:ring-8 group-hover:ring-secondary/40 transition-all duration-300 group-hover:scale-110">
+            04
+          </div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs font-semibold group-hover:text-secondary transition-colors">الانطلاق والتفوق العلمي</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            مشاهدة المحاضرات، حل الواجبات التفاعلية، وتحصيل أعلى الدرجات مع شهادات إتمام معتمدة.
+          </p>
+<span class="mt-space-md font-label-sm text-[12px] text-primary bg-surface-container-low border border-outline-variant/40 px-space-sm py-0.5 rounded font-medium group-hover:bg-primary/10 transition-colors">مرتبة الشرف الأكاديمية</span>
+</div></div>
+</div>
+</section>
+<!-- Academic Supervisor Profile Section -->
+<section class="w-full py-space-xl bg-surface-container-low border-y border-outline-variant/40">
+<div class="max-w-7xl mx-auto px-gutter-lg">
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-space-lg lg:p-space-xl shadow-sm hover:shadow-md transition-shadow">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<!-- Professor Photo Module (4 cols) with Interactive Sheen -->
+<div class="lg:col-span-4 flex flex-col items-center text-center">
+<div class="group relative w-56 h-56 rounded-xl overflow-hidden shadow-md bg-surface-container-high border border-outline-variant/50 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Distinguished Arab mathematics professor in late 40s wearing modern glasses and professional dark blazer, standing in front of high-tech digital chalkboard with illuminated cyan vector equations and matrix graphs, warm intellectual expression, dark studio cinematic rim lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWGc9JmV_ck3c1-99_gg09vRD4XYvFkVIJ_LGXs_26mfSU9jAM0Es5jix3CgOiNng-b-Hm0i03xu-ve8ze6YJJ8DPo4d5PHCs44J74SuhOwIf2qXOhXCFLW_mnoimPSCKIzaEhunNOzMxGvQ2Y0uGAMSjiEmAI0UEq7ZlB4S2bXOJ6lp5bRyWOTfx0d29kmPhau8z2oSRUGyuWy5v4Wh57uUNWivV96xL-cdsHMOY"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent"></div>
+<div class="absolute bottom-space-xs right-space-xs left-space-xs bg-primary/95 backdrop-blur-md px-space-sm py-space-xs rounded text-center border border-[#195361]/60">
+<span class="font-label-sm text-[11px] text-secondary-fixed font-semibold">دكتوراه في الطوبولوجيا الحوسبية</span>
+</div>
+</div>
+<div class="mt-space-md">
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold">د. عبد الرحمن السعيد</h3>
+<p class="font-body-md text-body-md text-primary font-semibold">أستاذ الرياضيات التطبيقية والتحليل العددي</p>
+</div>
+</div>
+<!-- Academic Bio & Credentials (8 cols) -->
+<div class="lg:col-span-8 flex flex-col gap-space-md text-right">
+<div class="inline-flex items-center gap-space-xs text-secondary font-label-md text-label-sm font-semibold">
+<span class="material-symbols-outlined text-body-md animate-pulse">verified_user</span>
+<span>كلمة المشرف الأكاديمي</span>
+</div>
+<h4 class="font-headline-lg text-headline-lg text-primary leading-snug">
+              "الرياضيات ليست حفظاً للمعادلات، بل لغة هندسية لتفكيك وفهم تعقيد العالم الفيزيائي"
+            </h4>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+              خبرة تتجاوز 18 عاماً في تدريس مقررات الرياضيات الهندسية لطلاب كبرى الجامعات. قاد تطوير العديد من خوارزميات المحاكاة العددية لأبحاث الفضاء والذكاء الاصطناعي، وأشرف على أكثر من 30 ألف طالب في العالم العربي عبر منصات الحوسبة المتقدمة.
+            </p>
+<!-- Metrics Matrix Grid with Hover Elevation -->
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-space-md pt-space-sm">
+<div class="bg-surface-container-low border border-outline-variant/50 hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 p-space-sm rounded-lg shadow-2xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">الأبحاث المنشورة</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold block mt-space-xs font-mono">+42 بحثاً دولياً</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant/50 hover:border-secondary/40 hover:-translate-y-1 transition-all duration-300 p-space-sm rounded-lg shadow-2xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">الطلاب المعتمدون</span>
+<span class="font-headline-sm text-headline-sm text-secondary font-bold block mt-space-xs font-mono">+30,000 طالب</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant/50 hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 p-space-sm rounded-lg shadow-2xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">معدل التقدير ممتاز (أ/أ+)</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold block mt-space-xs font-mono">87.4%</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- FAQ Section (Interactive Editorial Accordion with Smooth Expansion) -->
+<section class="w-full py-space-xl bg-surface">
+<div class="max-w-4xl mx-auto px-gutter-lg">
+<div class="text-center mb-space-xl">
+<span class="font-label-md text-label-sm text-secondary tracking-widest mb-space-xs font-semibold">قاعدة المعرفة والبروتوكولات الأكاديمية</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">الأسئلة الشائعة والأكاديمية</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs leading-relaxed">
+          إجابات دقيقة حول آليات التفعيل، توافق المناهج مع الجامعات، وصلاحيات الوصول للمختبرات الرقمية.
+        </p>
+</div>
+<div class="flex flex-col gap-space-sm" id="faq-container"><!-- Item 1 -->
+<div class="faq-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 rounded-xl overflow-hidden shadow-sm transition-all duration-200">
+<button aria-expanded="false" class="w-full p-space-md flex items-center justify-between text-right text-on-surface font-headline-sm text-headline-sm hover:text-primary transition-colors cursor-pointer select-none" onclick="toggleFaq(this)" type="button">
+<span class="font-semibold">كيف أحصل على كود تفعيل المادة المسجلة في جامعتي؟</span>
+<span class="material-symbols-outlined text-secondary transition-transform duration-300 shrink-0">expand_more</span>
+</button>
+<div class="faq-content overflow-hidden max-h-0 opacity-0 px-space-md pb-0 text-on-surface-variant font-body-md text-body-md leading-relaxed border-t border-transparent pt-0">
+<div class="py-space-sm border-t border-outline-variant/30">
+            يتم توفير أكواد التفعيل عبر مندوبي المنصة المعتمدين في كليتك، أو عبر نقاط البيع الرقمية المباشرة في صفحة "تفعيل الحساب". بمجرد إدخال الكود يتم فتح المسار والمحاضرات والمذكرات فوراً دون أي انتظار.
+</div>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="faq-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 rounded-xl overflow-hidden shadow-sm transition-all duration-200">
+<button aria-expanded="false" class="w-full p-space-md flex items-center justify-between text-right text-on-surface font-headline-sm text-headline-sm hover:text-primary transition-colors cursor-pointer select-none" onclick="toggleFaq(this)" type="button">
+<span class="font-semibold">هل تتطابق محتويات المسارات مع مفردات جامعات (سعود، الملك فهد، القاهرة وغيرها)؟</span>
+<span class="material-symbols-outlined text-secondary transition-transform duration-300 shrink-0">expand_more</span>
+</button>
+<div class="faq-content overflow-hidden max-h-0 opacity-0 px-space-md pb-0 text-on-surface-variant font-body-md text-body-md leading-relaxed border-t border-transparent pt-0">
+<div class="py-space-sm border-t border-outline-variant/30">
+            نعم، مسارات المنصة مصممة وفق أحدث المعايير الأكاديمية العالمية (ABET) وتغطي أدق تفاصيل كتب جيمس ستيوارت وتوماس في التفاضل والتكامل، وجيلبرت سترانج وديفيد لاي في الجبر الخطي، مع تخصيص قسم خاص لبنوك أسئلة الامتحانات النصفية والنهائية السابقة لكل جامعة.
+</div>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="faq-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 rounded-xl overflow-hidden shadow-sm transition-all duration-200">
+<button aria-expanded="false" class="w-full p-space-md flex items-center justify-between text-right text-on-surface font-headline-sm text-headline-sm hover:text-primary transition-colors cursor-pointer select-none" onclick="toggleFaq(this)" type="button">
+<span class="font-semibold">هل يمكنني تشغيل المنصة من الحاسوب والآيباد في نفس الوقت؟</span>
+<span class="material-symbols-outlined text-secondary transition-transform duration-300 shrink-0">expand_more</span>
+</button>
+<div class="faq-content overflow-hidden max-h-0 opacity-0 px-space-md pb-0 text-on-surface-variant font-body-md text-body-md leading-relaxed border-t border-transparent pt-0">
+<div class="py-space-sm border-t border-outline-variant/30">
+            يدعم الحساب الدخول الآمن من جهازين أساسيين (مثل الحاسوب المحمول والآيباد)، وتتم مزامنة الملاحظات والتقدم في الفيديوهات تلقائياً عبر السحابة لضمان متابعة دراستك بسلاسة أينما كنت.
+</div>
+</div>
+</div>
+<!-- Item 4 -->
+<div class="faq-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 rounded-xl overflow-hidden shadow-sm transition-all duration-200">
+<button aria-expanded="false" class="w-full p-space-md flex items-center justify-between text-right text-on-surface font-headline-sm text-headline-sm hover:text-primary transition-colors cursor-pointer select-none" onclick="toggleFaq(this)" type="button">
+<span class="font-semibold">كيف يتم فحص وتصحيح الخطوات في المختبر الرياضي التفاعلي؟</span>
+<span class="material-symbols-outlined text-secondary transition-transform duration-300 shrink-0">expand_more</span>
+</button>
+<div class="faq-content overflow-hidden max-h-0 opacity-0 px-space-md pb-0 text-on-surface-variant font-body-md text-body-md leading-relaxed border-t border-transparent pt-0">
+<div class="py-space-sm border-t border-outline-variant/30">
+            يعتمد المختبر على محرك حوسبة رمزية (Symbolic CAS Engine) شبيه بمحركات Wolfram، حيث يقوم بتحليل التعبيرات الرياضية المدخلة ومقارنتها بقواعد التحويل الجبري خطوة بخطوة، وإرشادك بدقة للموضع الذي وقع فيه الخطأ الحسابي.
+</div>
+</div>
+</div></div>
+</div>
+</section>
+<!-- High-Impact Deep Petrol Teal CTA Dock with Subtle Ambient Glow & Enhanced Hover Buttons -->
+<section class="w-full py-space-xl bg-surface-container-low border-t border-outline-variant/40">
+<div class="max-w-7xl mx-auto px-gutter-lg">
+<div class="relative rounded-2xl bg-primary p-space-xl lg:p-margin-md overflow-hidden shadow-xl border border-[#195361]/60">
+<!-- Decorative mathematical ambient spark elements -->
+<div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-secondary/15 blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-cyan-400/10 blur-3xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-space-xl text-right">
+<div class="flex flex-col gap-space-sm max-w-2xl">
+<div class="inline-flex items-center gap-space-xs text-secondary-fixed font-label-md text-label-sm font-semibold">
+<span class="material-symbols-outlined text-body-md animate-bounce" style="animation-duration: 2s;">rocket_launch</span>
+<span>جاهز للانطلاق // الفصل الأكاديمي 2025</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg lg:text-display-lg text-on-primary font-bold">
+              ابدأ رحلة التميز الرياضي اليوم
+            </h2>
+<p class="font-body-lg text-body-lg text-primary-fixed leading-relaxed">انضم لأكثر من 12,000 طالب وطالبة يحققون أعلى المعدلات الأكاديمية مع منصة الأول في الرياضيات. كود التفعيل يمنحك وصولاً شاملاً للمحاضرات، المذكرات، ومختبر المحاكاة الرياضي.</p>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-space-md w-full lg:w-auto">
+<a class="relative group w-full sm:w-auto px-space-xl py-space-md rounded-lg bg-secondary text-on-secondary font-headline-sm text-headline-sm font-bold text-center shadow-md hover:bg-[#b45309] hover:shadow-xl transform hover:-translate-y-1 hover:scale-[1.02] active:scale-100 glow-btn-amber transition-all duration-200 overflow-hidden" href="#">
+<span class="relative z-10">تفعيل حسابك بالكود</span>
+<span class="absolute inset-0 w-1/2 h-full bg-white/20 skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000"></span>
+</a>
+<a class="w-full sm:w-auto px-space-xl py-space-md rounded-lg bg-surface-container-lowest text-primary hover:bg-surface-container hover:shadow-lg font-headline-sm text-headline-sm font-semibold text-center transform hover:-translate-y-1 hover:scale-[1.01] active:scale-100 transition-all duration-200" href="#">
+              تصفح عينات المحاضرات
+            </a>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Inline Interaction Logic -->
+<script>
+  function toggleFaq(button) {
+    const card = button.closest('.faq-card');
+    const content = card.querySelector('.faq-content');
+    const icon = button.querySelector('.material-symbols-outlined');
+    const isExpanded = button.getAttribute('aria-expanded') === 'true';
+
+    // Close all other accordions for sleek exclusive expansion
+    document.querySelectorAll('#faq-container .faq-card').forEach(otherCard => {
+      if (otherCard !== card) {
+        const otherBtn = otherCard.querySelector('button');
+        const otherContent = otherCard.querySelector('.faq-content');
+        const otherIcon = otherCard.querySelector('.material-symbols-outlined');
+        if (otherBtn && otherContent) {
+          otherBtn.setAttribute('aria-expanded', 'false');
+          otherContent.style.maxHeight = '0px';
+          otherContent.style.opacity = '0';
+          otherContent.classList.remove('pb-space-md');
+          otherContent.classList.add('pb-0');
+          if (otherIcon) otherIcon.style.transform = 'rotate(0deg)';
+        }
+      }
+    });
+
+    if (isExpanded) {
+      button.setAttribute('aria-expanded', 'false');
+      content.style.maxHeight = '0px';
+      content.style.opacity = '0';
+      content.classList.remove('pb-space-md');
+      content.classList.add('pb-0');
+      icon.style.transform = 'rotate(0deg)';
+    } else {
+      button.setAttribute('aria-expanded', 'true');
+      content.classList.remove('pb-0');
+      content.classList.add('pb-space-md');
+      content.style.maxHeight = (content.scrollHeight + 50) + 'px';
+      content.style.opacity = '1';
+      icon.style.transform = 'rotate(180deg)';
+    }
+  }
+
+  // Three.js Interactive Mathematical Surface Simulator
+  (function initMathSurface() {
+    const container = document.getElementById('threejs-surface-container');
+    const hudCoords = document.getElementById('hud-coordinates');
+    if (!container || typeof THREE === 'undefined') return;
+
+    const width = container.clientWidth || 460;
+    const height = container.clientHeight || 380;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07262e);
+
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    camera.position.set(10, 8, 12);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const directionalLight1 = new THREE.DirectionalLight(0xfff7ed, 1.2);
+    directionalLight1.position.set(12, 16, 10);
+    scene.add(directionalLight1);
+
+    const directionalLight2 = new THREE.DirectionalLight(0x38bdf8, 0.6);
+    directionalLight2.position.set(-10, -5, -10);
+    scene.add(directionalLight2);
+
+    // Mathematical Surface: Hyperbolic Paraboloid (Saddle Surface: z = (x^2 - y^2) / 7)
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+
+    // Coordinate grid base
+    const gridHelper = new THREE.GridHelper(10, 16, 0x195361, 0x0f3944);
+    gridHelper.position.y = -3.2;
+    rootGroup.add(gridHelper);
+
+    // Surface Geometry
+    const segments = 36;
+    const surfaceSize = 6;
+    const surfaceGeo = new THREE.PlaneGeometry(surfaceSize, surfaceSize, segments, segments);
+    const pos = surfaceGeo.attributes.position;
+
+    // Apply Saddle Equation: z(x,y) = (x^2 - y^2)/6.5
+    for (let i = 0; i < pos.count; i++) {
+      const u = pos.getX(i);
+      const v = pos.getY(i);
+      const w = (u * u - v * v) / 6.5;
+      pos.setZ(i, w);
+    }
+    surfaceGeo.computeVertexNormals();
+
+    // Rotate so math Z is upright (Three.js Y is up)
+    const surfaceMeshGroup = new THREE.Group();
+    surfaceMeshGroup.rotation.x = -Math.PI / 2;
+    rootGroup.add(surfaceMeshGroup);
+
+    // Semi-translucent Deep Petrol Teal Surface Face
+    const surfaceMat = new THREE.MeshPhongMaterial({
+      color: 0x0e4754,
+      emissive: 0x052028,
+      specular: 0x5eead4,
+      shininess: 45,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.88,
+      flatShading: false
+    });
+    const surfaceMesh = new THREE.Mesh(surfaceGeo, surfaceMat);
+    surfaceMeshGroup.add(surfaceMesh);
+
+    // Warm Amber Wireframe Overlay
+    const wireframeMat = new THREE.MeshBasicMaterial({
+      color: 0xd97706,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.38
+    });
+    const wireframeMesh = new THREE.Mesh(surfaceGeo, wireframeMat);
+    surfaceMeshGroup.add(wireframeMesh);
+
+    // Tangent Plane at Point P(1.2, 0.9)
+    const px = 1.2;
+    const py = 0.9;
+    const pz = (px * px - py * py) / 6.5; // ≈ 0.0969
+    // Tangent slopes: dz/dx = 2x/6.5, dz/dy = -2y/6.5
+    const dz_dx = (2 * px) / 6.5;
+    const dz_dy = (-2 * py) / 6.5;
+
+    // Tangent Plane Geometry: delta_u, delta_v in [-1.5, 1.5]
+    const planeSpan = 2.4;
+    const planeGeo = new THREE.PlaneGeometry(planeSpan, planeSpan, 6, 6);
+    const planePos = planeGeo.attributes.position;
+    for (let i = 0; i < planePos.count; i++) {
+      const du = planePos.getX(i);
+      const dv = planePos.getY(i);
+      const dw = dz_dx * du + dz_dy * dv;
+      planePos.setZ(i, dw);
+    }
+    planeGeo.computeVertexNormals();
+
+    const tangentPlaneMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.75,
+      side: THREE.DoubleSide
+    });
+    const tangentPlaneMesh = new THREE.Mesh(planeGeo, tangentPlaneMat);
+    tangentPlaneMesh.position.set(px, py, pz + 0.02);
+    surfaceMeshGroup.add(tangentPlaneMesh);
+
+    // Solid faint tangent sheet under wireframe
+    const tangentSheetMat = new THREE.MeshBasicMaterial({
+      color: 0x0284c7,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.DoubleSide
+    });
+    const tangentSheet = new THREE.Mesh(planeGeo, tangentSheetMat);
+    tangentSheet.position.set(px, py, pz + 0.015);
+    surfaceMeshGroup.add(tangentSheet);
+
+    // Glowing Tangent Point Sphere
+    const sphereGeo = new THREE.SphereGeometry(0.14, 16, 16);
+    const sphereMat = new THREE.MeshBasicMaterial({ color: 0xfe932c });
+    const pointSphere = new THREE.Mesh(sphereGeo, sphereMat);
+    pointSphere.position.set(px, py, pz);
+    surfaceMeshGroup.add(pointSphere);
+
+    // Normal / Gradient Vector Arrow (\nabla f)
+    const normalDir = new THREE.Vector3(-dz_dx, -dz_dy, 1).normalize();
+    const arrowLength = 1.9;
+    const arrowHelper = new THREE.ArrowHelper(
+      normalDir,
+      new THREE.Vector3(px, py, pz),
+      arrowLength,
+      0x38bdf8,
+      0.35,
+      0.2
+    );
+    surfaceMeshGroup.add(arrowHelper);
+
+    // Interactive Drag and Zoom Controls
+    let isDragging = false;
+    let prevMouseX = 0;
+    let prevMouseY = 0;
+    let targetRotationX = 0.35;
+    let targetRotationY = 0.55;
+    let currentRotationX = targetRotationX;
+    let currentRotationY = targetRotationY;
+    let zoomDistance = 14;
+    let targetZoom = 14;
+    let userInteractedTime = Date.now();
+
+    const canvasWrapper = document.getElementById('threejs-canvas-wrapper');
+
+    function onPointerDown(e) {
+      isDragging = true;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      prevMouseX = clientX;
+      prevMouseY = clientY;
+      userInteractedTime = Date.now();
+    }
+
+    function onPointerMove(e) {
+      if (!isDragging) return;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const deltaX = clientX - prevMouseX;
+      const deltaY = clientY - prevMouseY;
+
+      targetRotationY += deltaX * 0.009;
+      targetRotationX += deltaY * 0.009;
+
+      // Restrict pitch
+      targetRotationX = Math.max(-Math.PI / 2.6, Math.min(Math.PI / 2.6, targetRotationX));
+
+      prevMouseX = clientX;
+      prevMouseY = clientY;
+      userInteractedTime = Date.now();
+    }
+
+    function onPointerUp() {
+      isDragging = false;
+    }
+
+    function onWheel(e) {
+      e.preventDefault();
+      targetZoom += e.deltaY * 0.012;
+      targetZoom = Math.max(7, Math.min(22, targetZoom));
+      userInteractedTime = Date.now();
+    }
+
+    // Attach interaction listeners
+    canvasWrapper.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+
+    canvasWrapper.addEventListener('touchstart', onPointerDown, { passive: true });
+    window.addEventListener('touchmove', onPointerMove, { passive: true });
+    window.addEventListener('touchend', onPointerUp);
+
+    canvasWrapper.addEventListener('wheel', onWheel, { passive: false });
+
+    // Handle container resize
+    window.addEventListener('resize', () => {
+      const newWidth = container.clientWidth;
+      const newHeight = container.clientHeight;
+      if (newWidth > 0 && newHeight > 0) {
+        camera.aspect = newWidth / newHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(newWidth, newHeight);
+      }
+    });
+
+    // Animation Loop
+    let clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+      const elapsed = clock.getElapsedTime();
+
+      // Smooth idle rotation if user hasn't interacted for 2.5s
+      if (Date.now() - userInteractedTime > 2500 && !isDragging) {
+        targetRotationY += 0.004;
+      }
+
+      // Smooth damping interpolation
+      currentRotationX += (targetRotationX - currentRotationX) * 0.08;
+      currentRotationY += (targetRotationY - currentRotationY) * 0.08;
+      zoomDistance += (targetZoom - zoomDistance) * 0.08;
+
+      rootGroup.rotation.x = currentRotationX;
+      rootGroup.rotation.y = currentRotationY;
+
+      // Dynamic Spherical camera update
+      camera.position.x = zoomDistance * Math.sin(0);
+      camera.position.y = 1.5;
+      camera.position.z = zoomDistance;
+      camera.lookAt(0, 0, 0);
+
+      // Subtle pulse to the tangent point sphere
+      const scale = 1 + 0.15 * Math.sin(elapsed * 4);
+      pointSphere.scale.set(scale, scale, scale);
+
+      // Update Live Telemetry HUD
+      if (hudCoords && Math.floor(elapsed * 10) % 3 === 0) {
+        const liveX = (px + Math.sin(elapsed * 0.6) * 0.8).toFixed(2);
+        const liveY = (py + Math.cos(elapsed * 0.6) * 0.8).toFixed(2);
+        const liveZ = ((liveX * liveX - liveY * liveY) / 6.5).toFixed(2);
+        hudCoords.textContent = `س: ${liveX}  ص: ${liveY}  ع: ${liveZ}`;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  })();
+</script></main><footer class="w-full bg-primary text-on-primary py-space-xl"><div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-space-xl"><div class="grid grid-cols-1 md:grid-cols-4 gap-space-xl"><div class="flex flex-col gap-space-sm"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary-container text-headline-sm transition-transform hover:rotate-12">terminal</span><span class="font-headline-sm text-headline-sm text-on-primary font-bold">منصة الأول في الرياضيات</span></div><p class="font-body-sm text-body-sm text-primary-fixed leading-relaxed">المنظومة الحاسوبية المتقدمة لطلاب الرياضيات البحتة والعلوم الهندسية وبحوث الفضاء والذكاء الاصطناعي.</p><div class="flex items-center gap-space-xs pt-space-xs"><span class="px-space-xs py-space-xs rounded bg-[#07262e] font-code-md text-[11px] text-secondary-fixed font-mono select-none hover:border hover:border-secondary/50 transition-colors" dir="ltr">∮<sub>C</sub> <b>F</b> · d<b>r</b></span><span class="px-space-xs py-space-xs rounded bg-[#07262e] font-code-md text-[11px] text-primary-fixed font-mono select-none hover:border hover:border-cyan-400/50 transition-colors" dir="ltr">∇ × <b>B</b></span></div></div><div class="flex flex-col gap-space-sm"><h3 class="font-headline-sm text-headline-sm text-on-primary font-semibold">المسارات الأكاديمية</h3><ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-primary-fixed"><li><a class="hover:text-secondary-container hover:translate-x-[-2px] inline-block transition-all" data-path="curricula" href="#">التحليل الدالي والمركب</a></li><li><a class="hover:text-secondary-container hover:translate-x-[-2px] inline-block transition-all" data-path="curricula" href="#">الجبر الخطي والمصفوفات الكوانتية</a></li><li><a class="hover:text-secondary-container hover:translate-x-[-2px] inline-block transition-all" data-path="curricula" href="#">الهندسة التفاضلية ونظرية الحقول</a></li><li><a class="hover:text-secondary-container hover:translate-x-[-2px] inline-block transition-all" data-path="curricula" href="#">الحوسبة الرمزية والمعادلات التفاضلية</a></li></ul></div><div class="flex flex-col gap-space-sm"><h3 class="font-headline-sm text-headline-sm text-on-primary font-semibold">المختبر والأدوات</h3><ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-primary-fixed"><li><a class="hover:text-secondary-container hover:translate-x-[-2px] inline-block transition-all" data-path="computational-lab" href="#">محرك المحاكاة الطوبولوجي</a></li><li><a class="hover:text-secondary-container hover:translate-x-[-2px] inline-block transition-all" data-path="computational-lab" href="#">محرر LaTeX التفاعلي المباشر</a></li><li><a class="hover:text-secondary-container hover:translate-x-[-2px] inline-block transition-all" data-path="computational-lab" href="#">راسم الفضاءات المتجهية 3D</a></li><li><a class="hover:text-secondary-container hover:translate-x-[-2px] inline-block transition-all" data-path="computational-lab" href="#">محلل المصفوفات التوكيدية</a></li></ul></div><div class="flex flex-col gap-space-sm"><h3 class="font-headline-sm text-headline-sm text-on-primary font-semibold">الاعتماد والدعم</h3><p class="font-body-sm text-body-sm text-primary-fixed">دعم فني واستشاري أكاديمي مباشر من كبار المحاضرين والباحثين المتخصصين.</p><div class="flex flex-col gap-space-xs font-label-md text-label-md text-primary-fixed"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary-container text-body-md">alternate_email</span><span class="font-code-md text-label-sm" dir="ltr">core@alawwal-math.io</span></span><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary-container text-body-md">hub</span><span class="font-body-sm text-label-sm">منصة الدعم الفوري</span></span></div></div></div><div class="pt-space-md border-t border-[#195361] flex flex-col md:flex-row items-center justify-between gap-space-md text-primary-fixed font-label-sm text-label-sm"><div class="flex items-center gap-space-md"><span>جميع الحقوق محفوظة © 2025 الأول في الرياضيات - المنصة الهندسية المتقدمة</span><span class="font-label-sm text-secondary-fixed font-medium">الإصدار 4.2 المستقر</span></div><div class="flex items-center gap-space-lg font-body-sm text-body-sm"><a class="hover:text-on-primary transition-colors" href="#">وثيقة الخصوصية</a><a class="hover:text-on-primary transition-colors" href="#">شروط الاستخدام الأكاديمي</a><a class="hover:text-on-primary transition-colors" href="#">واجهة البرمجة الأكاديمية (API)</a></div></div></div></footer>
+</body></html>

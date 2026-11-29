@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إنشاء حساب من دعوة — الأول في الرياضيات</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D3B46',
+        'primary-hover': '#00252D',
+        'board-deep': '#07262E',
+        'board-border': '#195361',
+        'accent': '#D97706',
+        'accent-strong': '#B45309',
+        'accent-text': '#92400E',
+        'accent-on-board': '#FDBA74',
+        'background': '#FAF8F5',
+        'surface': '#FFFFFF',
+        'surface-low': '#F5F3F0',
+        'surface-high': '#EAE8E5',
+        'border': '#C1C8CA',
+        'control-border': '#71787B',
+        'text': '#1B1C1A',
+        'text-muted': '#41484A',
+        'on-primary': '#FFFFFF',
+        'success': '#1B7F4B',
+        'warning-text': '#92400E',
+        'warning-bg': '#FFF4D6',
+        'error': '#BA1A1A',
+        'error-bg': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '40px',
+      },
+      fontFamily: {
+        'display': ['"Alexandria"', 'sans-serif'],
+        'h1': ['"Alexandria"', 'sans-serif'],
+        'h2': ['"Alexandria"', 'sans-serif'],
+        'h3': ['"Alexandria"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'small': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'caption': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display': ['40px', { lineHeight: '54px', fontWeight: '700' }],
+        'display-mobile': ['30px', { lineHeight: '40px', fontWeight: '700' }],
+        'h1': ['32px', { lineHeight: '44px', fontWeight: '600' }],
+        'h2': ['24px', { lineHeight: '34px', fontWeight: '600' }],
+        'h3': ['20px', { lineHeight: '30px', fontWeight: '600' }],
+        'body': ['16px', { lineHeight: '28px', fontWeight: '400' }],
+        'small': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'code': ['14px', { lineHeight: '22px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text font-body antialiased min-h-[1024px] flex items-center justify-center p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="w-full max-w-6xl mx-auto flex flex-col gap-lg">
+
+    <!-- Top Step / Mode Selector Navigation -->
+    <header class="w-full bg-surface shadow-sm rounded-xl p-sm px-md flex flex-wrap items-center justify-between gap-sm border border-border">
+      <div class="flex flex-wrap items-center gap-xs">
+        <span class="text-text-muted font-label text-small pl-sm flex items-center gap-xs">
+          <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">alt_route</span>
+          <span>مسارات الدخول والتوثيق:</span>
+        </span>
+        <a href="../auth-login/Login.html" class="px-md py-1.5 rounded-lg font-label text-small bg-surface-low text-text hover:bg-surface-high">1. تسجيل الدخول</a>
+        <a href="../auth-invite/InviteSignup.html" class="px-md py-1.5 rounded-lg font-label text-small bg-primary text-on-primary shadow-sm">2. قبول دعوة مقرر</a>
+        <a href="../auth-verify/VerifyEmail.html" class="px-md py-1.5 rounded-lg font-label text-small bg-surface-low text-text hover:bg-surface-high">3. تأكيد البريد</a>
+        <a href="../auth-reset/PasswordReset.html" class="px-md py-1.5 rounded-lg font-label text-small bg-surface-low text-text hover:bg-surface-high">4. استعادة المرور</a>
+        <a href="../auth-device-blocked/DeviceBlocked.html" class="px-md py-1.5 rounded-lg font-label text-small bg-surface-low text-text hover:bg-surface-high">5. تقييد الجهاز</a>
+        <a href="../auth-guardian/GuardianConsent.html" class="px-md py-1.5 rounded-lg font-label text-small bg-surface-low text-text hover:bg-surface-high">6. موافقة ولي الأمر</a>
+      </div>
+      <div class="flex items-center gap-xs font-caption text-caption text-text-muted">
+        <span class="w-2.5 h-2.5 rounded-full bg-success inline-block"></span>
+        <span>بوابة التوثيق المشفرة 256-bit</span>
+      </div>
+    </header>
+
+    <!-- Main Container Card -->
+    <main class="w-full bg-surface rounded-xl shadow-md border border-border overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px]">
+
+      <!-- Right Column (RTL): Deep Board Branding & Mathematical Lock Vector -->
+      <aside class="lg:col-span-5 bg-board-deep text-on-primary p-8 lg:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute inset-0 opacity-[0.07] pointer-events-none" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 28px 28px;"></div>
+
+        <div class="relative z-10 flex flex-col gap-lg">
+          <div class="flex items-center gap-md">
+            <svg class="shrink-0 drop-shadow-md" height="56" role="img" aria-label="الأول في الرياضيات" viewBox="0 0 128 128" width="56" xmlns="http://www.w3.org/2000/svg"><rect fill="#0D3B46" height="128" rx="28" width="128"></rect><path d="M26 102H102" fill="none" stroke="#3C6470" stroke-linecap="round" stroke-width="6"></path><path d="M38 66C55 63 68 50 75 32V102" fill="none" stroke="#FAF8F5" stroke-linecap="round" stroke-linejoin="round" stroke-width="13"></path><circle cx="75" cy="30" fill="#D97706" r="10"></circle></svg>
+            <div>
+              <span dir="ltr" class="font-code text-caption text-accent-on-board tracking-wider uppercase block text-right">COURSE INVITATION</span>
+              <h1 data-design-text-token="h2" class="font-h2 text-h2 text-on-primary leading-tight">الأول في الرياضيات</h1>
+              <p class="font-caption text-caption text-on-primary/75">المنصة الأكاديمية للدراسات المتقدمة والتحليل</p>
+            </div>
+          </div>
+
+          <div class="my-2 py-2 flex flex-col items-center justify-center relative">
+            <svg class="w-full max-w-[280px] h-auto drop-shadow-xl" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="دعوة ربط المقررات">
+              <line stroke="#195361" stroke-dasharray="4 4" stroke-width="1.5" x1="20" x2="300" y1="180" y2="180"></line>
+              <line stroke="#195361" stroke-dasharray="4 4" stroke-width="1.5" x1="160" x2="160" y1="20" y2="200"></line>
+              <path d="M60 160 C 90 160, 80 40, 110 40" fill="none" opacity="0.6" stroke="#195361" stroke-width="2.5"></path>
+              <text fill="#3c6470" font-family="JetBrains Mono" font-size="13" x="62" y="50">∫ f(x) dx</text>
+              <text fill="#3c6470" font-family="JetBrains Mono" font-size="13" x="210" y="55">∇·B = 0</text>
+              <text fill="#FDBA74" font-family="JetBrains Mono" font-size="12" x="235" y="150">λ ∈ ℝ⁺</text>
+              <path d="M 120 115 C 120 50, 200 50, 200 115" fill="none" stroke="#FDBA74" stroke-linecap="round" stroke-width="8"></path>
+              <circle cx="160" cy="65" fill="#FAF8F5" r="4.5"></circle>
+              <rect fill="#0D3B46" height="85" rx="14" stroke="#195361" stroke-width="2.5" width="110" x="105" y="110"></rect>
+              <circle cx="160" cy="142" fill="#FDBA74" r="10"></circle>
+              <polygon fill="#FDBA74" points="156,145 164,145 166,168 154,168"></polygon>
+            </svg>
+            <span dir="ltr" class="inline-block px-md py-1 rounded-full text-caption font-code bg-primary text-accent-on-board border border-board-border mt-1">
+              SINGLE-USE INVITE TOKEN
+            </span>
+          </div>
+        </div>
+
+        <div class="relative z-10 pt-md border-t border-board-border/60">
+          <p class="font-label text-caption text-accent-on-board mb-sm uppercase tracking-wider">بروتوكولات الأمان الأكاديمي</p>
+          <div class="space-y-2">
+            <div class="flex items-start gap-sm text-caption text-on-primary/85 font-small">
+              <span class="material-symbols-outlined text-accent-on-board text-[16px] shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
+              <span><strong>توثيق أكاديمي معتمد:</strong> تسجيل رسمي متطابق مع لوائح المنظومة الجامعية.</span>
+            </div>
+            <div class="flex items-start gap-sm text-caption text-on-primary/85 font-small">
+              <span class="material-symbols-outlined text-accent-on-board text-[16px] shrink-0 mt-0.5" aria-hidden="true">phonelink_lock</span>
+              <span><strong>ارتباط آمن بالجهاز:</strong> حماية جلسات الاختبار ومنع الاستخدام المتعدد للحساب.</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Left Column (RTL): Invite Form -->
+      <section class="lg:col-span-7 bg-surface p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+        <div class="w-full flex flex-col gap-md">
+          <div>
+            <span class="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-surface-low border border-border text-primary text-caption font-code mb-xs">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">drafts</span>
+              <span>رابط دعوة مباشر صالح</span>
+            </span>
+            <h2 data-design-text-token="h2" class="font-h2 text-h2 text-text">إكمال التسجيل والانضمام</h2>
+            <p class="font-small text-small text-text-muted">تمت دعوتك بواسطة منسق المادة للالتحاق بالمقررات المخصصة.</p>
+          </div>
+
+          <!-- Course Summary Banner Card -->
+          <div class="bg-surface-low rounded-xl p-md border border-border flex items-center gap-md">
+            <div class="w-12 h-12 rounded-lg bg-primary text-accent-on-board flex items-center justify-center font-bold text-h3 font-code shrink-0" dir="ltr">∫dx</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-xs">
+                <span class="font-label text-small text-text">التفاضل والتكامل · الجبر الخطي</span>
+                <span class="px-sm py-0.5 rounded text-caption font-code bg-warning-bg text-warning-text">دعوة مخصصة</span>
+              </div>
+              <p class="text-caption text-text-muted font-small mt-0.5">المحاضر: [اسم المحاضر] · تفتح المقررات فور التفعيل</p>
+            </div>
+          </div>
+
+          <form class="flex flex-col gap-md">
+            <label class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-caption text-text">البريد الإلكتروني المعتمد بالدعوة (مغلق)</span>
+                <span class="text-caption font-code text-success flex items-center gap-xs">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+                  <span>موثق من المحاضر</span>
+                </span>
+              </div>
+              <input type="email" dir="ltr" readonly value="student@university.edu" class="w-full min-h-[44px] bg-surface-low text-text-muted cursor-not-allowed border border-border rounded-lg px-md py-sm text-small font-code text-left">
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-caption text-text">الاسم الكامل</span>
+                <input type="text" placeholder="[اسم الطالب]" class="w-full min-h-[44px] bg-surface text-text border border-control-border rounded-lg px-md py-sm text-small font-body focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-caption text-text">رقم الجوال (اختياري)</span>
+                <input type="tel" dir="ltr" placeholder="+20 100 000 0000" class="w-full min-h-[44px] bg-surface text-text border border-control-border rounded-lg px-md py-sm text-small font-code text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-caption text-text">كلمة المرور (8 أحرف على الأقل)</span>
+                <input type="password" dir="ltr" placeholder="••••••••" class="w-full min-h-[44px] bg-surface text-text border border-control-border rounded-lg px-md py-sm text-small font-code text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-caption text-text">تأكيد كلمة المرور</span>
+                <input type="password" dir="ltr" placeholder="••••••••" class="w-full min-h-[44px] bg-surface text-text border border-control-border rounded-lg px-md py-sm text-small font-code text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </label>
+            </div>
+
+            <div class="p-md bg-surface-low rounded-lg border border-border">
+              <label class="flex items-center gap-sm cursor-pointer">
+                <input type="checkbox" onchange="document.getElementById(&#39;guardian-fields-invite&#39;).classList.toggle(&#39;hidden&#39;, !this.checked)" class="rounded border-control-border text-primary focus:ring-primary h-4 w-4">
+                <span class="font-label text-caption text-text">عمري أقل من 18 عاماً (بيانات ولي الأمر)</span>
+              </label>
+              <div id="guardian-fields-invite" class="hidden mt-sm pt-sm border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-sm">
+                <input type="text" placeholder="اسم ولي الأمر" class="w-full min-h-[40px] bg-surface text-text border border-control-border rounded px-sm py-xs text-caption focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <input type="email" dir="ltr" placeholder="parent@example.com" class="w-full min-h-[40px] bg-surface text-text border border-control-border rounded px-sm py-xs text-caption font-code text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </div>
+            </div>
+
+            <a href="../auth-verify/VerifyEmail.html" class="w-full bg-primary hover:bg-primary-hover text-on-primary font-label text-small py-sm px-md min-h-[44px] rounded-lg flex items-center justify-center gap-sm shadow-sm">
+              <span>إنشاء الحساب وبدء الدراسة</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            </a>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="w-full flex flex-col sm:flex-row items-center justify-between text-caption font-small text-text-muted px-xs gap-sm">
+      <div class="flex items-center gap-sm">
+        <span class="font-code" dir="ltr">AL-AWWAL MATH LABS © 2026</span>
+        <span>•</span>
+        <span>بوابة الطلاب والمحاضرين</span>
+      </div>
+      <div class="flex items-center gap-md">
+        <a href="../landing/Landing.html" class="hover:text-text">الرئيسية</a>
+        <a href="../how-it-works/HowItWorks.html" class="hover:text-text">كيف تعمل المنصة</a>
+        <a href="../student-support/Support.html" class="hover:text-text">المساعدة الفنية</a>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

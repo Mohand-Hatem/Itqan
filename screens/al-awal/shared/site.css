@@ -1,0 +1,58 @@
+/* الأول في الرياضيات · shared styles that Tailwind classes do not cover.
+   Motion and grid come from the Stitch source; additions are marked. */
+
+html, body { margin: 0; padding: 0; background-color: #FAF8F5; color: #1b1c1a; }
+body { overscroll-behavior-y: none; }
+main > :first-child { margin-top: 0 !important; }
+::selection { background: #0D3B46; color: #fff; }
+:focus-visible { outline: 3px solid #D97706; outline-offset: 3px; border-radius: 6px; }
+html { scrollbar-color: #c1c8ca #FAF8F5; } /* addition: Stitch hid scrollbars entirely */
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400; line-height: 1; vertical-align: middle; user-select: none; }
+[dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+.nums { font-variant-numeric: tabular-nums; }
+
+/* the Cartesian grid underlay of the hero (Stitch) */
+@keyframes mathGridFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.008); } }
+.math-ambient-grid { animation: mathGridFloat 16s ease-in-out infinite; }
+
+/* glow on the dark board and the amber button (Stitch) */
+@keyframes pulseGlowTeal {
+  0%, 100% { box-shadow: 0 0 15px rgba(13, 59, 70, .25), inset 0 0 10px rgba(56, 189, 248, .1); }
+  50% { box-shadow: 0 0 28px rgba(13, 59, 70, .45), inset 0 0 16px rgba(56, 189, 248, .22); }
+}
+@keyframes pulseGlowAmber { 0%, 100% { box-shadow: 0 4px 14px rgba(217, 119, 6, .35); } 50% { box-shadow: 0 6px 24px rgba(217, 119, 6, .6); } }
+.glow-card-teal { animation: pulseGlowTeal 6s ease-in-out infinite; }
+.glow-btn-amber:hover { animation: pulseGlowAmber 2s ease-in-out infinite; }
+
+/* course cards redraw their diagram on hover (Stitch) */
+.curriculum-card svg path, .curriculum-card svg line { transition: stroke-dashoffset .85s cubic-bezier(.4, 0, .2, 1), stroke .3s ease; }
+.curriculum-card:hover svg path { stroke-dasharray: 260; stroke-dashoffset: 0; animation: dashCycle 2.4s ease-in-out infinite alternate; }
+@keyframes dashCycle { 0% { stroke-dashoffset: 25; } 100% { stroke-dashoffset: 0; } }
+
+/* accordion (Stitch), driven by shared/site.js */
+.faq-content { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s cubic-bezier(.4, 0, .2, 1), opacity .3s ease; }
+.faq-content > div { overflow: hidden; }
+.faq-card.is-open .faq-content { grid-template-rows: 1fr; opacity: 1; }
+.faq-card.is-open .faq-icon { transform: rotate(180deg); }
+.faq-icon { transition: transform .3s ease; }
+
+/* addition: the phone and tablet menu sheet (Stitch had none) */
+[hidden] { display: none !important; } /* utility classes like flex must not unhide a hidden element */
+
+/* addition: the hero board's still fallback when WebGL is off */
+.board-fallback { display: none; }
+.no-webgl .board-fallback { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .math-ambient-grid { animation: none !important; }
+}
+[dir="rtl"] select { background-position: left 0.75rem center; padding-left: 2.5rem; } /* forms plugin puts the arrow on the right */
+
+/* Video watermark (FR-C05): the student's name and email drift across the frame so a screen recording names its source.
+   It is a security feature, so reduced motion keeps it moving, but in jumps instead of a glide. */
+.video-wm { position: absolute; top: 8%; left: 6%; padding: .2rem .5rem; font: 600 13px/1.4 'IBM Plex Sans Arabic', sans-serif; color: rgba(255,255,255,.3); white-space: nowrap; pointer-events: none; user-select: none; animation: wmMove 28s linear infinite; z-index: 5; }
+@keyframes wmMove { 0%, 100% { top: 8%; left: 6%; } 25% { top: 72%; left: 52%; } 50% { top: 30%; left: 60%; } 75% { top: 80%; left: 8%; } }
+@media (prefers-reduced-motion: reduce) {
+  .video-wm { animation: wmMove 28s steps(1, end) infinite !important; }
+}

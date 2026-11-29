@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html class="light" dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>الأول في الرياضيات · دروس رياضيات لكل المراحل حتى القدرات</title>
+<meta name="description" content="دروس رياضيات مسجّلة لكل صف من الرابع الابتدائي حتى القدرات والتحصيلي، مع ملازم PDF واختبارات تُصحَّح لحظة التسليم. الاشتراك عبر واتساب والتفعيل بالكود."/>
+<meta name="theme-color" content="#0D3B46"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230D3B46'/%3E%3Ctext x='18' y='26' text-anchor='middle' font-size='22' font-family='serif' fill='%23fe932c'%3E%E2%88%91%3C/text%3E%3C/svg%3E"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="shared/tw-config.js"></script>
+<link rel="stylesheet" href="shared/site.css"/>
+</head>
+<!-- Page 1 · Landing · screens/al-awal/PLAN.md
+     Source of truth: screens/stitch_itqan_platform_design_system (3)/code.html (structure, classes, motion).
+     Content rewritten for school stages (S2). Every figure, price, name and quote is SAMPLE content (data-assumed).
+     The teacher photo is Stitch's stand-in, cropped (S8). WhatsApp links carry no number until the teacher gives one. -->
+<body class="bg-surface font-body-md text-on-surface antialiased" data-page="home">
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-secondary focus:text-on-secondary">تخطَّ إلى المحتوى</a>
+
+<!-- HEADER (shared across pages) -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl border-b border-outline-variant/50 shadow-sm">
+  <div class="h-16 max-w-7xl mx-auto px-5 sm:px-gutter-lg flex items-center justify-between gap-space-lg">
+    <a href="index.html" class="flex items-center gap-space-md group shrink-0">
+      <span class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary text-on-primary shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:rotate-6"><span class="material-symbols-outlined text-headline-sm" aria-hidden="true">functions</span></span>
+      <span class="flex flex-col">
+        <span class="font-headline-sm text-[18px] sm:text-headline-sm text-primary font-bold leading-tight">الأول في الرياضيات</span>
+        <span class="font-label-sm text-[11px] text-secondary font-semibold">رياضيات كل المراحل حتى القدرات</span>
+      </span>
+    </a>
+    <nav class="hidden lg:flex items-center gap-space-sm" aria-label="الرئيسية">
+      <a data-nav="home" href="index.html" class="relative px-space-md py-space-xs font-body-md text-body-md text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all duration-200 rounded-lg">الرئيسية</a>
+      <a data-nav="about" href="about.html" class="relative px-space-md py-space-xs font-body-md text-body-md text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all duration-200 rounded-lg">عن المعلّم</a>
+      <a data-nav="how" href="how-it-works.html" class="relative px-space-md py-space-xs font-body-md text-body-md text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all duration-200 rounded-lg">كيف تبدأ</a>
+      <a data-nav="faq" href="index.html#faq" class="relative px-space-md py-space-xs font-body-md text-body-md text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all duration-200 rounded-lg">الأسئلة</a>
+    </nav>
+    <div class="flex items-center gap-space-sm">
+      <a href="login.html#code" class="hidden sm:flex px-space-md py-space-xs rounded-lg bg-surface-container-low border border-outline-variant text-primary hover:bg-surface-container hover:border-primary/40 active:scale-95 transition-all font-label-md text-label-md items-center gap-space-xs shadow-sm min-h-[40px]"><span class="font-bold text-secondary" aria-hidden="true">#</span>تفعيل بالكود</a>
+      <a href="login.html" class="hidden sm:flex px-space-md py-space-xs rounded-lg bg-primary text-on-primary hover:bg-[#00252d] active:scale-95 transition-all duration-200 font-body-md text-body-md font-semibold shadow-sm hover:shadow-md items-center min-h-[40px]">دخول المنصة</a>
+      <button type="button" data-menu-btn aria-expanded="false" aria-controls="menu-sheet" aria-label="القائمة" class="lg:hidden flex items-center justify-center w-11 h-11 rounded-lg border border-outline-variant text-primary hover:bg-surface-container transition-colors"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button>
+    </div>
+  </div>
+  <div id="menu-sheet" data-menu-sheet hidden class="menu-sheet lg:hidden absolute inset-x-0 top-full h-[calc(100dvh-4rem)] bg-surface overflow-y-auto border-t border-outline-variant/50">
+    <nav class="max-w-7xl mx-auto px-5 py-space-lg flex flex-col gap-space-xs" aria-label="القائمة">
+      <a data-nav="home" href="index.html" class="px-space-md py-3 rounded-lg font-title-lg text-title-lg text-on-surface hover:bg-surface-container">الرئيسية</a>
+      <a data-nav="about" href="about.html" class="px-space-md py-3 rounded-lg font-title-lg text-title-lg text-on-surface hover:bg-surface-container">عن المعلّم</a>
+      <a data-nav="how" href="how-it-works.html" class="px-space-md py-3 rounded-lg font-title-lg text-title-lg text-on-surface hover:bg-surface-container">كيف تبدأ</a>
+      <a href="index.html#faq" class="px-space-md py-3 rounded-lg font-title-lg text-title-lg text-on-surface hover:bg-surface-container">الأسئلة</a>
+      <div class="grid grid-cols-2 gap-space-sm pt-space-md mt-space-sm border-t border-outline-variant/50">
+        <a href="login.html#code" class="flex items-center justify-center gap-space-xs min-h-[48px] rounded-lg bg-surface-container-low border border-outline-variant text-primary font-label-lg text-label-lg"><span class="font-bold text-secondary" aria-hidden="true">#</span>تفعيل بالكود</a>
+        <a href="login.html" class="flex items-center justify-center min-h-[48px] rounded-lg bg-primary text-on-primary font-label-lg text-label-lg font-semibold">دخول المنصة</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="w-full pt-16 bg-surface">
+
+<!-- HERO -->
+<section class="relative w-full overflow-hidden bg-surface pt-space-xl pb-space-xl lg:py-margin-lg border-b border-outline-variant/40">
+  <div class="absolute inset-0 pointer-events-none opacity-[0.07] math-ambient-grid" aria-hidden="true">
+    <svg class="w-full h-full text-primary" xmlns="http://www.w3.org/2000/svg"><defs><pattern height="48" id="cartesian-grid" patternUnits="userSpaceOnUse" width="48"><path d="M 48 0 L 0 0 0 48" fill="none" stroke="currentColor" stroke-dasharray="2,4" stroke-width="0.75"/><circle cx="48" cy="48" fill="currentColor" opacity="0.6" r="1"/></pattern></defs><rect fill="url(#cartesian-grid)" height="100%" width="100%"/></svg>
+  </div>
+  <div class="max-w-7xl mx-auto px-5 sm:px-gutter-lg relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+      <div class="lg:col-span-7 flex flex-col gap-space-lg text-right">
+        <h1 class="font-display-lg text-display-lg-mobile lg:text-display-lg text-on-surface">الأول في الرياضيات<br/><span class="text-primary underline decoration-secondary/60 decoration-4 underline-offset-[10px] transition-colors duration-300 hover:decoration-secondary">لكل المراحل الدراسية</span><br/>حتى القدرات والتحصيلي</h1>
+        <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">دروس مسجّلة لكل صف من الرابع الابتدائي حتى القدرات والتحصيلي، مع ملازم PDF واختبارات تُصحَّح لحظة التسليم، وسؤالك تحت كل درس. اشتراك المرحلة من <b class="text-on-surface" data-assumed>200 ريال للفصل</b>.</p>
+        <div class="flex flex-wrap items-center gap-space-md pt-space-sm">
+          <a href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83" class="relative group px-space-lg py-space-md rounded-lg bg-primary text-on-primary font-headline-sm text-[18px] sm:text-headline-sm font-semibold shadow-md hover:bg-[#00252d] hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 active:scale-100 hover:shadow-xl hover:ring-2 hover:ring-primary-fixed/40 transition-all duration-200 flex items-center gap-space-sm overflow-hidden w-full sm:w-auto justify-center">
+            <span class="absolute inset-0 w-1/2 h-full bg-white/10 skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000" aria-hidden="true"></span>
+            <img src="assets/img/whatsapp.svg" alt="" width="24" height="24" class="w-6 h-6"/>اشترك عبر واتساب
+          </a>
+          <a href="login.html#code" class="px-space-lg py-space-md rounded-lg bg-surface-container-lowest border border-outline-variant text-primary hover:border-primary/50 hover:bg-surface-container hover:-translate-y-0.5 hover:scale-[1.01] active:translate-y-0 active:scale-100 transition-all duration-200 font-headline-sm text-[18px] sm:text-headline-sm flex items-center gap-space-sm shadow-sm hover:shadow-md w-full sm:w-auto justify-center">
+            <span class="material-symbols-outlined text-headline-sm text-secondary" aria-hidden="true">key</span>تفعيل بواسطة الكود
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm sm:gap-space-md pt-space-md" data-assumed>
+          <div class="group flex sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-space-sm bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300 p-space-md rounded-xl shadow-sm">
+            <div class="flex items-center gap-space-xs text-secondary font-label-md text-label-md"><span class="material-symbols-outlined text-body-md" aria-hidden="true">group</span><span>الطلاب منذ 2020</span></div>
+            <span class="font-mono text-[26px] lg:text-headline-lg text-primary font-bold whitespace-nowrap nums group-hover:text-secondary transition-colors" dir="ltr">+3,100</span>
+          </div>
+          <div class="group flex sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-space-sm bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300 p-space-md rounded-xl shadow-sm">
+            <div class="flex items-center gap-space-xs text-secondary font-label-md text-label-md"><span class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span><span>تقييم أولياء الأمور</span></div>
+            <span class="font-mono text-[26px] lg:text-headline-lg text-primary font-bold whitespace-nowrap nums group-hover:text-secondary transition-colors" dir="ltr">4.9 / 5</span>
+          </div>
+          <div class="group flex sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-space-sm bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300 p-space-md rounded-xl shadow-sm">
+            <div class="flex items-center gap-space-xs text-secondary font-label-md text-label-md"><span class="material-symbols-outlined text-body-md" aria-hidden="true">play_lesson</span><span>درسًا مسجّلًا</span></div>
+            <span class="font-mono text-[26px] lg:text-headline-lg text-primary font-bold whitespace-nowrap nums group-hover:text-secondary transition-colors" dir="ltr">+420</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- the dark board with the live 3D surface (Stitch) -->
+      <div class="lg:col-span-5 relative">
+        <div class="bg-primary rounded-2xl p-space-md shadow-xl relative overflow-hidden border border-board-line glow-card-teal">
+          <div class="absolute -top-12 -left-12 w-36 h-36 bg-secondary-container/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true"></div>
+          <div class="absolute -bottom-12 -right-12 w-36 h-36 bg-cyan-400/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true"></div>
+          <div class="flex items-center justify-between gap-space-sm pb-space-sm font-label-sm text-label-sm text-primary-fixed/80">
+            <div class="flex items-center gap-space-xs">
+              <span class="w-2.5 h-2.5 rounded-full bg-secondary-container animate-pulse" aria-hidden="true"></span><span class="w-2.5 h-2.5 rounded-full bg-primary-fixed" aria-hidden="true"></span><span class="w-2.5 h-2.5 rounded-full bg-[#3c6470]" aria-hidden="true"></span>
+              <span class="text-on-primary ms-space-xs font-medium">سطح ومستوى مماس</span>
+            </div>
+            <span class="text-secondary-fixed font-mono tracking-wide whitespace-nowrap" id="hud-coordinates" aria-hidden="true">س: ٢٫١٠   ص: −١٫٤٠   ع: ٠٫٣٨</span>
+          </div>
+          <div id="threejs-canvas-wrapper" class="relative w-full h-[300px] sm:h-[380px] bg-board rounded-xl flex items-center justify-center overflow-hidden border border-board-line/60 cursor-grab active:cursor-grabbing select-none hover:border-cyan-400/50 transition-colors" role="img" aria-label="رسم ثلاثي الأبعاد لسطح سرجي ومستوى المماس عند نقطة عليه، يمكن تدويره بالسحب">
+            <div class="absolute top-space-xs left-space-xs right-space-xs z-20 flex items-center justify-between gap-space-xs bg-primary/85 backdrop-blur-md px-space-sm py-1 rounded-lg border border-board-line pointer-events-none">
+              <span class="flex items-center gap-1.5 text-secondary-container font-body-sm text-[12px]"><span class="material-symbols-outlined text-label-md" aria-hidden="true">3d_rotation</span><span class="font-medium">اسحب للتدوير · العجلة للتكبير</span></span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-secondary/20 text-secondary-fixed font-label-sm text-[11px] font-semibold border border-secondary/30 whitespace-nowrap"><span class="relative flex h-2 w-2" aria-hidden="true"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span></span>رسم حي</span>
+            </div>
+            <div id="threejs-surface-container" class="w-full h-full"></div>
+            <svg class="board-fallback absolute inset-0 m-auto w-4/5 h-4/5" viewBox="0 0 200 140" aria-hidden="true"><g fill="none" stroke="#d97706" stroke-opacity=".6" stroke-width="1"><path d="M20 70Q100 20 180 70M30 82Q100 40 170 82M40 94Q100 60 160 94M20 70Q100 120 180 70M30 58Q100 100 170 58"/></g><path d="M100 70l40-30" stroke="#38bdf8" stroke-width="2"/><circle cx="100" cy="70" r="4" fill="#fe932c"/></svg>
+            <div class="absolute bottom-space-sm left-space-sm right-space-sm z-20 flex items-center justify-between gap-space-sm bg-primary/90 backdrop-blur-md px-space-sm py-space-xs rounded-lg text-label-sm font-label-md border border-board-line pointer-events-none shadow-sm">
+              <span class="text-secondary-fixed flex items-center gap-space-xs font-mono font-medium"><span class="material-symbols-outlined text-label-md text-secondary-container" aria-hidden="true">data_exploration</span>ع = (س² − ص²) ÷ ٦٫٥</span>
+              <span class="text-primary-fixed font-medium flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>نقطة سرجية عند الأصل</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-space-sm mt-space-sm text-right">
+            <div class="bg-board p-space-sm rounded-lg border border-board-line/60 hover:border-secondary/50 transition-colors duration-200">
+              <span class="font-label-sm text-label-sm text-primary-fixed/80 block mb-0.5">المماس عند النقطة ن</span>
+              <span class="font-mono text-body-sm text-secondary-fixed font-medium">ن = (١٫٢ ، ٠٫٩)</span>
+            </div>
+            <div class="bg-board p-space-sm rounded-lg border border-board-line/60 hover:border-cyan-400/50 transition-colors duration-200">
+              <span class="font-label-sm text-label-sm text-primary-fixed/80 block mb-0.5">الميل في اتجاهي س و ص</span>
+              <span class="font-mono text-body-sm text-on-primary font-medium">(٠٫٣٧ ، −٠٫٢٨)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGES (Stitch's "academic tracks", rewritten as the four school stages) -->
+<section id="stages" class="w-full py-space-xl lg:py-margin-lg bg-surface scroll-mt-16">
+  <div class="max-w-7xl mx-auto px-5 sm:px-gutter-lg">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl text-right">
+      <div>
+        <p class="flex items-center gap-space-xs text-secondary font-label-md text-label-md mb-space-xs"><span class="material-symbols-outlined text-body-md" aria-hidden="true">account_tree</span><span>أربع مراحل، أسلوب شرح واحد</span></p>
+        <h2 class="font-headline-lg-mobile text-headline-lg-mobile md:text-headline-lg text-on-surface">المراحل الدراسية</h2>
+      </div>
+      <p class="font-body-md text-body-md text-on-surface-variant max-w-md">كل مرحلة اشتراك مستقل يفتح دروس صفوفها كلها، من الرابع الابتدائي حتى القدرات والتحصيلي.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-lg">
+      <a href="how-it-works.html#stages" class="group curriculum-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between">
+        <div class="flex flex-col gap-space-md">
+          <div class="w-full h-36 bg-surface-container-low rounded-lg flex items-center justify-center p-space-sm relative overflow-hidden border border-outline-variant/40 group-hover:border-primary/30 transition-colors">
+            <svg class="w-full h-full text-primary transition-transform duration-500 group-hover:scale-105" viewBox="0 0 160 100" aria-hidden="true"><rect x="22" y="36" width="87" height="28" fill="#D97706" fill-opacity=".28"/><path d="M22 36h116v28H22z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M51 36v28M80 36v28M109 36v28" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M22 76h87" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="2,2"/><circle cx="109" cy="76" r="3.5" fill="#D97706"/></svg>
+            <span class="absolute top-space-xs right-space-xs font-label-sm text-[11px] text-primary bg-surface-container-lowest border border-outline-variant/60 px-space-xs py-0.5 rounded font-semibold">الصف ٤ – ٦</span>
+          </div>
+          <div class="flex flex-col gap-space-xs text-right">
+            <span class="font-mono text-[13px] text-secondary font-semibold">١/٢ + ١/٤ = ٣/٤</span>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors duration-200">المرحلة الابتدائية</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">الكسور والكسور العشرية، الضرب والقسمة، والمساحة والمحيط، بخطوات صغيرة ورسمة لكل فكرة.</p>
+          </div>
+        </div>
+        <div class="pt-space-md mt-space-md border-t border-outline-variant/30 flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+          <span class="flex items-center gap-space-xs" data-assumed><span class="material-symbols-outlined text-body-md text-secondary" aria-hidden="true">play_lesson</span>72 درسًا</span>
+          <span class="text-primary font-semibold flex items-center gap-1 transition-transform duration-300 group-hover:-translate-x-1">تفاصيل المرحلة <span aria-hidden="true">←</span></span>
+        </div>
+      </a>
+      <a href="how-it-works.html#stages" class="group curriculum-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between">
+        <div class="flex flex-col gap-space-md">
+          <div class="w-full h-36 bg-surface-container-low rounded-lg flex items-center justify-center p-space-sm relative overflow-hidden border border-outline-variant/40 group-hover:border-primary/30 transition-colors">
+            <svg class="w-full h-full text-primary transition-transform duration-500 group-hover:scale-105" viewBox="0 0 160 100" aria-hidden="true"><path d="M14 86h132M30 96V8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M30 80L130 16" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M83 86V46M30 46h53" fill="none" stroke="#D97706" stroke-width="1.5" stroke-dasharray="2,2"/><circle cx="83" cy="46" r="3.5" fill="#D97706"/></svg>
+            <span class="absolute top-space-xs right-space-xs font-label-sm text-[11px] text-primary bg-surface-container-lowest border border-outline-variant/60 px-space-xs py-0.5 rounded font-semibold">الصف ١ – ٣</span>
+          </div>
+          <div class="flex flex-col gap-space-xs text-right">
+            <span class="font-mono text-[13px] text-secondary font-semibold">٢س + ١ = ٧ ← س = ٣</span>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors duration-200">المرحلة المتوسطة</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">العبارات الجبرية والمعادلات الخطية، النسبة والتناسب، والزوايا ونظرية فيثاغورس.</p>
+          </div>
+        </div>
+        <div class="pt-space-md mt-space-md border-t border-outline-variant/30 flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+          <span class="flex items-center gap-space-xs" data-assumed><span class="material-symbols-outlined text-body-md text-secondary" aria-hidden="true">play_lesson</span>96 درسًا</span>
+          <span class="text-primary font-semibold flex items-center gap-1 transition-transform duration-300 group-hover:-translate-x-1">تفاصيل المرحلة <span aria-hidden="true">←</span></span>
+        </div>
+      </a>
+      <a href="how-it-works.html#stages" class="group curriculum-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between">
+        <div class="flex flex-col gap-space-md">
+          <div class="w-full h-36 bg-surface-container-low rounded-lg flex items-center justify-center p-space-sm relative overflow-hidden border border-outline-variant/40 group-hover:border-primary/30 transition-colors">
+            <svg class="w-full h-full text-primary transition-transform duration-500 group-hover:scale-105" viewBox="0 0 160 100" aria-hidden="true"><path d="M14 90h132M22 96V6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M26 86Q80 84 100 56T146 8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M58 92L142 22" fill="none" stroke="#D97706" stroke-width="2"/><circle cx="100" cy="56" r="3.5" fill="#D97706"/></svg>
+            <span class="absolute top-space-xs right-space-xs font-label-sm text-[11px] text-primary bg-surface-container-lowest border border-outline-variant/60 px-space-xs py-0.5 rounded font-semibold">الصف ١ – ٣</span>
+          </div>
+          <div class="flex flex-col gap-space-xs text-right">
+            <span class="font-mono text-[13px] text-secondary font-semibold">(س³)َ = ٣س²</span>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors duration-200">المرحلة الثانوية</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">الدوال والنهايات، الاشتقاق وتطبيقاته، التكامل وحساب المثلثات، مع حل مسائل كل درس.</p>
+          </div>
+        </div>
+        <div class="pt-space-md mt-space-md border-t border-outline-variant/30 flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+          <span class="flex items-center gap-space-xs" data-assumed><span class="material-symbols-outlined text-body-md text-secondary" aria-hidden="true">play_lesson</span>120 درسًا</span>
+          <span class="text-primary font-semibold flex items-center gap-1 transition-transform duration-300 group-hover:-translate-x-1">تفاصيل المرحلة <span aria-hidden="true">←</span></span>
+        </div>
+      </a>
+      <a href="how-it-works.html#stages" class="group curriculum-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between">
+        <div class="flex flex-col gap-space-md">
+          <div class="w-full h-36 bg-surface-container-low rounded-lg flex items-center justify-center p-space-sm relative overflow-hidden border border-outline-variant/40 group-hover:border-primary/30 transition-colors">
+            <svg class="w-full h-full text-primary transition-transform duration-500 group-hover:scale-105" viewBox="0 0 160 100" aria-hidden="true"><path d="M10 84h140" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 82C50 82 58 18 80 18S110 82 146 82" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M108 84C116 76 126 78 146 82" fill="none" stroke="#D97706" stroke-width="2"/><path d="M114 84V40" fill="none" stroke="#D97706" stroke-width="1.5" stroke-dasharray="2,2"/><circle cx="114" cy="68" r="3.5" fill="#D97706"/></svg>
+            <span class="absolute top-space-xs right-space-xs font-label-sm text-[11px] text-primary bg-surface-container-lowest border border-outline-variant/60 px-space-xs py-0.5 rounded font-semibold">الجزء الكمّي</span>
+          </div>
+          <div class="flex flex-col gap-space-xs text-right">
+            <span class="font-mono text-[13px] text-secondary font-semibold">٢، ٤، ٨، ١٦، … ٣٢</span>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors duration-200">القدرات والتحصيلي</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">الجزء الكمّي ورياضيات التحصيلي، بنوك أسئلة على نمط الاختبار واختبارات محاكية بالوقت.</p>
+          </div>
+        </div>
+        <div class="pt-space-md mt-space-md border-t border-outline-variant/30 flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+          <span class="flex items-center gap-space-xs" data-assumed><span class="material-symbols-outlined text-body-md text-secondary" aria-hidden="true">play_lesson</span>80 درسًا</span>
+          <span class="text-primary font-semibold flex items-center gap-1 transition-transform duration-300 group-hover:-translate-x-1">تفاصيل المرحلة <span aria-hidden="true">←</span></span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES (Stitch's bento of four, rewritten to the product's real features) -->
+<section class="w-full py-space-xl lg:py-margin-lg bg-surface-container-low border-y border-outline-variant/40">
+  <div class="max-w-7xl mx-auto px-5 sm:px-gutter-lg">
+    <div class="text-center max-w-3xl mx-auto mb-space-xl flex flex-col items-center">
+      <span class="px-space-md py-space-xs rounded-full bg-surface-container-lowest border border-outline-variant/70 text-secondary font-label-md text-label-md mb-space-sm">داخل المنصة</span>
+      <h2 class="font-headline-lg-mobile text-headline-lg-mobile md:text-headline-lg text-on-surface">ما يفتحه لك الكود</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">كل ما تحتاجه المرحلة في حساب واحد على جهازك: دروس، ملازم، اختبارات، وأسئلة يرد عليها المعلّم.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+      <div class="group bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col text-right">
+        <div class="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-space-md transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-on-primary"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">smart_display</span></div>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs group-hover:text-primary transition-colors">دروس فيديو قصيرة</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">درس لكل فكرة، من 10 إلى 15 دقيقة، بعلامة مائية متحركة تحمي اشتراكك من المشاركة.</p>
+        <div class="mt-auto font-label-sm text-[12px] text-primary bg-surface-container-low border border-outline-variant/40 p-space-xs rounded font-medium" data-assumed>مدة الدرس الرابع: <span class="font-mono" dir="ltr">12:40</span></div>
+      </div>
+      <div class="group bg-surface-container-lowest border border-outline-variant/60 hover:border-secondary/40 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col text-right">
+        <div class="w-12 h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center mb-space-md transition-all duration-300 group-hover:scale-110 group-hover:bg-secondary group-hover:text-on-secondary"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">picture_as_pdf</span></div>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs group-hover:text-secondary transition-colors">ملزمة PDF لكل درس</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">ملخص القوانين والأمثلة المحلولة وأوراق العمل، تقرؤها داخل المنصة أو تنزّلها حسب إعداد كل ملف.</p>
+        <div class="mt-auto font-label-sm text-[12px] text-secondary bg-surface-container-low border border-outline-variant/40 p-space-xs rounded font-medium" data-assumed>الثانوي: 36 ملزمة</div>
+      </div>
+      <div class="group bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col text-right">
+        <div class="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-space-md transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-on-primary"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">quiz</span></div>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs group-hover:text-primary transition-colors">اختبارات تُصحَّح فورًا</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">اختيار من متعدد وصح أو خطأ، بموعد ووقت محددين، ودرجتك تظهر لحظة التسليم.</p>
+        <div class="mt-auto font-label-sm text-[12px] text-primary bg-surface-container-low border border-outline-variant/40 p-space-xs rounded font-medium">الإجابات الصحيحة تُفتح بعد إغلاق الاختبار</div>
+      </div>
+      <div class="group bg-surface-container-lowest border border-outline-variant/60 hover:border-secondary/40 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col text-right">
+        <div class="w-12 h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center mb-space-md transition-all duration-300 group-hover:scale-110 group-hover:bg-secondary group-hover:text-on-secondary"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">forum</span></div>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs group-hover:text-secondary transition-colors">سؤالك تحت الدرس</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">اكتب سؤالك تحت الدرس نفسه، ويرد المعلّم أو مساعده، ويستفيد من الإجابة بقية الطلاب.</p>
+        <div class="mt-auto font-label-sm text-[12px] text-secondary bg-surface-container-low border border-outline-variant/40 p-space-xs rounded font-medium" data-assumed>متوسط الرد: خلال يوم</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP (Stitch's four steps, rewritten to the real subscription flow) -->
+<section class="w-full py-space-xl lg:py-margin-lg bg-surface">
+  <div class="max-w-7xl mx-auto px-5 sm:px-gutter-lg">
+    <div class="flex flex-col items-center text-center mb-space-xl">
+      <p class="font-label-md text-label-md text-secondary mb-space-xs">من واتساب إلى أول درس</p>
+      <h2 class="font-headline-lg-mobile text-headline-lg-mobile md:text-headline-lg text-on-surface">أربع خطوات للبدء</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant max-w-xl mt-space-xs">غالبًا تنتهي في اليوم نفسه، والدفع تحويل بنكي أو نقدًا.</p>
+    </div>
+    <ol class="relative grid grid-cols-1 md:grid-cols-4 gap-space-lg pt-space-md">
+      <li class="hidden md:block absolute top-[68px] left-12 right-12 h-0.5 bg-gradient-to-l from-secondary/40 via-primary/40 to-secondary/40 z-0" aria-hidden="true"></li>
+      <li class="group relative z-10 flex flex-col items-center text-center bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+        <span class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center font-mono text-headline-sm font-bold mb-space-md shadow-md ring-4 ring-primary/10 group-hover:ring-8 group-hover:ring-primary/20 transition-all duration-300 group-hover:scale-110">01</span>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs group-hover:text-primary transition-colors">راسلنا على واتساب</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">اكتب مرحلتك وصفّك، ونرد عليك بالسعر وطريقة الدفع.</p>
+        <span class="mt-space-md font-label-sm text-[12px] text-secondary bg-surface-container-low border border-outline-variant/40 px-space-sm py-0.5 rounded font-medium" data-assumed>الرد خلال ساعات الدوام</span>
+      </li>
+      <li class="group relative z-10 flex flex-col items-center text-center bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+        <span class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center font-mono text-headline-sm font-bold mb-space-md shadow-md ring-4 ring-primary/10 group-hover:ring-8 group-hover:ring-primary/20 transition-all duration-300 group-hover:scale-110">02</span>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs group-hover:text-primary transition-colors">ادفع واستلم الكود</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">تحويل بنكي أو نقدًا، ويصلك كود تفعيل من 12 خانة على واتساب.</p>
+        <span class="mt-space-md font-label-sm text-[12px] text-primary bg-surface-container-low border border-outline-variant/40 px-space-sm py-0.5 rounded font-medium font-mono" dir="ltr">AWL7-Q2K9-M4TX</span>
+      </li>
+      <li class="group relative z-10 flex flex-col items-center text-center bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+        <span class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center font-mono text-headline-sm font-bold mb-space-md shadow-md ring-4 ring-primary/10 group-hover:ring-8 group-hover:ring-primary/20 transition-all duration-300 group-hover:scale-110">03</span>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs group-hover:text-primary transition-colors">فعّل الكود وأنشئ حسابك</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">أدخل الكود وبريدك وكلمة مرورك من جهازك. لمن هم دون 18 عامًا نطلب موافقة ولي الأمر.</p>
+        <span class="mt-space-md font-label-sm text-[12px] text-secondary bg-surface-container-low border border-outline-variant/40 px-space-sm py-0.5 rounded font-medium">جهاز واحد لكل حساب</span>
+      </li>
+      <li class="group relative z-10 flex flex-col items-center text-center bg-surface-container-lowest border border-outline-variant/60 hover:border-secondary/50 p-space-lg rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+        <span class="w-14 h-14 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-mono text-headline-sm font-bold mb-space-md shadow-md ring-4 ring-secondary/20 group-hover:ring-8 group-hover:ring-secondary/40 transition-all duration-300 group-hover:scale-110">04</span>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs group-hover:text-secondary transition-colors">ابدأ أول درس</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">المرحلة كلها مفتوحة بلا تاريخ انتهاء: دروس، ملازم، واختبارات بالدرجة.</p>
+        <span class="mt-space-md font-label-sm text-[12px] text-primary bg-surface-container-low border border-outline-variant/40 px-space-sm py-0.5 rounded font-medium">اشتراك مدى الحياة للمرحلة</span>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- TEACHER (Stitch's supervisor card) -->
+<section id="teacher" class="w-full py-space-xl lg:py-margin-lg bg-surface-container-low border-y border-outline-variant/40">
+  <div class="max-w-7xl mx-auto px-5 sm:px-gutter-lg">
+    <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-space-lg lg:p-space-xl shadow-sm hover:shadow-md transition-shadow">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+        <div class="lg:col-span-4 flex flex-col items-center text-center">
+          <div class="group relative w-56 h-56 rounded-xl overflow-hidden shadow-md bg-surface-container-high border border-outline-variant/50 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl">
+            <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="assets/img/teacher.jpg" width="250" height="250" alt="معلّم الرياضيات يقف أمام سبورة رقمية عليها معادلات ورسوم بيانية" data-source="stand-in"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent" aria-hidden="true"></div>
+            <div class="absolute bottom-space-xs right-space-xs left-space-xs bg-primary/95 backdrop-blur-md px-space-sm py-space-xs rounded text-center border border-board-line/60"><span class="font-label-sm text-[11px] text-secondary-fixed font-semibold" data-assumed>14 سنة في تدريس الرياضيات</span></div>
+          </div>
+          <div class="mt-space-md" data-assumed>
+            <h3 class="font-headline-md text-headline-md text-on-surface font-bold">أ. عبد الرحمن السعيد</h3>
+            <p class="font-body-md text-body-md text-primary font-semibold">معلّم رياضيات · من الابتدائي حتى القدرات</p>
+          </div>
+        </div>
+        <div class="lg:col-span-8 flex flex-col gap-space-md text-right">
+          <p class="inline-flex items-center gap-space-xs text-secondary font-label-md text-label-md"><span class="material-symbols-outlined text-body-md" aria-hidden="true">verified_user</span><span>كلمة المعلّم</span></p>
+          <blockquote class="font-headline-lg-mobile text-headline-lg-mobile md:text-headline-lg text-primary" data-assumed>«الرياضيات ليست حفظًا للقوانين، بل طريقة تفكير نبنيها معًا خطوة بخطوة»</blockquote>
+          <p class="font-body-lg text-body-lg text-on-surface-variant" data-assumed>أربعة عشر عامًا في تدريس الرياضيات في المدارس الحكومية والأهلية، ودروس مسجّلة منذ 2020. كل درس يبدأ بفكرة واحدة على السبورة، ثم ثلاث مسائل محلولة، ثم مسألة تحلّها أنت قبل أن تنتقل.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md pt-space-sm" data-assumed>
+            <div class="bg-surface-container-low border border-outline-variant/50 hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 p-space-sm rounded-lg"><span class="font-label-sm text-label-sm text-on-surface-variant">الطلاب منذ 2020</span><span class="font-mono text-headline-sm text-primary font-bold block mt-space-xs whitespace-nowrap" dir="ltr">+3,100</span></div>
+            <div class="bg-surface-container-low border border-outline-variant/50 hover:border-secondary/40 hover:-translate-y-1 transition-all duration-300 p-space-sm rounded-lg"><span class="font-label-sm text-label-sm text-on-surface-variant">أعلى درجة في التحصيلي</span><span class="font-mono text-headline-sm text-secondary font-bold block mt-space-xs whitespace-nowrap" dir="ltr">97 / 100</span></div>
+            <div class="bg-surface-container-low border border-outline-variant/50 hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 p-space-sm rounded-lg"><span class="font-label-sm text-label-sm text-on-surface-variant">سؤال في بنك التدريب</span><span class="font-mono text-headline-sm text-primary font-bold block mt-space-xs whitespace-nowrap" dir="ltr">1,200</span></div>
+          </div>
+          <a href="about.html" class="self-start inline-flex items-center gap-1 text-primary font-semibold font-label-lg text-label-lg hover:gap-2 transition-all min-h-[44px]">اقرأ قصة المعلّم <span aria-hidden="true">←</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ (Stitch's accordion) -->
+<section id="faq" class="w-full py-space-xl lg:py-margin-lg bg-surface scroll-mt-16">
+  <div class="max-w-4xl mx-auto px-5 sm:px-gutter-lg">
+    <div class="text-center mb-space-xl">
+      <p class="font-label-md text-label-md text-secondary mb-space-xs">قبل الاشتراك</p>
+      <h2 class="font-headline-lg-mobile text-headline-lg-mobile md:text-headline-lg text-on-surface">الأسئلة الشائعة</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">الدفع، الكود، الأجهزة، والدروس.</p>
+    </div>
+    <div class="flex flex-col gap-space-sm" data-faq>
+      <div class="faq-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 rounded-xl overflow-hidden shadow-sm transition-colors">
+        <button aria-expanded="false" class="w-full p-space-md flex items-center justify-between gap-space-md text-right text-on-surface font-headline-sm text-[17px] sm:text-headline-sm hover:text-primary transition-colors min-h-[56px]" type="button"><span class="font-semibold">كيف أحصل على كود التفعيل؟</span><span class="faq-icon material-symbols-outlined text-secondary shrink-0" aria-hidden="true">expand_more</span></button>
+        <div class="faq-content px-space-md text-on-surface-variant font-body-md text-body-md"><div><div class="py-space-sm mb-space-md border-t border-outline-variant/30">راسلنا على واتساب بمرحلتك وصفّك، وبعد التحويل البنكي أو الدفع نقدًا يصلك كود من 12 خانة. تُدخله في صفحة «تفعيل بالكود» فتُفتح مرحلتك كاملة.</div></div></div>
+      </div>
+      <div class="faq-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 rounded-xl overflow-hidden shadow-sm transition-colors">
+        <button aria-expanded="false" class="w-full p-space-md flex items-center justify-between gap-space-md text-right text-on-surface font-headline-sm text-[17px] sm:text-headline-sm hover:text-primary transition-colors min-h-[56px]" type="button"><span class="font-semibold">هل للاشتراك تاريخ انتهاء؟</span><span class="faq-icon material-symbols-outlined text-secondary shrink-0" aria-hidden="true">expand_more</span></button>
+        <div class="faq-content px-space-md text-on-surface-variant font-body-md text-body-md"><div><div class="py-space-sm mb-space-md border-t border-outline-variant/30">لا. الكود يفتح المرحلة بلا تاريخ انتهاء، فترجع لأي درس أو ملزمة متى احتجت.</div></div></div>
+      </div>
+      <div class="faq-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 rounded-xl overflow-hidden shadow-sm transition-colors">
+        <button aria-expanded="false" class="w-full p-space-md flex items-center justify-between gap-space-md text-right text-on-surface font-headline-sm text-[17px] sm:text-headline-sm hover:text-primary transition-colors min-h-[56px]" type="button"><span class="font-semibold">هل أقدر أذاكر من الجوال واللابتوب معًا؟</span><span class="faq-icon material-symbols-outlined text-secondary shrink-0" aria-hidden="true">expand_more</span></button>
+        <div class="faq-content px-space-md text-on-surface-variant font-body-md text-body-md"><div><div class="py-space-sm mb-space-md border-t border-outline-variant/30">الحساب يعمل على جهاز واحد فقط حتى لا يُشارك. إذا غيّرت جهازك تطلب التغيير من صفحة حسابك، ونوافق عليه.</div></div></div>
+      </div>
+      <div class="faq-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 rounded-xl overflow-hidden shadow-sm transition-colors">
+        <button aria-expanded="false" class="w-full p-space-md flex items-center justify-between gap-space-md text-right text-on-surface font-headline-sm text-[17px] sm:text-headline-sm hover:text-primary transition-colors min-h-[56px]" type="button"><span class="font-semibold">هل الدروس مباشرة؟</span><span class="faq-icon material-symbols-outlined text-secondary shrink-0" aria-hidden="true">expand_more</span></button>
+        <div class="faq-content px-space-md text-on-surface-variant font-body-md text-body-md"><div><div class="py-space-sm mb-space-md border-t border-outline-variant/30">الدروس مسجّلة تشاهدها في أي وقت. وإذا وقفت عند فكرة، اكتب سؤالك تحت الدرس ويأتيك الرد.</div></div></div>
+      </div>
+      <div class="faq-card bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 rounded-xl overflow-hidden shadow-sm transition-colors">
+        <button aria-expanded="false" class="w-full p-space-md flex items-center justify-between gap-space-md text-right text-on-surface font-headline-sm text-[17px] sm:text-headline-sm hover:text-primary transition-colors min-h-[56px]" type="button"><span class="font-semibold">متى أرى الإجابات الصحيحة في الاختبار؟</span><span class="faq-icon material-symbols-outlined text-secondary shrink-0" aria-hidden="true">expand_more</span></button>
+        <div class="faq-content px-space-md text-on-surface-variant font-body-md text-body-md"><div><div class="py-space-sm mb-space-md border-t border-outline-variant/30">درجتك تظهر لحظة التسليم، والإجابات الصحيحة تُفتح بعد أن يُغلق الاختبار للجميع، حتى يبقى عادلًا.</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING BANNER (Stitch's teal dock) -->
+<section class="w-full py-space-xl lg:py-margin-lg bg-surface-container-low border-t border-outline-variant/40">
+  <div class="max-w-7xl mx-auto px-5 sm:px-gutter-lg">
+    <div class="relative rounded-2xl bg-primary p-space-lg sm:p-space-xl lg:p-margin-md overflow-hidden shadow-xl border border-board-line/60">
+      <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-secondary/15 blur-3xl pointer-events-none" aria-hidden="true"></div>
+      <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-cyan-400/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
+      <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-xl text-right">
+        <div class="flex flex-col gap-space-sm max-w-2xl">
+          <p class="inline-flex items-center gap-space-xs text-secondary-fixed font-label-md text-label-md"><span class="material-symbols-outlined text-body-md" aria-hidden="true">rocket_launch</span><span>الفصل الدراسي الأول 2026</span></p>
+          <h2 class="font-headline-lg-mobile text-headline-lg-mobile md:text-headline-lg lg:text-display-lg text-on-primary font-bold">ابدأ طريقك إلى المركز الأول اليوم</h2>
+          <p class="font-body-lg text-body-lg text-primary-fixed" data-assumed>انضم لأكثر من 3,100 طالب وطالبة يذاكرون مع الأول في الرياضيات. رسالة واحدة على واتساب، وكود واحد يفتح مرحلتك كاملة.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-md w-full lg:w-auto shrink-0">
+          <a href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83" class="relative group px-space-xl py-space-md rounded-lg bg-secondary text-on-secondary font-headline-sm text-headline-sm font-bold text-center shadow-md hover:bg-[#b45309] hover:shadow-xl hover:-translate-y-1 hover:scale-[1.02] active:scale-100 glow-btn-amber transition-all duration-200 overflow-hidden whitespace-nowrap inline-flex items-center justify-center gap-space-sm">
+            <span class="relative z-10 inline-flex items-center gap-space-sm"><img src="assets/img/whatsapp.svg" alt="" width="24" height="24" class="w-6 h-6"/>اشترك عبر واتساب</span>
+            <span class="absolute inset-0 w-1/2 h-full bg-white/20 skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000" aria-hidden="true"></span>
+          </a>
+          <a href="login.html#code" class="px-space-xl py-space-md rounded-lg bg-surface-container-lowest text-primary hover:bg-surface-container hover:shadow-lg font-headline-sm text-headline-sm font-semibold text-center hover:-translate-y-1 hover:scale-[1.01] active:scale-100 transition-all duration-200 whitespace-nowrap">تفعيل الكود</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER (shared across pages) -->
+<footer class="w-full bg-primary text-on-primary py-space-xl">
+  <div class="max-w-7xl mx-auto px-5 sm:px-gutter-lg flex flex-col gap-space-xl">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-xl">
+      <div class="flex flex-col gap-space-sm">
+        <div class="flex items-center gap-space-xs"><span class="flex items-center justify-center w-9 h-9 rounded-lg bg-on-primary/10"><span class="material-symbols-outlined text-secondary-container" aria-hidden="true">functions</span></span><span class="font-headline-sm text-headline-sm font-bold">الأول في الرياضيات</span></div>
+        <p class="font-body-sm text-body-sm text-primary-fixed/80">دروس رياضيات مسجّلة وملازم واختبارات لكل المراحل، من الرابع الابتدائي حتى القدرات والتحصيلي.</p>
+      </div>
+      <div class="flex flex-col gap-space-sm">
+        <h3 class="font-title-md text-title-md text-secondary-fixed">المراحل</h3>
+        <ul class="flex flex-col gap-1 font-body-sm text-body-sm text-primary-fixed/85">
+          <li><a class="hover:text-on-primary transition-colors inline-block py-1" href="index.html#stages">المرحلة الابتدائية</a></li>
+          <li><a class="hover:text-on-primary transition-colors inline-block py-1" href="index.html#stages">المرحلة المتوسطة</a></li>
+          <li><a class="hover:text-on-primary transition-colors inline-block py-1" href="index.html#stages">المرحلة الثانوية</a></li>
+          <li><a class="hover:text-on-primary transition-colors inline-block py-1" href="index.html#stages">القدرات والتحصيلي</a></li>
+        </ul>
+      </div>
+      <div class="flex flex-col gap-space-sm">
+        <h3 class="font-title-md text-title-md text-secondary-fixed">المنصة</h3>
+        <ul class="flex flex-col gap-1 font-body-sm text-body-sm text-primary-fixed/85">
+          <li><a class="hover:text-on-primary transition-colors inline-block py-1" href="about.html">عن المعلّم</a></li>
+          <li><a class="hover:text-on-primary transition-colors inline-block py-1" href="how-it-works.html">كيف تبدأ</a></li>
+          <li><a class="hover:text-on-primary transition-colors inline-block py-1" href="login.html#code">تفعيل بالكود</a></li>
+          <li><a class="hover:text-on-primary transition-colors inline-block py-1" href="login.html">دخول المنصة</a></li>
+        </ul>
+      </div>
+      <div class="flex flex-col gap-space-sm">
+        <h3 class="font-title-md text-title-md text-secondary-fixed">التواصل والدعم</h3>
+        <ul class="flex flex-col gap-1 font-body-sm text-body-sm text-primary-fixed/85">
+          <li><a class="hover:text-on-primary transition-colors inline-flex items-center gap-space-xs py-1" href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83"><img src="assets/img/whatsapp.svg" alt="" width="18" height="18" class="w-[18px] h-[18px]"/>واتساب</a></li>
+          <li><a class="hover:text-on-primary transition-colors inline-flex items-center gap-space-xs py-1" href="support.html"><span class="material-symbols-outlined text-body-md text-secondary-container" aria-hidden="true">support_agent</span>طلب دعم</a></li>
+          <li class="py-1" data-assumed>الأحد إلى الخميس، 4 عصرًا حتى 10 مساءً</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pt-space-lg border-t border-on-primary/15 flex flex-col sm:flex-row justify-between gap-space-sm font-label-sm text-label-sm text-primary-fixed/70">
+      <span>© 2026 الأول في الرياضيات</span>
+      <span>جميع الحقوق محفوظة</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="shared/site.js"></script>
+<script src="shared/hero3d.js"></script>
+</body>
+</html>

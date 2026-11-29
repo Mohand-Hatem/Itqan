@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>كيف تعمل المنصة · الأول في الرياضيات</title>
+<meta name="description" content="طريقتان للدخول: رابط دعوة من المحاضر أو كود تفعيل. ثم سبع خطوات من إنشاء الحساب إلى معرفة الدرجة، مع قواعد الجهاز الواحد والاختبار وموافقة ولي الأمر."/>
+<meta name="theme-color" content="#0D3B46"/>
+<link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=Noto+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="shared/tw-public.js"></script>
+<link rel="stylesheet" href="shared/site.css"/>
+<link rel="stylesheet" href="shared/public.css"/>
+</head>
+<!-- Page 3 · How it works · screens/al-awal/PLAN.md, Round 2 (task T3)
+     Source of truth: stitch_al_awwal_math_platform_design_system (3)/…/a3/code.html. Header, footer and head come from index.html (assemble2.py).
+     Facts follow docs/02 FR-E01 (invitation 72 h, single use, verifies the email), docs/05 (one device, guardian consent: 7-day link or paper form) and docs/06. -->
+<body class="bg-background text-text font-body antialiased" data-page="how">
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[60] focus:px-md focus:py-sm focus:rounded-md focus:bg-accent focus:text-text">تخطَّ إلى المحتوى</a>
+
+<!-- PUBLIC HEADER (Round 2; shared by home, about, how it works) -->
+<header class="bg-surface/95 backdrop-blur border-b border-border sticky top-0 z-30">
+  <div class="max-w-[1200px] mx-auto px-md sm:px-lg h-[76px] flex items-center justify-between gap-lg">
+    <a href="index.html" class="flex items-center gap-sm min-h-[44px] rounded-md shrink-0">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="40" height="40" aria-hidden="true" class="shrink-0"><rect width="128" height="128" rx="28" fill="#0D3B46"/><path d="M26 102H102" stroke="#3C6470" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M38 66C55 63 68 50 75 32V102" stroke="#FAF8F5" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="75" cy="30" r="10" fill="#D97706"/></svg>
+      <span class="font-h3 text-[18px] leading-[28px] sm:text-h3 text-primary">الأول في الرياضيات</span>
+    </a>
+    <nav aria-label="التنقل الرئيسي" class="hidden lg:flex items-center gap-lg">
+      <a data-pnav="home" href="index.html" class="relative inline-flex items-center min-h-[44px] font-label text-label text-text-muted hover:text-primary transition-colors duration-state-change after:absolute after:inset-x-0 after:bottom-[8px] after:h-0.5 after:rounded-full after:bg-accent after:scale-x-0 after:transition-transform after:duration-surface-enter hover:after:scale-x-100 aria-[current=page]:text-primary aria-[current=page]:after:scale-x-100">الرئيسية</a>
+      <a data-pnav="about" href="about.html" class="relative inline-flex items-center min-h-[44px] font-label text-label text-text-muted hover:text-primary transition-colors duration-state-change after:absolute after:inset-x-0 after:bottom-[8px] after:h-0.5 after:rounded-full after:bg-accent after:scale-x-0 after:transition-transform after:duration-surface-enter hover:after:scale-x-100 aria-[current=page]:text-primary aria-[current=page]:after:scale-x-100">عن المحاضر</a>
+      <a data-pnav="how" href="how-it-works.html" class="relative inline-flex items-center min-h-[44px] font-label text-label text-text-muted hover:text-primary transition-colors duration-state-change after:absolute after:inset-x-0 after:bottom-[8px] after:h-0.5 after:rounded-full after:bg-accent after:scale-x-0 after:transition-transform after:duration-surface-enter hover:after:scale-x-100 aria-[current=page]:text-primary aria-[current=page]:after:scale-x-100">كيف تعمل المنصة</a>
+    </nav>
+    <div class="flex items-center gap-sm">
+      <a href="login.html#code" class="hidden sm:inline-flex items-center justify-center bg-surface hover:bg-surface-low text-primary border border-control-border font-label text-label px-md min-h-[44px] rounded-md transition-colors duration-state-change active:translate-y-px">تفعيل بالكود</a>
+      <a href="login.html" class="hidden sm:inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-label text-label px-md min-h-[44px] rounded-md transition-colors duration-state-change active:translate-y-px">دخول المنصة</a>
+      <button type="button" data-menu-btn aria-expanded="false" aria-controls="menu-sheet" aria-label="القائمة" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-control-border text-primary hover:bg-surface-low transition-colors duration-state-change"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button>
+    </div>
+  </div>
+  <div id="menu-sheet" data-menu-sheet hidden class="lg:hidden absolute inset-x-0 top-full h-[calc(100dvh-76px)] bg-surface overflow-y-auto border-t border-border">
+    <nav class="max-w-[1200px] mx-auto px-md sm:px-lg py-lg flex flex-col gap-xs" aria-label="القائمة">
+      <a data-pnav="home" href="index.html" class="flex items-center min-h-[48px] px-md rounded-md font-h3 text-[18px] text-text hover:bg-surface-low aria-[current=page]:bg-surface-low aria-[current=page]:text-primary">الرئيسية</a>
+      <a data-pnav="about" href="about.html" class="flex items-center min-h-[48px] px-md rounded-md font-h3 text-[18px] text-text hover:bg-surface-low aria-[current=page]:bg-surface-low aria-[current=page]:text-primary">عن المحاضر</a>
+      <a data-pnav="how" href="how-it-works.html" class="flex items-center min-h-[48px] px-md rounded-md font-h3 text-[18px] text-text hover:bg-surface-low aria-[current=page]:bg-surface-low aria-[current=page]:text-primary">كيف تعمل المنصة</a>
+      <a href="index.html#faq" class="flex items-center min-h-[48px] px-md rounded-md font-h3 text-[18px] text-text hover:bg-surface-low">الأسئلة الشائعة</a>
+      <div class="grid grid-cols-2 gap-sm pt-md mt-sm border-t border-border">
+        <a href="login.html#code" class="flex items-center justify-center min-h-[48px] rounded-md bg-surface border border-control-border text-primary font-label text-small">تفعيل بالكود</a>
+        <a href="login.html" class="flex items-center justify-center min-h-[48px] rounded-md bg-primary text-on-primary font-label text-small">دخول المنصة</a>
+      </div>
+    </nav>
+  </div>
+</header>
+<!-- /PUBLIC HEADER -->
+
+<main id="main">
+<!-- Hero: title and the student's path as a rising curve of the seven steps below; it draws once on load (Stitch a3) -->
+  <section class="graph-paper border-b border-border">
+    <div class="max-w-[1200px] mx-auto px-md sm:px-lg py-xl lg:py-[72px] grid grid-cols-1 md:grid-cols-12 gap-xl items-center">
+      <div class="md:col-span-7 flex flex-col gap-sm">
+        <h1 class="font-display text-display-mobile sm:text-display text-primary">كيف تعمل المنصة</h1>
+        <p class="font-h3 text-[18px] leading-[28px] sm:text-h3 text-text-muted">من الدعوة إلى النتيجة في خطوات واضحة</p>
+      </div>
+      <div class="md:col-span-5">
+        <svg viewBox="0 0 320 150" class="block w-full h-auto" fill="none" role="img" aria-label="منحنى صاعد يمر بخطوات الطالب السبع، من إنشاء الحساب إلى معرفة الدرجة">
+          <path d="M8 135 H312" stroke="#C1C8CA" stroke-width="1"/>
+          <path data-draw pathLength="1" d="M295 115 C225 110 165 70 35 28" stroke="#0D3B46" stroke-width="2.2" stroke-linecap="round"/>
+          <g fill="#0D3B46">
+            <circle data-draw-dot style="--d:.25s" cx="295" cy="115" r="5.5"/>
+            <circle data-draw-dot style="--d:.45s" cx="260.5" cy="109.7" r="5.5"/>
+            <circle data-draw-dot style="--d:.65s" cx="225.4" cy="99.6" r="5.5"/>
+            <circle data-draw-dot style="--d:.85s" cx="187.5" cy="85.4" r="5.5"/>
+            <circle data-draw-dot style="--d:1.05s" cx="144.6" cy="68.1" r="5.5"/>
+            <circle data-draw-dot style="--d:1.25s" cx="94.5" cy="48.7" r="5.5"/>
+            <circle data-draw-dot style="--d:1.45s" cx="35" cy="28" r="8" fill="#D97706"/>
+          </g>
+          <g font-family="JetBrains Mono, monospace" font-size="11" fill="#41484A" text-anchor="middle" aria-hidden="true">
+            <text x="295" y="133">1</text><text x="260.5" y="128">2</text><text x="225.4" y="118">3</text><text x="187.5" y="104">4</text><text x="144.6" y="87">5</text><text x="94.5" y="68">6</text><text x="35" y="52" fill="#92400E">7</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two ways in (Stitch a3) -->
+  <section id="start" class="scroll-mt-[76px] pt-xl lg:pt-[72px] pb-lg bg-background">
+    <div class="max-w-[1200px] mx-auto px-md sm:px-lg flex flex-col gap-lg">
+      <h2 class="font-h1 text-[26px] leading-[38px] sm:text-h1 text-primary">طريقتان للدخول</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+        <div class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">mail</span>
+            <h3 class="font-h2 text-h2 text-primary">أ) لدي رابط دعوة</h3>
+          </div>
+          <p class="font-body text-body text-text-muted">يصلك رابط الدعوة على بريدك من المحاضر. يعمل لمدة 72 ساعة ومرة واحدة فقط، ويفتح لك مقرراتك ويؤكد بريدك في الخطوة نفسها.</p>
+          <p class="font-small text-small text-text-muted">انتهت صلاحية الرابط؟ اطلب من المحاضر إرسال رابط جديد.</p>
+        </div>
+        <div class="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[24px] text-accent-text" aria-hidden="true">key</span>
+              <h3 class="font-h2 text-h2 text-primary">ب) لدي كود تفعيل</h3>
+            </div>
+            <p class="font-body text-body text-text-muted">يصلك الكود بعد الاشتراك، بصيغة <span dir="ltr" class="font-code text-code bg-surface-low px-sm py-xs rounded-sm text-primary whitespace-nowrap">XXXX-XXXX-XXXX</span>. يُستخدم مرة واحدة ويفتح المقرر المرتبط به.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-md">
+            <a href="login.html#code" class="inline-flex items-center justify-center gap-sm bg-accent text-text font-label text-small font-semibold px-lg min-h-[48px] rounded-md shadow-sm hover:shadow-md hover:-translate-y-px active:translate-y-0 transition duration-state-change">التسجيل بالكود<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span></a>
+            <a href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-sm min-h-[48px] px-md rounded-md border border-control-border bg-surface hover:bg-surface-low text-primary font-label text-small transition-colors duration-state-change"><img src="assets/img/whatsapp.svg" width="20" height="20" alt=""/>ليس لديك كود؟ اشترك عبر واتساب</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The seven steps (Stitch a3); facts from docs/05 and docs/06 -->
+  <section id="steps" class="scroll-mt-[76px] py-lg bg-background">
+    <div class="max-w-[1200px] mx-auto px-md sm:px-lg flex flex-col gap-lg">
+      <h2 class="font-h1 text-[26px] leading-[38px] sm:text-h1 text-primary">مسار الطالب داخل المنصة</h2>
+      <ol class="grid grid-cols-1 md:grid-cols-2 gap-md">
+        <li class="bg-surface border border-border rounded-lg p-md sm:p-lg flex gap-md">
+          <span class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary font-code text-code" aria-hidden="true">1</span>
+          <div class="flex flex-col gap-xs"><h3 class="font-h3 text-h3 text-text">إنشاء الحساب</h3><p class="font-small text-small text-text-muted">الاسم والبريد وكلمة مرور من 8 أحرف على الأقل. إذا كان عمرك أقل من 18 عامًا تضيف بيانات ولي أمرك.</p></div>
+        </li>
+        <li class="bg-surface border border-border rounded-lg p-md sm:p-lg flex gap-md">
+          <span class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary font-code text-code" aria-hidden="true">2</span>
+          <div class="flex flex-col gap-xs"><h3 class="font-h3 text-h3 text-text">تأكيد البريد الإلكتروني</h3><p class="font-small text-small text-text-muted">افتح رسالة التحقق ليُفعَّل حسابك. من سجّل برابط دعوة يتأكد بريده تلقائيًا.</p></div>
+        </li>
+        <li class="bg-surface border border-border rounded-lg p-md sm:p-lg flex gap-md">
+          <span class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary font-code text-code" aria-hidden="true">3</span>
+          <div class="flex flex-col gap-xs"><h3 class="font-h3 text-h3 text-text">تسجيل الدخول وربط جهازك</h3><p class="font-small text-small text-text-muted">أول دخول يسجّل هذا المتصفح جهازًا لحسابك.</p></div>
+        </li>
+        <li class="bg-surface border border-border rounded-lg p-md sm:p-lg flex gap-md">
+          <span class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary font-code text-code" aria-hidden="true">4</span>
+          <div class="flex flex-col gap-xs"><h3 class="font-h3 text-h3 text-text">فتح المقرر</h3><p class="font-small text-small text-text-muted">الفصول والمحاضرات مرتبة في فهرس واحد، وتقدّمك محفوظ.</p></div>
+        </li>
+        <li class="bg-surface border border-border rounded-lg p-md sm:p-lg flex gap-md">
+          <span class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary font-code text-code" aria-hidden="true">5</span>
+          <div class="flex flex-col gap-xs"><h3 class="font-h3 text-h3 text-text">الفيديو والملفات والأسئلة</h3><p class="font-small text-small text-text-muted">الفيديو يكمل من آخر موضع، والملفات للعرض أو للتحميل حسب المحاضر، وسؤالك تكتبه تحت الدرس.</p></div>
+        </li>
+        <li class="bg-surface border border-border rounded-lg p-md sm:p-lg flex gap-md">
+          <span class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary font-code text-code" aria-hidden="true">6</span>
+          <div class="flex flex-col gap-xs"><h3 class="font-h3 text-h3 text-text">دخول الاختبار في موعده</h3><p class="font-small text-small text-text-muted">الوقت يحسبه الخادم، وكل إجابة تُحفظ تلقائيًا أولًا بأول.</p></div>
+        </li>
+        <li class="bg-surface border border-accent/50 rounded-lg p-md sm:p-lg flex gap-md md:col-span-2">
+          <span class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-accent text-text font-code text-code" aria-hidden="true">7</span>
+          <div class="flex flex-col gap-xs"><h3 class="font-h3 text-h3 text-text">معرفة الدرجة ومراجعة الإجابات</h3><p class="font-small text-small text-text-muted">تظهر الدرجة والإجابات الصحيحة والشرح في الموعد الذي يحدده المحاضر لكل اختبار.</p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Rules to know (Stitch a3's two boxes, plus guardian consent from docs/05 §6) -->
+  <section class="pt-lg pb-xl lg:pb-[72px] bg-background">
+    <div class="max-w-[1200px] mx-auto px-md sm:px-lg flex flex-col gap-lg">
+      <h2 class="font-h1 text-[26px] leading-[38px] sm:text-h1 text-primary">قواعد تحفظ حسابك واختبارك</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
+        <div id="device" class="scroll-mt-[92px] bg-warning-bg border border-accent/40 rounded-lg p-lg flex flex-col gap-md">
+          <div class="flex items-center gap-sm text-warning-text">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">devices</span>
+            <h3 class="font-h2 text-h2">جهاز واحد لكل حساب</h3>
+          </div>
+          <p class="font-body text-body text-text">حسابك مرتبط بجهاز واحد وجلسة نشطة واحدة. مسح بيانات المتصفح أو التصفح الخاص يُعدّ جهازًا جديدًا.</p>
+          <p class="font-small text-small text-text">غيّرت جهازك؟ أرسل طلبًا من شاشة الدخول، وبعد موافقة المحاضر أو المساعد افتح الموقع من الجهاز الجديد.</p>
+          <a href="login.html#blocked-device" class="group self-start inline-flex items-center gap-xs min-h-[44px] text-warning-text font-label text-small font-semibold">كيف يبدو طلب تغيير الجهاز<span class="material-symbols-outlined text-[18px] transition-transform duration-state-change group-hover:-translate-x-0.5" aria-hidden="true">arrow_back</span></a>
+        </div>
+        <div id="quiz" class="scroll-mt-[92px] bg-surface border border-primary/40 rounded-lg p-lg flex flex-col gap-md">
+          <div class="flex items-center gap-sm text-primary">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">fact_check</span>
+            <h3 class="font-h2 text-h2">قبل الاختبار</h3>
+          </div>
+          <ul class="flex flex-col gap-sm font-body text-body text-text">
+            <li class="flex items-start gap-sm"><span class="material-symbols-outlined text-[20px] text-primary mt-[4px]" aria-hidden="true">wifi</span>تأكد من استقرار الإنترنت قبل البدء.</li>
+            <li class="flex items-start gap-sm"><span class="material-symbols-outlined text-[20px] text-primary mt-[4px]" aria-hidden="true">save</span>إجاباتك تُحفظ تلقائيًا أولًا بأول.</li>
+            <li class="flex items-start gap-sm"><span class="material-symbols-outlined text-[20px] text-primary mt-[4px]" aria-hidden="true">timer</span>الوقت يحسبه الخادم ولا يتوقف إذا أغلقت الصفحة.</li>
+            <li class="flex items-start gap-sm"><span class="material-symbols-outlined text-[20px] text-primary mt-[4px]" aria-hidden="true">phonelink_lock</span>المحاولة مرتبطة بالجهاز الذي بدأتها منه.</li>
+          </ul>
+        </div>
+        <div id="guardian" class="scroll-mt-[92px] md:col-span-2 lg:col-span-1 bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <div class="flex items-center gap-sm text-primary">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">family_restroom</span>
+            <h3 class="font-h2 text-h2">أقل من 18 عامًا</h3>
+          </div>
+          <p class="font-body text-body text-text">نطلب موافقة ولي أمرك مرة واحدة. يصله رابط موافقة على بريده يعمل 7 أيام، أو يوقّع نموذجًا ورقيًا يسلّمه للمحاضر.</p>
+          <p class="font-small text-small text-text-muted">تفتح الدروس والأسئلة والاختبارات بعد الموافقة.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- PUBLIC FOOTER (Round 2; shared by home, about, how it works) -->
+<footer class="bg-primary text-on-primary border-t border-board-border">
+  <div class="max-w-[1200px] mx-auto px-md sm:px-lg py-xl grid grid-cols-2 md:grid-cols-4 gap-x-lg gap-y-xl items-start">
+    <div class="col-span-2 md:col-span-1 flex flex-col gap-sm">
+      <a href="index.html" class="flex items-center gap-sm self-start rounded-md">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="36" height="36" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#07262E"/><path d="M26 102H102" stroke="#3C6470" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M38 66C55 63 68 50 75 32V102" stroke="#FAF8F5" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="75" cy="30" r="10" fill="#D97706"/></svg>
+        <span class="font-h3 text-h3 text-on-primary">الأول في الرياضيات</span>
+      </a>
+      <p class="font-small text-small text-on-primary/80 max-w-[34ch]">منصة تعليمية لمتابعة مقررات الرياضيات الجامعية.</p>
+    </div>
+    <nav class="flex flex-col" aria-label="الصفحات">
+      <span class="font-label text-label text-accent-on-board mb-xs">الصفحات</span>
+      <a href="index.html" class="inline-flex items-center min-h-[40px] font-small text-small text-on-primary/90 hover:text-on-primary hover:underline underline-offset-4">الرئيسية</a>
+      <a href="about.html" class="inline-flex items-center min-h-[40px] font-small text-small text-on-primary/90 hover:text-on-primary hover:underline underline-offset-4">عن المحاضر</a>
+      <a href="how-it-works.html" class="inline-flex items-center min-h-[40px] font-small text-small text-on-primary/90 hover:text-on-primary hover:underline underline-offset-4">كيف تعمل المنصة</a>
+      <a href="index.html#faq" class="inline-flex items-center min-h-[40px] font-small text-small text-on-primary/90 hover:text-on-primary hover:underline underline-offset-4">الأسئلة الشائعة</a>
+    </nav>
+    <nav class="flex flex-col" aria-label="الحساب">
+      <span class="font-label text-label text-accent-on-board mb-xs">الحساب</span>
+      <a href="login.html" class="inline-flex items-center min-h-[40px] font-small text-small text-on-primary/90 hover:text-on-primary hover:underline underline-offset-4">دخول المنصة</a>
+      <a href="login.html#code" class="inline-flex items-center min-h-[40px] font-small text-small text-on-primary/90 hover:text-on-primary hover:underline underline-offset-4">تفعيل بالكود</a>
+      <a href="login.html#forgot" class="inline-flex items-center min-h-[40px] font-small text-small text-on-primary/90 hover:text-on-primary hover:underline underline-offset-4">نسيت كلمة المرور</a>
+      <a href="support.html#guest" class="inline-flex items-center min-h-[40px] font-small text-small text-on-primary/90 hover:text-on-primary hover:underline underline-offset-4">الدعم والمساعدة</a>
+    </nav>
+    <div class="col-span-2 md:col-span-1 flex flex-col gap-sm">
+      <span class="font-label text-label text-accent-on-board">التواصل</span>
+      <a href="https://wa.me/?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83" target="_blank" rel="noopener" class="inline-flex items-center gap-sm self-start min-h-[44px] px-md rounded-md bg-board-deep border border-board-border text-on-primary font-label text-small hover:border-accent-on-board/60 transition-colors duration-state-change"><img src="assets/img/whatsapp.svg" width="20" height="20" alt=""/>راسلنا على واتساب</a>
+      <span dir="ltr" class="font-code text-code text-on-primary/90 text-right" data-assumed>contact@example.com</span>
+    </div>
+  </div>
+  <div class="max-w-[1200px] mx-auto px-md sm:px-lg py-md border-t border-board-border text-on-primary/75">
+    <span class="font-caption text-caption">© 2026 الأول في الرياضيات</span>
+  </div>
+</footer>
+<!-- /PUBLIC FOOTER -->
+
+<script src="shared/site.js"></script>
+</body>
+</html>

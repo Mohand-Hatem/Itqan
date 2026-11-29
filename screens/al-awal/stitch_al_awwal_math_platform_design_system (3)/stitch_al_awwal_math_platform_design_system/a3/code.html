@@ -1,0 +1,222 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كيف تعمل المنصة — الأول في الرياضيات</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D3B46',
+        'primary-hover': '#00252D',
+        'board-deep': '#07262E',
+        'board-border': '#195361',
+        'accent': '#D97706',
+        'accent-strong': '#B45309',
+        'accent-text': '#92400E',
+        'accent-on-board': '#FDBA74',
+        'background': '#FAF8F5',
+        'surface': '#FFFFFF',
+        'surface-low': '#F5F3F0',
+        'surface-high': '#EAE8E5',
+        'border': '#C1C8CA',
+        'control-border': '#71787B',
+        'text': '#1B1C1A',
+        'text-muted': '#41484A',
+        'on-primary': '#FFFFFF',
+        'success': '#1B7F4B',
+        'warning-text': '#92400E',
+        'warning-bg': '#FFF4D6',
+        'error': '#BA1A1A',
+        'error-bg': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '40px',
+      },
+      fontFamily: {
+        'display': ['"Alexandria"', 'sans-serif'],
+        'h1': ['"Alexandria"', 'sans-serif'],
+        'h2': ['"Alexandria"', 'sans-serif'],
+        'h3': ['"Alexandria"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'small': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'caption': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display': ['40px', { lineHeight: '54px', fontWeight: '700' }],
+        'display-mobile': ['30px', { lineHeight: '40px', fontWeight: '700' }],
+        'h1': ['32px', { lineHeight: '44px', fontWeight: '600' }],
+        'h2': ['24px', { lineHeight: '34px', fontWeight: '600' }],
+        'h3': ['20px', { lineHeight: '30px', fontWeight: '600' }],
+        'body': ['16px', { lineHeight: '28px', fontWeight: '400' }],
+        'small': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'code': ['14px', { lineHeight: '22px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Public Header -->
+  <header class="bg-surface border-b border-border sticky top-0 z-30">
+    <div class="max-w-[1200px] mx-auto px-lg py-md flex items-center justify-between gap-lg">
+      <a href="../landing/Landing.html" class="flex items-center gap-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="40" height="40" role="img" aria-label="الأول في الرياضيات" class="shrink-0"><rect width="128" height="128" rx="28" fill="#0D3B46"></rect><path d="M26 102H102" stroke="#3C6470" stroke-width="6" stroke-linecap="round" fill="none"></path><path d="M38 66C55 63 68 50 75 32V102" stroke="#FAF8F5" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"></path><circle cx="75" cy="30" r="10" fill="#D97706"></circle></svg>
+        <span data-design-text-token="h3" class="font-h3 text-h3 text-primary">الأول في الرياضيات</span>
+      </a>
+      <nav aria-label="التنقل الرئيسي" class="hidden md:flex items-center gap-lg">
+        <a href="../landing/Landing.html" data-design-text-token="label" class="font-label text-label text-text-muted hover:text-primary">الرئيسية</a>
+        <a href="../about/About.html" data-design-text-token="label" class="font-label text-label text-text-muted hover:text-primary">عن المحاضر</a>
+        <a href="#top" data-design-text-token="label" class="font-label text-label text-primary border-b-2 border-accent pb-xs">كيف تعمل المنصة</a>
+      </nav>
+      <div class="flex items-center gap-sm">
+        <a href="../auth-login/Login.html" class="inline-flex items-center justify-center bg-surface hover:bg-surface-low text-primary border border-control-border font-label text-label px-md py-sm min-h-[44px] rounded-md">تفعيل بالكود</a>
+        <a href="../auth-login/Login.html" class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-label text-label px-md py-sm min-h-[44px] rounded-md">دخول المنصة</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+    <!-- Header + Journey SVG -->
+    <section class="bg-surface border-b border-border py-xl">
+      <div class="max-w-[1200px] mx-auto px-lg grid grid-cols-1 md:grid-cols-12 gap-xl items-center">
+        <div class="md:col-span-7 flex flex-col gap-sm">
+          <h1 data-design-text-token="display" class="font-display text-display text-primary">كيف تعمل المنصة</h1>
+          <p data-design-text-token="h3" class="font-h3 text-h3 text-text-muted">من الدعوة إلى النتيجة في خطوات واضحة</p>
+        </div>
+        <div class="md:col-span-5">
+          <svg viewBox="0 0 320 140" class="w-full h-36" fill="none" role="img" aria-label="رحلة الطالب على منحنى صاعد">
+            <path d="M25 115 C95 110 155 70 285 28" stroke="#0D3B46" stroke-width="2.2" stroke-linecap="round"></path>
+            <circle cx="45" cy="112" r="6" fill="#0D3B46"></circle>
+            <circle cx="125" cy="88" r="6" fill="#0D3B46"></circle>
+            <circle cx="205" cy="56" r="6" fill="#0D3B46"></circle>
+            <circle cx="285" cy="28" r="8" fill="#D97706"></circle>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two Entry Paths -->
+    <section class="py-xl bg-background">
+      <div class="max-w-[1200px] mx-auto px-lg grid grid-cols-1 md:grid-cols-2 gap-lg">
+        <div class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">mail</span>
+            <h2 data-design-text-token="h2" class="font-h2 text-h2 text-primary">أ) لدي رابط دعوة</h2>
+          </div>
+          <p data-design-text-token="body" class="font-body text-body text-text-muted">يصلك رابط الدعوة عبر البريد الإلكتروني من المحاضر، ويكون صالحًا لمدة 72 ساعة، ويُستخدم مرة واحدة فقط لتفعيل حسابك وربط مقرراتك.</p>
+        </div>
+        <div class="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-sm">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[24px] text-accent-text" aria-hidden="true">key</span>
+              <h2 data-design-text-token="h2" class="font-h2 text-h2 text-primary">ب) لدي كود تفعيل</h2>
+            </div>
+            <p data-design-text-token="body" class="font-body text-body text-text-muted">
+              صيغته: <span dir="ltr" class="font-code text-code bg-surface-low px-sm py-xs rounded-sm text-primary">XXXX-XXXX-XXXX</span>
+            </p>
+          </div>
+          <div>
+            <a href="../auth-login/Login.html" class="inline-flex items-center justify-center bg-accent hover:bg-accent-strong text-text font-label text-label px-lg py-sm min-h-[44px] rounded-md">
+              التسجيل بالكود
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Numbered Steps -->
+    <section class="py-lg bg-background">
+      <div class="max-w-[1200px] mx-auto px-lg flex flex-col gap-md">
+        <h2 data-design-text-token="h1" class="font-h1 text-h1 text-primary mb-sm">مسار الطالب داخل المنصة</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+          <div class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs"><span class="font-code text-code text-accent-text">1</span><h3 class="font-h3 text-h3 text-text">إنشاء الحساب</h3><p class="font-small text-small text-text-muted">إدخال الاسم والبريد وكلمة المرور.</p></div>
+          <div class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs"><span class="font-code text-code text-accent-text">2</span><h3 class="font-h3 text-h3 text-text">تأكيد البريد الإلكتروني</h3><p class="font-small text-small text-text-muted">تفعيل البريد عبر رسالة التحقق.</p></div>
+          <div class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs"><span class="font-code text-code text-accent-text">3</span><h3 class="font-h3 text-h3 text-text">تسجيل الدخول وربط جهازك</h3><p class="font-small text-small text-text-muted">تسجيل المتصفح الحالي كجهازك الأساسي.</p></div>
+          <div class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs"><span class="font-code text-code text-accent-text">4</span><h3 class="font-h3 text-h3 text-text">فتح المقرر (فصول ومحاضرات)</h3><p class="font-small text-small text-text-muted">استعراض شجرة المحتوى المنظمة.</p></div>
+          <div class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs"><span class="font-code text-code text-accent-text">5</span><h3 class="font-h3 text-h3 text-text">مشاهدة الفيديو والملفات والأسئلة</h3><p class="font-small text-small text-text-muted">المتابعة من آخر موضع وطرح الأسئلة.</p></div>
+          <div class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs"><span class="font-code text-code text-accent-text">6</span><h3 class="font-h3 text-h3 text-text">دخول الاختبار في موعده</h3><p class="font-small text-small text-text-muted">أداء الاختبار مع الحفظ التلقائي.</p></div>
+          <div class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs md:col-span-2"><span class="font-code text-code text-accent-text">7</span><h3 class="font-h3 text-h3 text-text">معرفة الدرجة ومراجعة الإجابات</h3><p class="font-small text-small text-text-muted">تظهر النتيجة والشرح حسب ما يحدده المحاضر لكل اختبار.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Policy Boxes -->
+    <section class="py-xl bg-background">
+      <div class="max-w-[1200px] mx-auto px-lg grid grid-cols-1 md:grid-cols-2 gap-lg">
+        <div class="bg-warning-bg border border-accent/40 rounded-lg p-lg flex flex-col gap-sm">
+          <div class="flex items-center gap-sm text-warning-text">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">devices</span>
+            <h2 data-design-text-token="h2" class="font-h2 text-h2">سياسة الجهاز الواحد</h2>
+          </div>
+          <p data-design-text-token="body" class="font-body text-body text-text">
+            حسابك مرتبط بجهاز واحد وجلسة نشطة واحدة. لتغيير الجهاز أرسل طلبًا من شاشة الدخول وينتظر موافقة المحاضر أو المساعد. مسح بيانات المتصفح أو التصفح الخاص يُعتبر جهازًا جديدًا.
+          </p>
+        </div>
+
+        <div class="bg-surface border border-primary/40 rounded-lg p-lg flex flex-col gap-sm">
+          <div class="flex items-center gap-sm text-primary">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">fact_check</span>
+            <h2 data-design-text-token="h2" class="font-h2 text-h2">قبل الاختبار</h2>
+          </div>
+          <ul class="flex flex-col gap-xs font-body text-body text-text">
+            <li>• تأكد من استقرار اتصال الإنترنت قبل البدء.</li>
+            <li>• الإجابات تُحفظ تلقائيًا أولًا بأول.</li>
+            <li>• الوقت يحسبه الخادم بدقة.</li>
+            <li>• المحاولة مرتبطة بالجهاز الذي بدأتها منه.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Public Footer -->
+  <footer class="bg-primary text-on-primary border-t border-board-border py-lg">
+    <div class="max-w-[1200px] mx-auto px-lg flex items-center justify-between">
+      <span class="font-caption text-caption text-on-primary/80">© 2026 الأول في الرياضيات</span>
+      <a href="../auth-login/Login.html" class="font-label text-label text-accent-on-board hover:underline">الانتقال إلى تسجيل الدخول</a>
+    </div>
+  </footer>
+
+
+
+</body></html>

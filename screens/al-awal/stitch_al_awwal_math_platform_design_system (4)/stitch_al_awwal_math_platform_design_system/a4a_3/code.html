@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تحقق من بريدك — الأول في الرياضيات</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D3B46',
+        'primary-hover': '#00252D',
+        'board-deep': '#07262E',
+        'board-border': '#195361',
+        'accent': '#D97706',
+        'accent-strong': '#B45309',
+        'accent-text': '#92400E',
+        'accent-on-board': '#FDBA74',
+        'background': '#FAF8F5',
+        'surface': '#FFFFFF',
+        'surface-low': '#F5F3F0',
+        'surface-high': '#EAE8E5',
+        'border': '#C1C8CA',
+        'control-border': '#71787B',
+        'text': '#1B1C1A',
+        'text-muted': '#41484A',
+        'on-primary': '#FFFFFF',
+        'success': '#1B7F4B',
+        'warning-text': '#92400E',
+        'warning-bg': '#FFF4D6',
+        'error': '#BA1A1A',
+        'error-bg': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '40px',
+      },
+      fontFamily: {
+        'display': ['"Alexandria"', 'sans-serif'],
+        'h1': ['"Alexandria"', 'sans-serif'],
+        'h2': ['"Alexandria"', 'sans-serif'],
+        'h3': ['"Alexandria"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'small': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'caption': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display': ['40px', { lineHeight: '54px', fontWeight: '700' }],
+        'display-mobile': ['30px', { lineHeight: '40px', fontWeight: '700' }],
+        'h1': ['32px', { lineHeight: '44px', fontWeight: '600' }],
+        'h2': ['24px', { lineHeight: '34px', fontWeight: '600' }],
+        'h3': ['20px', { lineHeight: '30px', fontWeight: '600' }],
+        'body': ['16px', { lineHeight: '28px', fontWeight: '400' }],
+        'small': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'code': ['14px', { lineHeight: '22px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text font-body antialiased min-h-[1024px] flex items-center justify-center p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="w-full max-w-6xl mx-auto flex flex-col gap-lg">
+
+    <header class="w-full bg-surface shadow-sm rounded-xl p-sm px-md flex flex-wrap items-center justify-between gap-sm border border-border">
+      <div class="flex flex-wrap items-center gap-xs">
+        <span class="text-text-muted font-label text-small pl-sm flex items-center gap-xs">
+          <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">alt_route</span>
+          <span>مسارات الدخول والتوثيق:</span>
+        </span>
+        <a href="../auth-login/Login.html" class="px-md py-1.5 rounded-lg font-label text-small bg-surface-low text-text hover:bg-surface-high">1. تسجيل الدخول</a>
+        <a href="../auth-invite/InviteSignup.html" class="px-md py-1.5 rounded-lg font-label text-small bg-surface-low text-text hover:bg-surface-high">2. قبول دعوة مقرر</a>
+        <a href="../auth-verify/VerifyEmail.html" class="px-md py-1.5 rounded-lg font-label text-small bg-primary text-on-primary shadow-sm">3. تأكيد البريد</a>
+        <a href="../auth-reset/PasswordReset.html" class="px-md py-1.5 rounded-lg font-label text-small bg-surface-low text-text hover:bg-surface-high">4. استعادة المرور</a>
+        <a href="../auth-device-blocked/DeviceBlocked.html" class="px-md py-1.5 rounded-lg font-label text-small bg-surface-low text-text hover:bg-surface-high">5. تقييد الجهاز</a>
+        <a href="../auth-guardian/GuardianConsent.html" class="px-md py-1.5 rounded-lg font-label text-small bg-surface-low text-text hover:bg-surface-high">6. موافقة ولي الأمر</a>
+      </div>
+      <div class="flex items-center gap-xs font-caption text-caption text-text-muted">
+        <span class="w-2.5 h-2.5 rounded-full bg-success inline-block"></span>
+        <span>بوابة التوثيق المشفرة 256-bit</span>
+      </div>
+    </header>
+
+    <main class="w-full bg-surface rounded-xl shadow-md border border-border overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px]">
+
+      <aside class="lg:col-span-5 bg-board-deep text-on-primary p-8 lg:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute inset-0 opacity-[0.07] pointer-events-none" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 28px 28px;"></div>
+
+        <div class="relative z-10 flex flex-col gap-lg">
+          <div class="flex items-center gap-md">
+            <svg class="shrink-0 drop-shadow-md" height="56" role="img" aria-label="الأول في الرياضيات" viewBox="0 0 128 128" width="56" xmlns="http://www.w3.org/2000/svg"><rect fill="#0D3B46" height="128" rx="28" width="128"></rect><path d="M26 102H102" fill="none" stroke="#3C6470" stroke-linecap="round" stroke-width="6"></path><path d="M38 66C55 63 68 50 75 32V102" fill="none" stroke="#FAF8F5" stroke-linecap="round" stroke-linejoin="round" stroke-width="13"></path><circle cx="75" cy="30" fill="#D97706" r="10"></circle></svg>
+            <div>
+              <span dir="ltr" class="font-code text-caption text-accent-on-board tracking-wider uppercase block text-right">EMAIL VERIFICATION</span>
+              <h1 data-design-text-token="h2" class="font-h2 text-h2 text-on-primary leading-tight">الأول في الرياضيات</h1>
+              <p class="font-caption text-caption text-on-primary/75">المنصة الأكاديمية للدراسات المتقدمة والتحليل</p>
+            </div>
+          </div>
+
+          <div class="my-2 py-2 flex flex-col items-center justify-center relative">
+            <svg class="w-full max-w-[280px] h-auto drop-shadow-xl" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="تأكيد البريد الإلكتروني">
+              <line stroke="#195361" stroke-dasharray="4 4" stroke-width="1.5" x1="20" x2="300" y1="180" y2="180"></line>
+              <line stroke="#195361" stroke-dasharray="4 4" stroke-width="1.5" x1="160" x2="160" y1="20" y2="200"></line>
+              <rect x="75" y="65" width="170" height="105" rx="14" fill="#0D3B46" stroke="#195361" stroke-width="2.5"></rect>
+              <path d="M82 74 L160 128 L238 74" fill="none" stroke="#FAF8F5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="235" cy="70" r="16" fill="#D97706"></circle>
+              <path d="M228 70 L233 75 L243 64" fill="none" stroke="#FAF8F5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span dir="ltr" class="inline-block px-md py-1 rounded-full text-caption font-code bg-primary text-accent-on-board border border-board-border mt-1">
+              24H VERIFICATION LINK
+            </span>
+          </div>
+        </div>
+
+        <div class="relative z-10 pt-md border-t border-board-border/60">
+          <p class="font-label text-caption text-accent-on-board mb-sm uppercase tracking-wider">بروتوكولات الأمان الأكاديمي</p>
+          <div class="space-y-2">
+            <div class="flex items-start gap-sm text-caption text-on-primary/85 font-small">
+              <span class="material-symbols-outlined text-accent-on-board text-[16px] shrink-0 mt-0.5" aria-hidden="true">mark_email_read</span>
+              <span><strong>حماية الهوية البريدية:</strong> يتيح تأكيد البريد استعادة كلمة المرور بأمان.</span>
+            </div>
+            <div class="flex items-start gap-sm text-caption text-on-primary/85 font-small">
+              <span class="material-symbols-outlined text-accent-on-board text-[16px] shrink-0 mt-0.5" aria-hidden="true">schedule</span>
+              <span><strong>صلاحية محدودة:</strong> الروابط المنتهية أو المستخدمة تُغلق تلقائيًا.</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="lg:col-span-7 bg-surface p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+        <div class="w-full flex flex-col gap-lg">
+          <div class="bg-surface-low rounded-lg p-sm border border-border flex items-center justify-between">
+            <span class="font-label text-caption text-text-muted">حالة التحقق:</span>
+            <div class="flex items-center gap-xs">
+              <button type="button" onclick="setVerifyState(&#39;sent&#39;)" id="btn-sent" class="px-md py-1 rounded-md font-label text-caption bg-primary text-on-primary">تحقق من البريد</button>
+              <button type="button" onclick="setVerifyState(&#39;expired&#39;)" id="btn-expired" class="px-md py-1 rounded-md font-label text-caption bg-surface border border-border text-text-muted">رابط منتهي</button>
+            </div>
+          </div>
+
+          <div id="card-sent" class="flex flex-col items-center text-center gap-md py-md">
+            <div class="relative w-20 h-20 rounded-2xl bg-surface-low flex items-center justify-center border border-border">
+              <span class="material-symbols-outlined text-primary text-[40px]" aria-hidden="true">mark_email_read</span>
+              <div class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-accent-strong text-on-primary flex items-center justify-center font-code text-caption font-bold">1</div>
+            </div>
+            <div class="space-y-2 max-w-md">
+              <h2 data-design-text-token="h2" class="font-h2 text-h2 text-text">تحقق من بريدك الأكاديمي</h2>
+              <p class="font-body text-small text-text-muted">لقد قمنا بإرسال رابط التحقق المشفر إلى عنوان بريدك الإلكتروني:</p>
+              <div dir="ltr" class="inline-block px-md py-xs rounded-lg bg-surface-high font-code text-primary font-semibold text-small border border-border">
+                student@university.edu
+              </div>
+              <p class="font-small text-caption text-text-muted mt-xs">يرجى النقر على الرابط الموجود في الرسالة لربط الحساب بجهازك وتأكيد التسجيل.</p>
+            </div>
+
+            <div class="w-full max-w-sm bg-surface-low p-md rounded-xl border border-border flex flex-col items-center gap-sm">
+              <div class="flex items-center gap-xs text-caption font-small text-text-muted">
+                <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">schedule</span>
+                <span>يمكنك طلب إعادة إرسال الرابط خلال:</span>
+                <span dir="ltr" class="font-code font-bold text-text bg-surface px-sm py-0.5 rounded border border-border">00:45</span>
+              </div>
+              <button type="button" disabled class="w-full min-h-[44px] py-sm px-md rounded-lg font-label text-caption bg-surface border border-control-border text-text-muted cursor-not-allowed">
+                إعادة إرسال البريد الآن
+              </button>
+            </div>
+          </div>
+
+          <div id="card-expired" class="hidden flex flex-col items-center text-center gap-md py-md">
+            <div class="w-20 h-20 rounded-2xl bg-error-bg text-error flex items-center justify-center border border-error/20">
+              <span class="material-symbols-outlined text-[40px]" aria-hidden="true">link_off</span>
+            </div>
+            <div class="space-y-2 max-w-md">
+              <span dir="ltr" class="px-md py-1 rounded-full text-caption font-code font-bold bg-error-bg text-error">STATUS: INVITE_EXPIRED</span>
+              <h2 data-design-text-token="h2" class="font-h2 text-h2 text-text">رابط الدعوة لم يعد صالحاً</h2>
+              <p class="font-body text-small text-text-muted">هذا الرابط منتهي الصلاحية أو تم استخدامه مسبقاً. تواصل مع المحاضر لإرسال دعوة جديدة.</p>
+            </div>
+            <a href="../auth-login/Login.html" class="w-full max-w-sm bg-primary hover:bg-primary-hover text-on-primary font-label text-small py-sm px-md min-h-[44px] rounded-lg flex items-center justify-center">
+              تسجيل الدخول المباشر
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="w-full flex flex-col sm:flex-row items-center justify-between text-caption font-small text-text-muted px-xs gap-sm">
+      <div class="flex items-center gap-sm">
+        <span class="font-code" dir="ltr">AL-AWWAL MATH LABS © 2026</span>
+        <span>•</span>
+        <span>بوابة الطلاب والمحاضرين</span>
+      </div>
+      <div class="flex items-center gap-md">
+        <a href="../landing/Landing.html" class="hover:text-text">الرئيسية</a>
+        <a href="../how-it-works/HowItWorks.html" class="hover:text-text">كيف تعمل المنصة</a>
+        <a href="../student-support/Support.html" class="hover:text-text">المساعدة الفنية</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    function setVerifyState(state) {
+      const sent = state === 'sent';
+      document.getElementById('card-sent').classList.toggle('hidden', !sent);
+      document.getElementById('card-expired').classList.toggle('hidden', sent);
+      document.getElementById('btn-sent').className = sent
+        ? 'px-md py-1 rounded-md font-label text-caption bg-primary text-on-primary'
+        : 'px-md py-1 rounded-md font-label text-caption bg-surface border border-border text-text-muted';
+      document.getElementById('btn-expired').className = !sent
+        ? 'px-md py-1 rounded-md font-label text-caption bg-primary text-on-primary'
+        : 'px-md py-1 rounded-md font-label text-caption bg-surface border border-border text-text-muted';
+    }
+  </script>
+
+
+</body></html>

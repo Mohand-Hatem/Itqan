@@ -1,0 +1,20 @@
+/* الأول في الرياضيات · extra styles for the public pages (Round 2: home, about, how it works, login).
+   Loaded after site.css. From the new Stitch source, the hero's entrance lives in shared/mathviz.js. */
+
+/* icon font: reserve the glyph box so ligature names never flash as text (Stitch a1) */
+.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; }
+
+/* graph paper under the hero (Stitch a1) */
+.graph-paper { background-image: linear-gradient(to right, rgba(13, 59, 70, .05) 1px, transparent 1px), linear-gradient(to bottom, rgba(13, 59, 70, .05) 1px, transparent 1px); background-size: 28px 28px; }
+
+/* FAQ: native details, our own marker */
+.faq summary { list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq[open] .faq-chev { transform: rotate(180deg); }
+
+/* a line drawn once on load (path with pathLength="1"), its points appearing in order (--d).
+   Under reduced motion site.css shortens every animation, so the drawing ends complete. */
+[data-draw] { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s cubic-bezier(.2, 0, 0, 1) .2s forwards; }
+[data-draw-dot] { opacity: 0; animation: appear .3s ease-out var(--d, 1s) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes appear { to { opacity: 1; } }

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>مقارنة الخط والرسومات · الأول في الرياضيات</title>
+<meta name="robots" content="noindex"/>
+<link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Readex+Pro:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&family=Almarai:wght@400;700&family=Cairo:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="shared/tw-public.js"></script>
+<link rel="stylesheet" href="shared/site.css"/>
+<link rel="stylesheet" href="shared/public.css"/>
+<style>
+  /* each font column sets --f; the size toggle sets the three small roles */
+  .spec { --label: 13px; --small: 14px; --small-lh: 22px; --caption: 12px; }
+  body[data-sizes="new"] .spec { --label: 14px; --small: 15px; --small-lh: 25px; --caption: 13px; }
+  .spec .s-label { font: 500 var(--label)/1.4 var(--f); }
+  .spec .s-small { font: 400 var(--small)/var(--small-lh) var(--f); }
+  .spec .s-caption { font: 400 var(--caption)/1.5 var(--f); }
+  .spec .s-body { font: 400 16px/28px var(--f); }
+  .spec .s-btn { font: 600 var(--small)/1 var(--f); }
+</style>
+</head>
+<!-- Design exploration only (CLAUDE.md rule 6): compares fonts for the small text and the current vs proposed maths drawings
+     for the home page. Not product UI; nothing here is linked from the site. -->
+<body class="bg-background text-text font-body antialiased" data-sizes="new">
+
+<header class="bg-surface border-b border-border">
+  <div class="max-w-[1200px] mx-auto px-md sm:px-lg py-md flex flex-wrap items-center justify-between gap-md">
+    <a href="index.html" class="flex items-center gap-sm min-h-[44px]">
+      <img src="assets/img/logo-mark.svg" width="36" height="36" alt=""/>
+      <span class="font-h3 text-[18px] text-primary">مقارنة: الخط الصغير والرسومات</span>
+    </a>
+    <div class="inline-flex rounded-md border border-control-border bg-surface p-xs gap-xs" role="group" aria-label="أحجام النص الصغير">
+      <button type="button" data-size="old" class="min-h-[40px] px-md rounded-sm font-label text-label text-text-muted aria-pressed:bg-primary aria-pressed:text-on-primary" aria-pressed="false">الأحجام الحالية 13 / 14 / 12</button>
+      <button type="button" data-size="new" class="min-h-[40px] px-md rounded-sm font-label text-label text-text-muted aria-pressed:bg-primary aria-pressed:text-on-primary" aria-pressed="true">مقترح 14 / 15 / 13</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 1 · small text -->
+  <section class="py-xl">
+    <div class="max-w-[1200px] mx-auto px-md sm:px-lg flex flex-col gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h1 class="font-h1 text-[26px] leading-[38px] sm:text-h1 text-primary">١. خط النص الصغير</h1>
+        <p class="font-body text-body text-text-muted max-w-[70ch]">العناوين تبقى بخط Alexandria. هنا خط النص: الأزرار الصغيرة، والقائمة، ووصف البطاقات، والتذييل. النص نفسه في كل عمود.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-md">
+        <!-- one column per font; the first is today's -->
+        <script>
+          const fonts = [
+            ['IBM Plex Sans Arabic', 'الحالي', 'خطوط رفيعة، يبدو أصغر من حجمه'],
+            ['Noto Sans Arabic', 'مقترح أول', 'واضح ومتوازن بجانب Alexandria، أكبر قليلًا من الحالي، أوزان من 100 إلى 900'],
+            ['Readex Pro', 'بديل', 'صُمم للقراءة لكنه أثقل وأعرض، فيلتف النص أكثر'],
+            ['Almarai', 'بديل', 'مألوف في الخليج، بلا وزن متوسط'],
+            ['Cairo', 'بديل', 'عريض ومستدير، حضور قوي']
+          ];
+          document.currentScript.insertAdjacentHTML('afterend', fonts.map(([f, tag, note], i) => `
+          <article class="spec bg-surface border ${i === 1 ? 'border-accent ring-2 ring-accent/20' : 'border-border'} rounded-lg p-md flex flex-col gap-md" style="--f:'${f}', sans-serif">
+            <div class="flex items-center justify-between gap-sm border-b border-border pb-sm">
+              <span dir="ltr" class="font-code text-[13px] text-primary">${f}</span>
+              <span class="font-label text-label ${i === 1 ? 'text-accent-text' : 'text-text-muted'}">${tag}</span>
+            </div>
+            <div class="flex flex-wrap gap-x-md gap-y-xs s-label text-text-muted"><span class="text-primary">الرئيسية</span><span>عن المحاضر</span><span>كيف تعمل المنصة</span></div>
+            <div class="flex flex-wrap gap-xs">
+              <span class="s-label inline-flex items-center gap-xs bg-surface border border-border rounded-full px-sm py-xs"><span class="material-symbols-outlined text-[16px] text-accent-text" aria-hidden="true">play_circle</span>فيديو يكمل من حيث توقفت</span>
+              <span class="s-label inline-flex items-center gap-xs bg-surface border border-border rounded-full px-sm py-xs"><span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">task_alt</span>اختبارات بتصحيح تلقائي</span>
+            </div>
+            <p class="s-small text-text-muted">النهايات، الاشتقاق، تطبيقات التكامل المحدود، والمتسلسلات اللانهائية.</p>
+            <p class="s-small text-text-muted">تعود تلقائيًا إلى آخر دقيقة توقفت عندها في أي درس داخل المقرر.</p>
+            <p class="s-body text-text">منصة لطلاب مقررات د. عبد الرحمن: محاضرات مرئية، ومذكرات منظمة، واختبارات تفاعلية.</p>
+            <span class="s-btn self-start inline-flex items-center gap-sm bg-accent text-text rounded-md px-md min-h-[44px]">تفعيل حسابك بالكود</span>
+            <div class="bg-primary rounded-md p-sm flex flex-col gap-xs">
+              <span class="s-small text-on-primary/90">دخول المنصة · تفعيل بالكود · الدعم والمساعدة</span>
+              <span class="s-caption text-on-primary/75">© 2026 الأول في الرياضيات · نقطة سرجية عند الأصل</span>
+            </div>
+            <p class="s-caption text-text-muted border-t border-border pt-sm">${note}</p>
+          </article>`).join(''));
+        </script>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · the hero board -->
+  <section class="py-xl bg-surface border-y border-border">
+    <div class="max-w-[1200px] mx-auto px-md sm:px-lg flex flex-col gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h2 class="font-h1 text-[26px] leading-[38px] sm:text-h1 text-primary">٢. لوحة «سطح دالة متعددة المتغيرات»</h2>
+        <p class="font-body text-body text-text-muted max-w-[70ch]">الحالي منحنيات مرسومة باليد لا تمثل الدالة. المقترح يحسب السطح نفسه z = x² − y² + sin(xy): السطح مظلل، وخطوط الكنتور على الأرضية، والمقطعان عبر النقطة السرجية (يصعد مع x وينزل مع y)، وسهم التدرج. يرتفع السطح مرة واحدة عند فتح الصفحة، ويمكن تدويره بالسحب أو بالأسهم.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl items-start">
+        <div class="flex flex-col gap-sm">
+          <span class="font-label text-label text-text-muted">الحالي</span>
+          <div class="bg-primary border border-board-border rounded-xl p-md sm:p-lg shadow-md flex flex-col gap-md">
+            <div class="flex flex-wrap items-center justify-between gap-x-md gap-y-xs border-b border-board-border pb-sm">
+              <span class="font-label text-label text-accent-on-board">سطح دالة متعددة المتغيرات</span>
+              <span dir="ltr" class="font-code text-[13px] sm:text-code text-on-primary whitespace-nowrap">f(x, y) = x² − y² + sin(xy)</span>
+            </div>
+            <div class="bg-board-deep rounded-lg p-sm sm:p-md border border-board-border">
+              <svg viewBox="0 0 440 240" class="w-full h-auto" fill="none" aria-hidden="true">
+                <path d="M40 190 L220 220 L400 175" stroke="#195361" stroke-width="1.2"/><path d="M220 220 V30" stroke="#195361" stroke-width="1.2" stroke-dasharray="4 4"/>
+                <path d="M60 150 Q140 80 220 110 T380 85" stroke="#3C6470" stroke-width="1.5"/><path d="M75 165 Q150 95 225 125 T375 100" stroke="#3C6470" stroke-width="1.5"/>
+                <path d="M90 180 Q160 110 230 140 T370 115" stroke="#FAF8F5" stroke-width="1.8"/><path d="M110 190 Q175 130 240 155 T360 130" stroke="#FDBA74" stroke-width="1.8"/>
+                <path d="M130 130 C160 170 200 90 250 140 C290 180 330 100 355 125" stroke="#D97706" stroke-width="2.2"/><circle cx="225" cy="125" r="5" fill="#D97706"/><circle cx="310" cy="112" r="4" fill="#FAF8F5"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-col gap-sm">
+          <span class="font-label text-label text-accent-text">المقترح</span>
+          <div class="bg-primary border border-board-border rounded-xl p-md sm:p-lg shadow-md flex flex-col gap-md">
+            <div class="flex flex-wrap items-center justify-between gap-x-md gap-y-xs border-b border-board-border pb-sm">
+              <span class="font-label text-label text-accent-on-board">سطح دالة متعددة المتغيرات</span>
+              <span dir="ltr" class="font-code text-[13px] sm:text-code text-on-primary whitespace-nowrap">f(x, y) = x² − y² + sin(xy)</span>
+            </div>
+            <div class="bg-board-deep rounded-lg border border-board-border overflow-hidden">
+              <canvas data-viz="surface" tabindex="0" role="img" aria-label="سطح الدالة f(x, y) = x² − y² + sin(xy) بنقطة سرجية عند الأصل. اسحب أو استخدم الأسهم للتدوير." class="block w-full aspect-[440/270] cursor-grab active:cursor-grabbing touch-pan-y focus-visible:outline-offset-[-3px]"></canvas>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-xs">
+              <span dir="ltr" class="font-code text-[12px] leading-[20px] sm:text-code text-accent-on-board text-left"><span class="inline-block whitespace-nowrap">∇f(x, y) = (2x + y cos(xy),</span> <span class="inline-block whitespace-nowrap">−2y + x cos(xy))</span></span>
+              <span class="inline-flex items-center gap-xs font-caption text-caption text-on-primary/80 shrink-0"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">360</span>اسحب للتدوير</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · course pictures -->
+  <section class="py-xl">
+    <div class="max-w-[1200px] mx-auto px-md sm:px-lg flex flex-col gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h2 class="font-h1 text-[26px] leading-[38px] sm:text-h1 text-primary">٣. رسومات «المقررات المتاحة على المنصة»</h2>
+        <p class="font-body text-body text-text-muted max-w-[70ch]">كل رسم مقترح يشرح فكرة المقرر وقانونه المكتوب تحته، ويتحرك عند مرور المؤشر على البطاقة: مستطيلات ريمان تقترب من التكامل، والمصفوفة تحرك الشبكة والمتجه الذاتي يبقى على خطه، ونقطة تدور على مسار المعادلة، وفضاء العينة يضيق إلى B.</p>
+      </div>
+      <span class="font-label text-label text-text-muted">الحالي</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
+        <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-md">
+          <div class="h-28 bg-primary rounded-md border border-board-border flex items-center justify-center p-sm"><svg viewBox="0 0 180 80" class="w-full h-20" fill="none" aria-hidden="true"><path d="M15 65 H165 M25 15 V70" stroke="#3C6470" stroke-width="1.4"/><path d="M25 60 C55 58 75 20 110 28 C135 34 150 18 165 15" stroke="#FAF8F5" stroke-width="1.8"/><path d="M60 44 L125 18" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="92" cy="31" r="4" fill="#D97706"/></svg></div>
+          <h3 class="font-h3 text-h3">التفاضل والتكامل</h3><span dir="ltr" class="font-code text-code text-primary bg-surface-low px-sm py-xs rounded-sm self-start">∫₀¹ 3x² dx = 1</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-md">
+          <div class="h-28 bg-primary rounded-md border border-board-border flex items-center justify-center p-sm"><svg viewBox="0 0 180 80" class="w-full h-20" fill="none" aria-hidden="true"><path d="M35 15 V65 M145 15 V65" stroke="#3C6470" stroke-width="1.8"/><path d="M35 15 H45 M35 65 H45 M135 15 H145 M135 65 H145" stroke="#FAF8F5" stroke-width="1.8"/><circle cx="65" cy="30" r="3" fill="#FDBA74"/><circle cx="115" cy="30" r="3" fill="#FAF8F5"/><circle cx="65" cy="52" r="3" fill="#FAF8F5"/><circle cx="115" cy="52" r="3" fill="#D97706"/><path d="M65 30 L115 52" stroke="#D97706" stroke-width="1.5"/></svg></div>
+          <h3 class="font-h3 text-h3">الجبر الخطي</h3><span dir="ltr" class="font-code text-code text-primary bg-surface-low px-sm py-xs rounded-sm self-start">Av = λv</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-md">
+          <div class="h-28 bg-primary rounded-md border border-board-border flex items-center justify-center p-sm"><svg viewBox="0 0 180 80" class="w-full h-20" fill="none" aria-hidden="true"><path d="M30 25 L45 20 M65 25 L80 18 M100 28 L115 22 M135 30 L150 26" stroke="#3C6470" stroke-width="1.5" stroke-linecap="round"/><path d="M30 50 L45 42 M65 52 L80 44 M100 54 L115 48 M135 55 L150 50" stroke="#3C6470" stroke-width="1.5" stroke-linecap="round"/><path d="M25 60 Q75 30 155 20" stroke="#D97706" stroke-width="2"/></svg></div>
+          <h3 class="font-h3 text-h3">المعادلات التفاضلية</h3><span dir="ltr" class="font-code text-code text-primary bg-surface-low px-sm py-xs rounded-sm self-start">y″ + ω²y = 0</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-md">
+          <div class="h-28 bg-primary rounded-md border border-board-border flex items-center justify-center p-sm"><svg viewBox="0 0 180 80" class="w-full h-20" fill="none" aria-hidden="true"><path d="M15 65 H165" stroke="#3C6470" stroke-width="1.4"/><path d="M20 64 C50 64 65 18 90 18 C115 18 130 64 160 64" stroke="#FAF8F5" stroke-width="1.8"/><path d="M72 64 V28 M108 64 V28" stroke="#D97706" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="90" cy="18" r="4" fill="#D97706"/></svg></div>
+          <h3 class="font-h3 text-h3">الإحصاء والاحتمالات</h3><span dir="ltr" class="font-code text-code text-primary bg-surface-low px-sm py-xs rounded-sm self-start">P(A|B) = P(A∩B) / P(B)</span>
+        </article>
+      </div>
+
+      <span class="font-label text-label text-accent-text pt-md">المقترح (مرّر المؤشر أو انتقل بالتبويب إلى البطاقة)</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
+        <article tabindex="0" class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-md hover:-translate-y-0.5 hover:shadow-md transition duration-surface-enter">
+          <div class="bg-primary rounded-md border border-board-border p-sm"><svg data-viz="calc" class="block w-full h-auto" role="img" aria-label="منحنى y = 3x² ومستطيلات ريمان تحته من 0 إلى 1، ومماس عند نقطة"></svg></div>
+          <h3 class="font-h3 text-h3">التفاضل والتكامل</h3><span dir="ltr" class="font-code text-code text-primary bg-surface-low px-sm py-xs rounded-sm self-start">∫₀¹ 3x² dx = 1</span>
+        </article>
+        <article tabindex="0" class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-md hover:-translate-y-0.5 hover:shadow-md transition duration-surface-enter">
+          <div class="bg-primary rounded-md border border-board-border p-sm"><svg data-viz="linalg" class="block w-full h-auto" role="img" aria-label="المصفوفة A تحوّل الشبكة، والمتجه v يبقى على خطه فيصبح Av = 3v"></svg></div>
+          <h3 class="font-h3 text-h3">الجبر الخطي</h3><span dir="ltr" class="font-code text-code text-primary bg-surface-low px-sm py-xs rounded-sm self-start">Av = λv</span>
+        </article>
+        <article tabindex="0" class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-md hover:-translate-y-0.5 hover:shadow-md transition duration-surface-enter">
+          <div class="bg-primary rounded-md border border-board-border p-sm"><svg data-viz="ode" class="block w-full h-auto" role="img" aria-label="مستوى الطور للمعادلة: حقل الاتجاهات ومسارات بيضاوية مغلقة"></svg></div>
+          <h3 class="font-h3 text-h3">المعادلات التفاضلية</h3><span dir="ltr" class="font-code text-code text-primary bg-surface-low px-sm py-xs rounded-sm self-start">y″ + ω²y = 0</span>
+        </article>
+        <article tabindex="0" class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-md hover:-translate-y-0.5 hover:shadow-md transition duration-surface-enter">
+          <div class="bg-primary rounded-md border border-board-border p-sm"><svg data-viz="stats" class="block w-full h-auto" role="img" aria-label="مخطط فن: الحدثان A وB وتقاطعهما داخل فضاء العينة"></svg></div>
+          <h3 class="font-h3 text-h3">الإحصاء والاحتمالات</h3><span dir="ltr" class="font-code text-code text-primary bg-surface-low px-sm py-xs rounded-sm self-start">P(A|B) = P(A∩B) / P(B)</span>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  document.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
+    document.body.dataset.sizes = b.dataset.size;
+    document.querySelectorAll('[data-size]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+  }));
+</script>
+<script src="shared/mathviz.js"></script>
+</body>
+</html>
