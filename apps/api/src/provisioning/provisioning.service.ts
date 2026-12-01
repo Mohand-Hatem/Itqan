@@ -20,7 +20,7 @@ import {
 import { AuditService } from "../audit/audit.service.js";
 import { AUTH_INSTANCE } from "../auth/session.guard.js";
 import { defaultMaxDevices } from "../settings/default-max-devices.js";
-import { consentStateOf } from "../guardian-consent/consent-state.js";
+import { assertNoOtherAcademy, stampStaffSessions } from "./one-academy.js";
 
 export type ProvisionActor = {
   userId: string;
@@ -40,13 +40,9 @@ export type ProvisionInput = {
   courseIds?: string[];
   /** Students only (FR-A08); staff created directly always change their password. */
   requirePasswordChange?: boolean;
-  /** 10R.7 (FR-A06): new student accounts only; a linked account keeps its own value. */
-  isMinor?: boolean;
   /** Audit action; defaults to `member.create`. */
   auditAction?: string;
 };
-
-const newUserIsMinor = (input: ProvisionInput) => input.role === "student" && (input.isMinor ?? false);
 
 /** Who may give which role (docs/06 §0). The super admin may give any. */
 const MAY_CREATE: Partial<Record<Role, Role[]>> = {
@@ -98,7 +94,7 @@ export class ProvisioningService {
     const email = input.email.trim().toLowerCase();
     const existing = await tx.user.findUnique({
       where: { email },
-      select: { id: true, emailVerified: true, mustChangePassword: true, isSuperAdmin: true, isMinor: true },
+      select: { id: true, emailVerified: true, mustChangePassword: true, isSuperAdmin: true },
     });
 
     if (existing) {
@@ -123,6 +119,8 @@ export class ProvisioningService {
       }
     }
 
+    if (existing) await assertNoOtherAcademy(tx, existing.id, tenantId);
+
     const userId = existing ? existing.id : await this.createUser(tx, input, email);
     let mustChangePassword = existing ? existing.mustChangePassword : await this.flagOf(tx, userId);
 
@@ -142,6 +140,7 @@ export class ProvisioningService {
       data: { tenantId, userId, role, status: "active", phone: input.phone },
       select: { id: true },
     });
+    if (existing && isStaffRole(role)) await stampStaffSessions(tx, userId, tenantId);
 
     const enrollmentIds =
       role === "student" ? await this.enroll(tx, input, membership.id) : [];
@@ -175,11 +174,6 @@ export class ProvisioningService {
       emailVerified: existing?.emailVerified ?? false,
       mustChangePassword,
       enrollmentIds,
-      guardianConsent: existing
-        ? await consentStateOf(existing.id, existing.isMinor)
-        : newUserIsMinor(input)
-          ? "required"
-          : "not_required",
     };
   }
 
@@ -217,7 +211,6 @@ export class ProvisioningService {
         status: "active",
         // FR-A08: staff always; students unless staff turned it off.
         mustChangePassword: isStaffRole(input.role) || (input.requirePasswordChange ?? true),
-        isMinor: newUserIsMinor(input),
         ...(input.role === "student"
           ? { maxDevices: await defaultMaxDevices(tx, input.tenantId) }
           : {}),

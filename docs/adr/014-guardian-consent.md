@@ -1,6 +1,6 @@
 # ADR-014: Guardian consent once per person, by email link or signed offline form
 
-**Status:** Accepted · 2026-11-17 · Replaces the checkbox in FR-A06
+**Status:** Superseded by [ADR-017](017-no-guardian-consent.md) · was accepted · 2026-11-17 · Replaces the checkbox in FR-A06
 
 **Context:** Students under 18 needed a guardian-consent checkbox at registration, stored per membership (`memberships.guardian_consent_at`). The student ticks that box, so it does not show that a guardian agreed. Code redemption could create a membership with no consent at all, and staff will now create student accounts directly, where an administrator's action cannot stand in for a guardian's consent. The owner does not want consent asked again at every code redemption.
 

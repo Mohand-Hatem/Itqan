@@ -67,7 +67,7 @@ async function createAuthenticatedTeacher(opts: {
 
   const signIn = await auth.api.signInEmail({
     body: { email, password },
-    headers: new Headers({ host: opts.tenantHost }),
+    headers: new Headers({ host: "dashboard.localhost" }), // 10S.9: staff sign in on the dashboard
     returnHeaders: true,
   });
 

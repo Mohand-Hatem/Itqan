@@ -117,7 +117,7 @@ describe("GET /api/me (FR-T03, Step 4.9a)", () => {
     expect(res.status).toBe(401);
   });
 
-  it("returns MeResponse for active teacher on tenant host", async () => {
+  it("returns MeResponse for active teacher on the dashboard", async () => {
     const teacher = await createAuthenticatedUser({ name: "Teacher User" });
 
     await systemPrisma.membership.create({
@@ -129,8 +129,11 @@ describe("GET /api/me (FR-T03, Step 4.9a)", () => {
         phone: "+201011112222",
       },
     });
+    // 10S.9: staff work on the dashboard; the membership came after sign-in, so stamp the session
+    // the way sign-in would (10S.8).
+    await systemPrisma.session.updateMany({ where: { userId: teacher.userId }, data: { tenantId } });
 
-    const res = await http.send(tenantHost, "GET", "/api/me", undefined, {
+    const res = await http.send("dashboard.localhost", "GET", "/api/me", undefined, {
       cookie: teacher.cookie,
     });
 
@@ -159,7 +162,6 @@ describe("GET /api/me (FR-T03, Step 4.9a)", () => {
     expect(body.permissions.canManageSettings).toBe(true);
     expect(body.permissions.canManageCourses).toBe(true);
     expect(body.permissions.canManageAssistants).toBe(true);
-    expect(body.permissions.canManagePayments).toBe(true);
     expect(body.permissions.canDeleteCourse).toBe(true);
     expect(body.permissions.canManageTenants).toBe(false);
     expect(body.permissions.canLearn).toBe(false);

@@ -353,9 +353,12 @@ describe("AccessGuard Reason Codes over HTTP (FR-T03)", () => {
         status: "active",
       },
     });
+    // 10S.9: staff work on the dashboard. The membership was added after sign-in, so stamp the
+    // session the way sign-in would (10S.8).
+    await systemPrisma.session.updateMany({ where: { userId: teacher.userId }, data: { tenantId } });
 
     const res = await http.send(
-      tenantHost,
+      "dashboard.localhost",
       "GET",
       "/api/access-test/teacher-only",
       undefined,
@@ -375,8 +378,9 @@ describe("AccessGuard Reason Codes over HTTP (FR-T03)", () => {
       status: "active",
     });
 
+    // 10S.9: platform routes answer only on the admin host.
     const res = await http.send(
-      tenantHost,
+      "admin.localhost",
       "GET",
       "/api/access-test/admin-only",
       undefined,

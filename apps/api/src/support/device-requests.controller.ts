@@ -11,10 +11,11 @@ import {
 } from "@nestjs/common";
 import { SkipThrottle, Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { DEVICE_COOKIE_NAME, deviceCookieOptions } from "@itqan/auth";
-import { getRootDomain } from "@itqan/database";
 import { DeviceRequestBodySchema } from "@itqan/shared";
 import type { Request, Response } from "express";
 import { Public } from "../auth/public.decorator.js";
+import { assertOnPrimaryHost } from "../tenancy/primary-host.js";
+import { TenantResolver } from "../tenancy/tenant-resolver.js";
 import { SupportRequestsService } from "./support-requests.service.js";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -24,7 +25,10 @@ const HOUR_MS = 60 * 60 * 1000;
 // No access code here, so the per-code limit (code routes only) does not apply.
 @SkipThrottle({ code: true })
 export class DeviceRequestsController {
-  constructor(@Inject(SupportRequestsService) private readonly service: SupportRequestsService) {}
+  constructor(
+    @Inject(SupportRequestsService) private readonly service: SupportRequestsService,
+    @Inject(TenantResolver) private readonly resolver: TenantResolver,
+  ) {}
 
   /** POST /api/device-requests (FR-D03). Public: the student is blocked, so the password is checked again. */
   @Public()
@@ -45,12 +49,13 @@ export class DeviceRequestsController {
         message: "Invalid request.",
       });
     }
+    await assertOnPrimaryHost(this.resolver, req.headers.host);
     const result = await this.service.requestDeviceChange(parsed.data, {
       cookieHeader: req.headers.cookie,
       userAgent: req.headers["user-agent"],
     });
     if (result.deviceCookie) {
-      const { maxAge, ...options } = deviceCookieOptions(getRootDomain());
+      const { maxAge, ...options } = deviceCookieOptions();
       res.cookie(DEVICE_COOKIE_NAME, result.deviceCookie, { ...options, maxAge: maxAge * 1000 });
     }
     return { requestId: result.requestId, status: result.status };

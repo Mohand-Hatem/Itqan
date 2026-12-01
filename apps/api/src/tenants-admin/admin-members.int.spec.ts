@@ -169,3 +169,50 @@ describe("isolation and access", () => {
     expect(res.status).toBe(403);
   });
 });
+
+// 10S.3 (FR-A04, ADR-016): one email, one academy, also for the super admin's direct link.
+describe("one email, one academy (10S.3)", () => {
+  it("refuses to link an account that already belongs to another tenant, without naming it", async () => {
+    const admin = await superAdmin();
+    const home = await fx.tenant();
+    const other = await fx.tenant();
+    const { user } = await fx.member(home.id, "student");
+
+    const res = await admin.send("POST", `/tenants/${other.id}/members`, { email: user.email, role: "assistant" });
+    expect(res.status).toBe(409);
+    expect(reasonOf(res.body)).toBe(ProvisioningReason.EMAIL_NOT_AVAILABLE);
+    expect(JSON.stringify(res.body)).not.toContain(home.slug);
+    expect(await systemPrisma.membership.count({ where: { userId: user.id } })).toBe(1);
+  });
+
+  it("links an account that belongs to no tenant", async () => {
+    const admin = await superAdmin();
+    const t = await fx.tenant();
+    const user = await fx.user();
+
+    const res = await admin.send("POST", `/tenants/${t.id}/members`, { email: user.email, role: "student" });
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ userId: user.id, existingUserLinked: true });
+  });
+
+  it("lets exactly one of two parallel links of the same account into two tenants through", async () => {
+    const admin = await superAdmin();
+    const [a, b] = [await fx.tenant(), await fx.tenant()];
+    const user = await fx.user();
+
+    const results = await Promise.all(
+      [a, b].map((t) => admin.send("POST", `/tenants/${t.id}/members`, { email: user.email, role: "student" })),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(reasonOf(results.find((r) => r.status === 409)!.body)).toBe(ProvisioningReason.EMAIL_NOT_AVAILABLE);
+    expect(await systemPrisma.membership.count({ where: { userId: user.id } })).toBe(1);
+  });
+
+  it("the database refuses a second membership even if a service forgets the check (M8)", async () => {
+    const [a, b] = [await fx.tenant(), await fx.tenant()];
+    const { user } = await fx.member(a.id, "student");
+    await expect(
+      systemPrisma.membership.create({ data: { userId: user.id, tenantId: b.id, role: "student" } }),
+    ).rejects.toThrow();
+  });
+});

@@ -11,7 +11,6 @@ export * from "./schemas/code-redemption.js";
 export * from "./schemas/comments.js";
 export * from "./schemas/content.js";
 export * from "./schemas/enrollments.js";
-export * from "./schemas/guardian-consent.js";
 export * from "./schemas/health.js";
 export * from "./schemas/invitations.js";
 export * from "./schemas/me.js";

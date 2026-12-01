@@ -78,12 +78,14 @@ describe("base schema (integration)", () => {
     });
   });
 
-  it("lets the same user join two tenants", async () => {
+  it("refuses a second tenant for the same user (10S.3, M8: one email, one academy)", async () => {
     const [a, b] = [await createTenant(), await createTenant()];
     const user = await createUser();
     await db.membership.create({ data: { tenantId: a.id, userId: user.id, role: "student" } });
-    await db.membership.create({ data: { tenantId: b.id, userId: user.id, role: "student" } });
-    expect(await db.membership.count({ where: { userId: user.id } })).toBe(2);
+    await expect(
+      db.membership.create({ data: { tenantId: b.id, userId: user.id, role: "student" } }),
+    ).rejects.toThrow(/memberships_user_id_key|Unique constraint/);
+    expect(await db.membership.count({ where: { userId: user.id } })).toBe(1);
   });
 
   it("saves audit entries for a tenant and for the platform", async () => {

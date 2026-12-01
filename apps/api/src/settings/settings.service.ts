@@ -51,6 +51,7 @@ export class SettingsService {
       social: s.social,
       locale: s.locale,
       timezone: s.timezone,
+      site: { template: s.site.template },
     };
   }
 

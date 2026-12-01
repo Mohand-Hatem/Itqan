@@ -131,8 +131,13 @@ describe("AccessGuard (unit)", () => {
       isSuperAdmin: true,
     });
 
-    const allowed = await guard.canActivate(context);
-    expect(allowed).toBe(true);
+    // 10S.9 (FR-T08): platform routes answer only on the admin host.
+    await runWithContext({ kind: "admin", ip: "127.0.0.1" }, async () => {
+      expect(await guard.canActivate(context)).toBe(true);
+    });
+    await runWithContext({ kind: "tenant", tenantId: "t-1", tenantSlug: "t-slug" }, async () => {
+      await expect(guard.canActivate(context)).rejects.toBeInstanceOf(ForbiddenException);
+    });
   });
 
   it("enforces tenant context rules: NO_ACCESS, TENANT_PAUSED, ROLE_FORBIDDEN", async () => {
@@ -290,13 +295,25 @@ describe("AccessGuard (unit)", () => {
       isSuperAdmin: false,
     });
 
+    // 10S.9: staff act on the dashboard (a session-stamped tenant) ...
     await runWithContext(
-      { kind: "tenant", tenantId: "t-1", tenantSlug: "t-slug", ip: "127.0.0.1" },
+      { kind: "tenant", tenantId: "t-1", tenantSlug: "t-slug", site: "dashboard", ip: "127.0.0.1" },
       async () => {
         const allowed = await guard5.canActivate(ctx5);
         expect(allowed).toBe(true);
         expect(req5.membership).toBeDefined();
         expect(req5.membership?.role).toBe("teacher");
+      },
+    );
+    // ... and are refused on their academy's site.
+    await runWithContext(
+      { kind: "tenant", tenantId: "t-1", tenantSlug: "t-slug", ip: "127.0.0.1" },
+      async () => {
+        const err = await guard5.canActivate(ctx5).catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(ForbiddenException);
+        expect(((err as ForbiddenException).getResponse() as { reason: string }).reason).toBe(
+          AccessReasonCode.USE_DASHBOARD,
+        );
       },
     );
   });

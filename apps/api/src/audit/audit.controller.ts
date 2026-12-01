@@ -3,7 +3,7 @@ import { AuditLogListQuerySchema, type AuditLogListResponseDto } from "@itqan/sh
 import { Roles } from "../auth/roles.decorator.js";
 import { AuditService } from "./audit.service.js";
 
-/** Audit logs API (FR-A01, step 9.10a). Restricted to teachers and super admins. */
+/** Audit logs API (FR-A01, step 9.10a). Teachers only; admins read it on the Admin Dashboard (10S.16). */
 @Controller("audit-logs")
 @Roles("teacher")
 export class AuditController {

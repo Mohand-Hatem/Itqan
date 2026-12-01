@@ -52,14 +52,17 @@ export function readDeviceCookie(
   return null;
 }
 
-/** Parent-domain cookie when a root domain is set; host-only otherwise (preview, ADR-009). */
-export function deviceCookieOptions(rootDomain: string | undefined) {
+/**
+ * Host-only (no Domain=), set per site (10S.10, ADR-015 amends ADR-004): a teacher's own domain
+ * cannot share a parent-domain cookie, and a student belongs to one academy (ADR-016). A cookie set
+ * earlier on the parent domain is still sent by the browser and still read.
+ */
+export function deviceCookieOptions() {
   return {
     httpOnly: true,
     secure: true,
     sameSite: "lax" as const,
     path: "/",
     maxAge: DEVICE_COOKIE_MAX_AGE,
-    ...(rootDomain ? { domain: `.${rootDomain}` } : {}),
   };
 }

@@ -358,7 +358,7 @@ describe("Invitations API (Integration)", () => {
   });
 
   describe("POST /api/register (New Student Registration & Implicit Email Verification)", () => {
-    it("registers new student with guardian consent, verifies email, creates membership and enrollments", async () => {
+    it("registers new student, verifies email, creates membership and enrollments", async () => {
       const t = await fx.tenant();
       const teacher = await fx.staffLogin(t, "teacher");
       const course1 = await systemPrisma.course.create({
@@ -376,16 +376,7 @@ describe("Invitations API (Integration)", () => {
       const { id: invId } = created.body as { id: string };
       const token = sentToken(created);
 
-      // 10R.7: a guardian is named only for a minor (400), and no consent prompt is needed (201)
-      const minorFail = await anon(t, "POST", "/register", {
-        token,
-        name: "Young Student",
-        password: "ValidPassword123!",
-        isMinor: false,
-        guardian: { name: "Parent Person", relationship: "parent", email: "parent@example.com" },
-      });
-      expect(minorFail.status).toBe(400);
-
+      // 10S.5 (ADR-017): no guardian consent; an old client's minor field is ignored.
       const registerRes = await anon(t, "POST", "/register", {
         token,
         name: "Young Student",
@@ -399,14 +390,11 @@ describe("Invitations API (Integration)", () => {
       // Verify user created with emailVerified: true (implicit verification)
       const user = await systemPrisma.user.findUniqueOrThrow({ where: { id: regBody.userId } });
       expect(user.emailVerified).toBe(true);
-      expect(user.isMinor).toBe(true);
 
-      // The old checkbox column is no longer written (10R.7)
       const membership = await systemPrisma.membership.findUniqueOrThrow({
         where: { id: regBody.membershipId },
       });
       expect(membership.role).toBe("student");
-      expect(membership.guardianConsentAt).toBeNull();
 
       // Verify enrollments created
       const enrollments = await systemPrisma.enrollment.findMany({
@@ -472,44 +460,28 @@ describe("Invitations API (Integration)", () => {
       expect(wrongRes.status).toBe(403);
       expect(reasonOf(wrongRes.body)).toBe("EMAIL_MISMATCH");
 
-      // 2. Matching student signs in and accepts -> 200 OK
+      // 2. 10S.3 (FR-A04): the matching student already belongs to another academy -> 409.
       const acceptRes = await as(t, matchingLogin.cookies, "POST", "/invitations/accept", {
         token,
       });
-      expect(acceptRes.status).toBe(200);
-      const acceptBody = acceptRes.body as { membershipId: string };
+      expect(acceptRes.status).toBe(409);
+      expect(reasonOf(acceptRes.body)).toBe("EMAIL_NOT_AVAILABLE");
+      expect(JSON.stringify(acceptRes.body)).not.toContain(otherTenant.slug);
 
-      // Membership created on tenant t
-      const membership = await systemPrisma.membership.findUniqueOrThrow({
-        where: { id: acceptBody.membershipId },
-      });
-      expect(membership.tenantId).toBe(t.id);
-      expect(membership.userId).toBe(existingStudentUser.id);
-      expect(membership.role).toBe("student");
-
-      // Enrolled in course
-      const enrollment = await systemPrisma.enrollment.findUniqueOrThrow({
-        where: { membershipId_courseId: { membershipId: membership.id, courseId: course.id } },
-      });
-      expect(enrollment.status).toBe("active");
-
-      // Invitation marked redeemed
+      // Nothing was written: no membership on t, the invitation is still open, no notification.
+      expect(
+        await systemPrisma.membership.count({ where: { tenantId: t.id, userId: existingStudentUser.id } }),
+      ).toBe(0);
       const inv = await systemPrisma.invitation.findUniqueOrThrow({ where: { id: invId } });
-      expect(inv.redeemedAt).not.toBeNull();
-      expect(inv.redeemedBy).toBe(existingStudentUser.id);
-
-      // Audit log recorded
-      const audits = await auditOf(t.id, invId);
-      const acceptAudit = audits.find((a) => a.action === "invitation.accept");
-      expect(acceptAudit).toBeDefined();
-      expect(acceptAudit?.actorUserId).toBe(existingStudentUser.id);
-
-      // FR-N03 (step 9.11): one course_access notification per granted course, on tenant t.
-      const notes = await systemPrisma.notification.findMany({
-        where: { userId: existingStudentUser.id, type: "course_access" },
-      });
-      expect(notes).toHaveLength(1);
-      expect(notes[0]).toMatchObject({ tenantId: t.id, data: { courseId: course.id } });
+      expect(inv.redeemedAt).toBeNull();
+      expect(
+        (await auditOf(t.id, invId)).some((a) => a.action === "invitation.accept"),
+      ).toBe(false);
+      expect(
+        await systemPrisma.notification.count({
+          where: { userId: existingStudentUser.id, type: "course_access", tenantId: t.id },
+        }),
+      ).toBe(0);
     });
 
     it("requires authentication: unauthenticated request returns 401", async () => {

@@ -17,6 +17,11 @@ declare global {
     interface Request {
       user?: AuthUser;
       session?: AuthSession;
+      /**
+       * 10S.17: the session the tenant middleware already read on the dashboard host (null when
+       * there is none), so the guard does not read it a second time. Undefined elsewhere.
+       */
+      preloadedSession?: { session: AuthSession; user: AuthUser } | null;
     }
   }
 }
@@ -39,10 +44,13 @@ export class SessionGuard implements CanActivate {
     const req = context.switchToHttp().getRequest<Request>();
     const headers = toFetchHeaders(req.headers);
 
-    const sessionResult = (await this.authClient.api.getSession({ headers }).catch(() => null)) as {
-      session: AuthSession;
-      user: AuthUser;
-    } | null;
+    const sessionResult =
+      req.preloadedSession !== undefined
+        ? req.preloadedSession
+        : ((await this.authClient.api.getSession({ headers }).catch(() => null)) as {
+            session: AuthSession;
+            user: AuthUser;
+          } | null);
 
     if (sessionResult?.session && sessionResult?.user) {
       req.session = sessionResult.session;

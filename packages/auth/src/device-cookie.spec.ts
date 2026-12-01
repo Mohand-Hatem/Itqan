@@ -69,20 +69,14 @@ describe("device cookie helpers", () => {
     expect(readDeviceCookie(undefined)).toBeNull();
   });
 
-  it("uses the parent domain when a root domain is set", () => {
-    expect(deviceCookieOptions("itqan.app")).toEqual({
+  it("is host-only, so it works on a teacher's own domain (10S.10)", () => {
+    expect(deviceCookieOptions()).toEqual({
       httpOnly: true,
       secure: true,
       sameSite: "lax",
       path: "/",
       maxAge: DEVICE_COOKIE_MAX_AGE,
-      domain: ".itqan.app",
     });
-  });
-
-  it("is host-only when no root domain is set (preview, ADR-009)", () => {
-    expect(deviceCookieOptions(undefined)).not.toHaveProperty("domain");
-    expect(deviceCookieOptions("")).not.toHaveProperty("domain");
   });
 
   it("uses the __Secure- name and a 400-day lifetime", () => {

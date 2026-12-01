@@ -8,7 +8,13 @@ export {
   TenantScopeError,
   withTenantScope,
 } from "./tenant-extension.js";
-export { createTenantLookup, getRootDomain, type ResolvedTenant } from "./tenant-lookup.js";
+export {
+  createTenantLookup,
+  getRootDomain,
+  normalizeHost,
+  type ResolvedTenant,
+  siteOfHost,
+} from "./tenant-lookup.js";
 export { createTestClient } from "./test-client.js";
 export { createTwoTenants, type FixtureTenant, TENANT_FIXTURES } from "./testing/fixtures.js";
 export { PrismaClient, Prisma } from "./generated/prisma/client.js";

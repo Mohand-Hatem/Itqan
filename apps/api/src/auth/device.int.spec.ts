@@ -192,26 +192,29 @@ describe("DeviceGuard: students", () => {
   });
 
   // Security audit, Phase 5: a student session is bound to the tenant it was opened on, so it
-  // must not open staff routes on another tenant where the same user is staff.
-  it("a student session is refused on another tenant where the user is staff", async () => {
+  // must not open staff routes on another tenant where the same user is staff. Since 10S.3 a
+  // person has one academy, so the test moves the person to B while the old session is still open.
+  const moveToTenantB = async (userId: string, role: "student" | "assistant") => {
+    await systemPrisma.membership.deleteMany({ where: { userId, tenantId: tenantA.id } });
+    await systemPrisma.membership.create({ data: { userId, tenantId: tenantB.id, role } });
+  };
+
+  it("a student session is refused on another tenant where the user is now staff", async () => {
     const s = await signedInStudent();
-    await systemPrisma.membership.create({
-      data: { userId: s.user.id, tenantId: tenantB.id, role: "assistant" },
-    });
+    await moveToTenantB(s.user.id, "assistant");
     const res = await get(tenantB.slug, "protected", s.both);
     expect(res.status).toBe(403);
-    expect(reasonOf(res.body)).toBe(AccessReasonCode.NO_ACCESS);
+    // 10S.9: staff are refused on academy sites before the device check runs.
+    expect(reasonOf(res.body)).toBe(AccessReasonCode.USE_DASHBOARD);
   });
 
   it("a student session works only on the tenant it was opened on", async () => {
     const s = await signedInStudent();
-    await systemPrisma.membership.create({
-      data: { userId: s.user.id, tenantId: tenantB.id, role: "student" },
-    });
+    expect((await get(tenantA.slug, "protected", s.both)).status).toBe(200);
+    await moveToTenantB(s.user.id, "student");
     const res = await get(tenantB.slug, "protected", s.both);
     expect(res.status).toBe(403);
     expect(reasonOf(res.body)).toBe(AccessReasonCode.NO_ACCESS);
-    expect((await get(tenantA.slug, "protected", s.both)).status).toBe(200);
   });
 });
 
@@ -230,14 +233,15 @@ describe("DeviceGuard: staff and super admins have no device rules", () => {
     );
   });
 
-  it("lets a super admin in without a device cookie", async () => {
+  // 10S.16: admins never act on an academy site; they use the Admin Dashboard.
+  it("refuses an admin on an academy site", async () => {
     const admin = await makeUser({ superAdmin: true });
     const res = await auth.api.signInEmail({
       body: { email: admin.email, password: PASSWORD },
       returnHeaders: true,
     });
-    expect((await get(tenantA.slug, "protected", cookiesOf(res.headers).join("; "))).status).toBe(
-      200,
-    );
+    const onSite = await get(tenantA.slug, "protected", cookiesOf(res.headers).join("; "));
+    expect(onSite.status).toBe(403);
+    expect(reasonOf(onSite.body)).toBe(AccessReasonCode.ADMIN_DASHBOARD_ONLY);
   });
 });

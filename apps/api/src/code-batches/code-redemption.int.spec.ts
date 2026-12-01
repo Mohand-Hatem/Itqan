@@ -172,71 +172,27 @@ describe("Access Code Redemption API (Integration — Step 6.6a)", () => {
       expect(dbBatch.redeemedCount).toBe(1);
     });
 
-    // 10R.7 (FR-A06): a minor registers without a consent prompt; the guardian is asked by email.
-    it("refuses a guardian email equal to the student's and leaves the code unused", async () => {
+    // 10S.5 (ADR-017): no guardian consent. An old client's minor and guardian fields are ignored.
+    it("ignores old minor and guardian fields and sends no guardian email", async () => {
       const t = await fx.tenant();
       const teacher = await fx.staffLogin(t, "teacher");
-
-      const course = await systemPrisma.course.create({
-        data: { tenantId: t.id, title: "English 101" },
-      });
-
-      const minted = await mintCodes(t, teacher.cookie, course.id, 1);
-      const code = minted.codes[0]!.code;
-
-      const email = `minor-${randomUUID().slice(0, 8)}@example.com`;
-      const res = await anon(t, "POST", "/register-with-code", {
-        code,
-        name: "Minor Student",
-        email,
-        password: "StudentPassword123!",
-        isMinor: true,
-        guardian: { name: "Same Person", relationship: "parent", email },
-      });
-
-      expect(res.status).toBe(400);
-      expect(reasonOf(res.body)).toBe("GUARDIAN_EMAIL_SAME_AS_STUDENT");
-
-      // Verify code was NOT redeemed
-      const dbCode = await systemPrisma.accessCode.findFirstOrThrow({
-        where: { batchId: minted.batch.id },
-      });
-      expect(dbCode.redeemedAt).toBeNull();
-    });
-
-    it("registers a minor, keeps the old checkbox column empty and emails the named guardian", async () => {
-      const t = await fx.tenant();
-      const teacher = await fx.staffLogin(t, "teacher");
-
       const course = await systemPrisma.course.create({
         data: { tenantId: t.id, title: "English 102" },
       });
-
       const minted = await mintCodes(t, teacher.cookie, course.id, 1);
-      const code = minted.codes[0]!.code;
 
-      const email = `minor-ok-${randomUUID().slice(0, 8)}@example.com`;
+      const email = `young-${randomUUID().slice(0, 8)}@example.com`;
       const res = await anon(t, "POST", "/register-with-code", {
-        code,
-        name: "Young Minor",
+        code: minted.codes[0]!.code,
+        name: "Young Student",
         email,
         password: "StudentPassword123!",
         isMinor: true,
-        guardianConsent: true, // an old client's field: ignored, never counted as consent
         guardian: { name: "Parent Person", relationship: "parent", email: `g-${email}` },
       });
 
       expect(res.status).toBe(201);
-      const body = res.body as { membershipId: string; userId: string };
-      const dbMem = await systemPrisma.membership.findUniqueOrThrow({
-        where: { id: body.membershipId },
-        include: { user: true },
-      });
-      expect(dbMem.guardianConsentAt).toBeNull();
-      expect(dbMem.user.isMinor).toBe(true);
-      const consent = await systemPrisma.guardianConsent.findFirstOrThrow({ where: { userId: body.userId } });
-      expect(consent).toMatchObject({ status: "pending", method: "electronic_email", recordedTenantId: t.id });
-      expect(getLastSentEmail(`g-${email}`)?.type).toBe("guardian_consent");
+      expect(getLastSentEmail(`g-${email}`)).toBeUndefined();
     });
 
     // Step 10.3 (audit lead registerWithCode:user-exists-oracle; owner kept the 409, added a limit).
@@ -444,7 +400,7 @@ describe("Access Code Redemption API (Integration — Step 6.6a)", () => {
       expect(notes[0]).toMatchObject({ tenantId: t.id, data: { courseId: course.id } });
     });
 
-    it("provisions a new student membership on Tenant B if existing user redeems Tenant B voucher (Cross-Tenant)", async () => {
+    it("10S.3: a student of Tenant A cannot join Tenant B with B's code (one email, one academy)", async () => {
       const tenantA = await fx.tenant();
       const tenantB = await fx.tenant();
       const teacherB = await fx.staffLogin(tenantB, "teacher");
@@ -462,27 +418,19 @@ describe("Access Code Redemption API (Integration — Step 6.6a)", () => {
       // Student A redeems Tenant B's voucher on Tenant B's host
       const res = await as(tenantB, studentA.cookie, "POST", "/codes/redeem", { code: codeB });
 
-      expect(res.status).toBe(200);
-      const body = res.body as { membershipId: string; courseId: string };
+      expect(res.status).toBe(409);
+      expect(reasonOf(res.body)).toBe("EMAIL_NOT_AVAILABLE");
+      // The refusal never names the other academy.
+      expect(JSON.stringify(res.body)).not.toContain(tenantA.slug);
 
-      // Verify membership on Tenant B was created for this user
-      const memB = await systemPrisma.membership.findUniqueOrThrow({
-        where: { id: body.membershipId },
+      // Nothing was written: no membership on B, and the code is still unused.
+      expect(
+        await systemPrisma.membership.count({ where: { tenantId: tenantB.id, userId: studentA.user.id } }),
+      ).toBe(0);
+      const stored = await systemPrisma.accessCode.findFirstOrThrow({
+        where: { batchId: mintedB.batch.id },
       });
-      expect(memB.tenantId).toBe(tenantB.id);
-      expect(memB.userId).toBe(studentA.user.id);
-      expect(memB.role).toBe("student");
-
-      // Verify active enrollment on Tenant B
-      const dbEnrollment = await systemPrisma.enrollment.findUniqueOrThrow({
-        where: {
-          membershipId_courseId: {
-            membershipId: memB.id,
-            courseId: courseB.id,
-          },
-        },
-      });
-      expect(dbEnrollment.status).toBe("active");
+      expect(stored.redeemedAt).toBeNull();
     });
 
     it("protects student from accidental waste: returns 400 ALREADY_ENROLLED without consuming code", async () => {

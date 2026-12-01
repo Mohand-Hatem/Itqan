@@ -10,6 +10,8 @@ describe("parseHost", () => {
     ["drahmed.itqan.com:8080", { kind: "tenant", slug: "drahmed" }],
     ["drahmed.itqan.com.", { kind: "tenant", slug: "drahmed" }],
     ["admin.itqan.com", { kind: "admin" }],
+    ["dashboard.itqan.com", { kind: "dashboard" }],
+    ["Dashboard.itqan.com:8080", { kind: "dashboard" }],
     ["itqan.com", { kind: "unknown" }],
     ["a.b.itqan.com", { kind: "unknown" }],
     ["dr_ahmed.itqan.com", { kind: "unknown" }],

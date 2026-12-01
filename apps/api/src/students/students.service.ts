@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { getRequestContext, systemPrisma } from "@itqan/database";
 import type { StudentListQueryInput } from "@itqan/shared";
-import { consentSummaryOf } from "../guardian-consent/consent-state.js";
 
 @Injectable()
 export class StudentsService {
@@ -84,7 +83,6 @@ export class StudentsService {
       phone: m.phone,
       status: m.status,
       maxDevices: m.user.maxDevices,
-      guardianConsentAt: m.guardianConsentAt,
       createdAt: m.createdAt,
       enrolledCoursesCount: m._count.enrollments,
     }));
@@ -95,7 +93,7 @@ export class StudentsService {
     };
   }
 
-  async getById(membershipId: string, viewerIsSuperAdmin = false) {
+  async getById(membershipId: string) {
     const context = getRequestContext();
     const tenantId = context?.kind === "tenant" ? context.tenantId : undefined;
     if (!tenantId) {
@@ -120,7 +118,6 @@ export class StudentsService {
             email: true,
             emailVerified: true,
             maxDevices: true,
-            isMinor: true,
           },
         },
         enrollments: {
@@ -179,13 +176,6 @@ export class StudentsService {
         phone: membership.phone,
         status: membership.status,
         maxDevices: membership.user.maxDevices,
-        guardianConsentAt: membership.guardianConsentAt,
-        // 10R.7 (FR-A06): guardian details only for the academy that recorded them and the super admin.
-        isMinor: membership.user.isMinor,
-        guardianConsent: await consentSummaryOf(membership.user.id, membership.user.isMinor, {
-          isSuperAdmin: viewerIsSuperAdmin,
-          tenantId,
-        }),
         createdAt: membership.createdAt,
       },
       courses: membership.enrollments.map((e) => ({
@@ -200,7 +190,6 @@ export class StudentsService {
       devices,
       sessions,
       grades: [],
-      payments: [],
     };
   }
 }

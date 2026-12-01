@@ -77,7 +77,7 @@ export class StudentsController {
   }
 
   @Get(":membershipId")
-  getById(@Param("membershipId", new ParseUUIDPipe()) membershipId: string, @CurrentUser() user: AuthUser) {
-    return this.service.getById(membershipId, Boolean(user.isSuperAdmin));
+  getById(@Param("membershipId", new ParseUUIDPipe()) membershipId: string) {
+    return this.service.getById(membershipId);
   }
 }

@@ -434,6 +434,8 @@ export const TENANT_FIXTURES: Record<string, MakeRow> = {
       },
     });
   },
+  TenantDomain: (db, tenantId) =>
+    db.tenantDomain.create({ data: { tenantId, host: `fixture-${randomUUID().slice(0, 8)}.test` } }),
 };
 
 export type FixtureTenant = {

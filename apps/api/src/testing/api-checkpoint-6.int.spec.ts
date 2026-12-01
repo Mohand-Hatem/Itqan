@@ -95,14 +95,11 @@ describe("API Checkpoint 6: End-to-End People & Access Lifecycle", () => {
     // The token travels only by email.
     const token = getLastSentEmail(studentAEmail)!.token!;
 
-    // Student A registers via invitation with guardian consent
+    // Student A registers via invitation (no guardian consent since 10S.5, ADR-017)
     const regRes = await http.send(`${slug}.localhost`, "POST", "/api/register", {
       token,
       name: "Student Alpha",
       password: PASSWORD,
-      guardianName: "Parent Alpha",
-      guardianPhone: "+201000000001",
-      guardianRelationship: "father",
     });
     expect(regRes.status).toBe(201);
 

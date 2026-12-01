@@ -19,7 +19,7 @@ Step 6.8a delivers:
      - Course enrollments (course title, status `active`/`terminated`, grant source `invitation`/`code`/`manual`, timestamps).
      - Registered devices (device ID, status `active`/`pending`/`revoked`, timestamps).
      - Active sessions on this tenant (session ID, device binding, expiry).
-     - Grades and Payments placeholders (empty arrays until Phase 8 and Step 6.9a respectively).
+     - Grades and Payments placeholders (empty arrays until Phase 8 and Step 6.9a respectively). The `payments` field was removed in 10S.4 (FR-E06).
 3. **Strict Multi-Tenant Isolation & Role Access Control**:
    - Only **Teacher** and **Assistant** can search or view students. Students receive `403 ROLE_FORBIDDEN`.
    - Querying a non-student membership (teacher or assistant) returns `404 NOT_FOUND`.

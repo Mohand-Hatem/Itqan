@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Module } from "@nestjs/common";
 import { ThrottlerModule } from "@nestjs/throttler";
+import { TenancyModule } from "../tenancy/tenancy.module.js";
 import type { Request } from "express";
 import { DeviceRequestsController } from "./device-requests.controller.js";
 import { SignOutRequestsController } from "./signout-requests.controller.js";
@@ -24,6 +25,7 @@ const byCode = (req: Record<string, unknown>) => {
 
 @Module({
   imports: [
+    TenancyModule,
     ThrottlerModule.forRoot([
       { name: "email", ttl: 60 * 60 * 1000, limit: 3, getTracker: byEmail },
       { name: "ip", ttl: 60 * 60 * 1000, limit: 10 },
@@ -32,5 +34,6 @@ const byCode = (req: Record<string, unknown>) => {
   ],
   controllers: [DeviceRequestsController, SignOutRequestsController, SupportRequestsController],
   providers: [SupportRequestsService],
+  exports: [SupportRequestsService],
 })
 export class SupportModule {}

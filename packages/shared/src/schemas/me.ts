@@ -4,8 +4,6 @@ export const PermissionsSchema = z.object({
   canManageTenants: z.boolean(),
   canManageSettings: z.boolean(),
   canManageAssistants: z.boolean(),
-  canManagePayments: z.boolean(),
-  canViewPayments: z.boolean(),
   canManageCourses: z.boolean(),
   canManageStudents: z.boolean(),
   canManageDevices: z.boolean(),
@@ -25,8 +23,6 @@ export const MeUserSchema = z.object({
   // 10R.3 (FR-A08): the UI sends the user to the change-password screen while true.
   mustChangePassword: z.boolean(),
   status: z.enum(["active", "suspended", "pending"]),
-  // 10R.7 (FR-A06): `required` or `pending` means course content is closed until a guardian consents.
-  guardianConsent: z.enum(["not_required", "required", "pending", "given"]),
   createdAt: z.string(),
 });
 
@@ -36,6 +32,8 @@ export const MeTenantSchema = z.object({
   id: z.string().uuid(),
   slug: z.string(),
   name: z.string(),
+  /** 10S.8: the academy logo for the dashboard sidebar (public URL), or null. */
+  logoUrl: z.string().nullable(),
   settings: z.record(z.string(), z.unknown()),
 });
 
@@ -81,8 +79,6 @@ export function computePermissions(
       canManageTenants: true,
       canManageSettings: true,
       canManageAssistants: true,
-      canManagePayments: true,
-      canViewPayments: true,
       canManageCourses: true,
       canManageStudents: true,
       canManageDevices: true,
@@ -96,8 +92,6 @@ export function computePermissions(
       canManageTenants: false,
       canManageSettings: true,
       canManageAssistants: true,
-      canManagePayments: true,
-      canViewPayments: true,
       canManageCourses: true,
       canManageStudents: true,
       canManageDevices: true,
@@ -111,8 +105,6 @@ export function computePermissions(
       canManageTenants: false,
       canManageSettings: false,
       canManageAssistants: false,
-      canManagePayments: false,
-      canViewPayments: true,
       canManageCourses: true,
       canManageStudents: true,
       canManageDevices: true,
@@ -126,8 +118,6 @@ export function computePermissions(
       canManageTenants: false,
       canManageSettings: false,
       canManageAssistants: false,
-      canManagePayments: false,
-      canViewPayments: false,
       canManageCourses: false,
       canManageStudents: false,
       canManageDevices: false,
@@ -140,8 +130,6 @@ export function computePermissions(
     canManageTenants: false,
     canManageSettings: false,
     canManageAssistants: false,
-    canManagePayments: false,
-    canViewPayments: false,
     canManageCourses: false,
     canManageStudents: false,
     canManageDevices: false,

@@ -26,6 +26,7 @@ export const TENANT_MODELS: ReadonlySet<string> = new Set([
   "Notification",
   "Announcement",
   "Comment",
+  "TenantDomain",
 ]);
 
 export class TenantScopeError extends Error {
@@ -96,7 +97,8 @@ export function scopeArgs(
 ): Args {
   if (!TENANT_MODELS.has(model)) return args;
   if (context?.kind === "admin") return args; // Platform code names the tenant explicitly.
-  if (!context) {
+  // A dashboard request without a stamped staff session has no tenant (10S.8): refuse, never unscoped.
+  if (!context || context.kind === "dashboard") {
     throw new TenantScopeError(
       "NO_TENANT_CONTEXT",
       `${model}.${operation} ran outside a tenant request. Use systemPrisma for system code.`,

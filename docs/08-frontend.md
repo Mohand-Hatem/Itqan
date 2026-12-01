@@ -1,13 +1,17 @@
 # Frontend (Next.js App Router)
 
-One app serves every host. `middleware.ts` reads the host: `admin.<root>` → super admin routes; `<slug>.<root>` → tenant routes. Tenant branding is fetched once per request and applied as CSS variables (colors) and metadata (name, favicon).
+Phase 10S ([ADR-015](adr/015-central-dashboard-teacher-sites.md)) splits the frontend into sites:
+- `apps/web` serves the **central staff dashboard** (`dashboard.<root>`, every teacher and assistant) and the **Admin Dashboard** (`admin.<root>`, the platform owners). `middleware.ts` reads the host. The dashboard's sidebar shows the academy name and logo from `GET /me`, with "Itqan dashboard" under it.
+- **One sites app** (`apps/sites`, [ADR-018](adr/018-one-sites-app-with-templates.md)) serves every teacher's website on the teacher's domain. Its public pages come from the academy's template (`templates/<name>/`, shared or bespoke such as `templates/al-awal`) and its `site` config; its student area (`/learn/...`: sign-in with the device check, enrolled courses, video player with link refresh and watermark, exam taking with the server timer and autosave) is built once for every academy and branded per academy. Its branding and informational pages (Home, About, How It Works, contact) come from `/public/settings`. There is no public course catalog (FR-T10): a signed-in student sees only their own enrolled courses.
+
+The route tables below are the plan from before Phase 10S; Phase 11 maps them onto the sites: "Teacher and assistant" pages move to the dashboard (without the `/manage` prefix), "Public" and "Student" pages move into each teacher site.
 
 ## Routes
 
 ### Public (tenant site)
 | Route | Page |
 |---|---|
-| `/` | Landing (hero, courses if public, contact, social links) |
+| `/` | Landing (hero, contact, social links; no course list, FR-T10) |
 | `/about`, `/how-it-works` | Tenant pages |
 | `/login`, `/forgot-password`, `/reset-password` | Auth |
 | `/join?token=` | Register with invitation |
@@ -30,15 +34,14 @@ One app serves every host. `middleware.ts` reads the host: `admin.<root>` → su
 | `/manage` | Overview numbers, pending requests |
 | `/manage/courses`, `/manage/courses/[id]` | Course list, tree editor with drag and drop and uploads |
 | `/manage/question-banks`, `/manage/quizzes/[id]` | Bank editor, quiz builder, results |
-| `/manage/students`, `/manage/students/[id]` | List, detail (courses, devices, sessions, grades, payments) |
+| `/manage/students`, `/manage/students/[id]` | List, detail (courses, devices, sessions, grades) |
 | `/manage/invitations`, `/manage/codes` | Access |
-| `/manage/payments` | Offline payment records |
 | `/manage/requests` | Device, sign-out and general support requests |
 | `/manage/announcements` | |
 | `/manage/audit` | Audit log (teacher only) |
 | `/manage/settings`, `/manage/assistants` | Teacher only |
 
-### Super admin (`admin.<root>`)
+### Admin Dashboard (`admin.<root>`)
 | Route | Page |
 |---|---|
 | `/tenants`, `/tenants/[id]` | Create, usage, pause roles, suspend users, delete |

@@ -54,12 +54,20 @@ describe("POST /api/devices/:id/revoke", () => {
     expect(entry).toMatchObject({ action: "device.revoke", actorUserId: teacher.user.id });
   });
 
-  it("a super admin can revoke too", async () => {
+  it("an admin revokes from the Admin Dashboard, not from the academy site (10S.16)", async () => {
     const t = await fx.tenant();
     const admin = await fx.staffLogin(t, "teacher", { superAdmin: true });
     const { user } = await fx.member(t.id);
     const { device } = await fx.device(user.id);
-    expect((await as(t, admin.cookie, "POST", `/devices/${device.id}/revoke`)).status).toBe(200);
+    expect((await as(t, admin.cookie, "POST", `/devices/${device.id}/revoke`)).status).toBe(403);
+    const res = await http.send(
+      "admin.localhost",
+      "POST",
+      `/api/admin/tenants/${t.id}/devices/${device.id}/revoke`,
+      undefined,
+      { cookie: admin.cookie },
+    );
+    expect(res.status).toBe(200);
   });
 });
 
@@ -89,24 +97,24 @@ describe("POST /api/students/:membershipId/force-signout", () => {
 });
 
 describe("PATCH /api/students/:membershipId", () => {
-  it("suspend ends this tenant's sessions only; reactivate lets the student back in", async () => {
-    const [t, other] = [await fx.tenant(), await fx.tenant()];
+  it("suspend ends this student's sessions only; reactivate lets the student back in", async () => {
+    // 10S.3: a student has one academy, so "only" means another student's session survives.
+    const t = await fx.tenant();
     const teacher = await fx.staffLogin(t);
     const { user, membership } = await fx.member(t.id);
-    await systemPrisma.membership.create({
-      data: { userId: user.id, tenantId: other.id, role: "student" },
-    });
     const d = await fx.device(user.id);
     await fx.session(user.id, d.device.id, t.id);
-    const kept = await fx.session(user.id, d.device.id, other.id);
+    const { user: other } = await fx.member(t.id);
+    const otherDevice = await fx.device(other.id);
+    const kept = await fx.session(other.id, otherDevice.device.id, t.id);
 
     const suspend = await as(t, teacher.cookie, "PATCH", `/students/${membership.id}`, {
       status: "suspended",
     });
     expect(suspend.status).toBe(200);
     expect(suspend.body).toMatchObject({ membershipId: membership.id, status: "suspended" });
-    const left = await systemPrisma.session.findMany({ where: { userId: user.id } });
-    expect(left.map((s) => s.id)).toEqual([kept.id]);
+    expect(await systemPrisma.session.count({ where: { userId: user.id } })).toBe(0);
+    expect(await systemPrisma.session.findUnique({ where: { id: kept.id } })).not.toBeNull();
     expect(await fx.studentLogin(t, user.email, d.cookie)).toMatchObject({
       code: AccessReasonCode.NO_ACCESS,
     });

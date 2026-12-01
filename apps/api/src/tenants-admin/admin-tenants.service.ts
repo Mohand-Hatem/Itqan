@@ -8,7 +8,7 @@ import {
 } from "@nestjs/common";
 import { type Auth, requiredPasswordLength } from "@itqan/auth";
 import { PrismaClient } from "@itqan/database";
-import { AccessReasonCode, PASSWORD_TOO_SHORT } from "@itqan/shared";
+import { AccessReasonCode, PASSWORD_TOO_SHORT, readTenantSettings, SITE_TEMPLATE_DEFAULT } from "@itqan/shared";
 import type {
   AdminTenantCreateDto,
   AdminTenantListItem,
@@ -61,6 +61,9 @@ export class AdminTenantsService {
           name: dto.name,
           slug,
           status: "active",
+          audience: dto.audience,
+          // 10S.17 (ADR-018 §3): the website template, chosen by the Admin.
+          settings: { site: { template: dto.template ?? SITE_TEMPLATE_DEFAULT } },
         },
       });
 
@@ -92,6 +95,8 @@ export class AdminTenantsService {
           meta: {
             slug: tenant.slug,
             name: tenant.name,
+            audience: tenant.audience,
+            template: dto.template ?? SITE_TEMPLATE_DEFAULT,
             teacherUserId: userId,
             existingUserLinked,
           },
@@ -108,6 +113,8 @@ export class AdminTenantsService {
         name: tenant.name,
         status: tenant.status,
         pausedRoles: tenant.pausedRoles,
+        audience: tenant.audience,
+        template: dto.template ?? SITE_TEMPLATE_DEFAULT,
         teachers: [{ ...userRecord, status: "active" as const }],
         assistantCount: 0,
         studentCount: 0,
@@ -176,6 +183,8 @@ export class AdminTenantsService {
           name: t.name,
           status: t.status,
           pausedRoles: t.pausedRoles,
+          audience: t.audience,
+          template: readTenantSettings(t.settings).site.template,
           ...s,
           usage: {
             studentCount: s.studentCount,
@@ -246,6 +255,8 @@ export class AdminTenantsService {
     name: string;
     status: "active" | "deleted";
     pausedRoles: ("teacher" | "assistant" | "student")[];
+    audience: "school" | "college";
+    settings: unknown;
     createdAt: Date;
   }): Promise<AdminTenantListItem> {
     const [staff, courseCount] = await Promise.all([
@@ -261,13 +272,15 @@ export class AdminTenantsService {
       name: tenant.name,
       status: tenant.status,
       pausedRoles: tenant.pausedRoles,
+      audience: tenant.audience,
+      template: readTenantSettings(tenant.settings).site.template,
       ...s,
       usage: { studentCount: s.studentCount, courseCount, storageBytes: 0 },
       createdAt: tenant.createdAt.toISOString(),
     };
   }
 
-  /** Updates tenant name, slug, and/or pausedRoles with selective session eviction. */
+  /** Updates tenant name, slug, pausedRoles and/or audience, with selective session eviction. */
   async update(
     actorUserId: string,
     id: string,
@@ -329,6 +342,16 @@ export class AdminTenantsService {
           name: dto.name?.trim(),
           slug: newSlug,
           pausedRoles: dto.pausedRoles,
+          audience: dto.audience,
+          // 10S.17: only the `site` part changes; the teacher's other settings stay as they are.
+          ...(dto.template !== undefined
+            ? {
+                settings: {
+                  ...((currentTenant.settings as Record<string, unknown>) ?? {}),
+                  site: { ...readTenantSettings(currentTenant.settings).site, template: dto.template },
+                },
+              }
+            : {}),
         },
       });
 
@@ -343,6 +366,12 @@ export class AdminTenantsService {
             name: dto.name,
             slug: newSlug,
             pausedRoles: dto.pausedRoles,
+            ...(dto.audience !== undefined
+              ? { audience: dto.audience, previousAudience: currentTenant.audience }
+              : {}),
+            ...(dto.template !== undefined
+              ? { template: dto.template, previousTemplate: readTenantSettings(currentTenant.settings).site.template }
+              : {}),
             sessionsEvicted: evicted,
           },
         },
@@ -479,27 +508,9 @@ export class AdminTenantsService {
       }
       const updated = await tx.user.update({
         where: { id: targetUserId },
-        data: { status: dto.status, isMinor: dto.isMinor },
-        select: { id: true, name: true, email: true, status: true, isMinor: true },
+        data: { status: dto.status },
+        select: { id: true, name: true, email: true, status: true },
       });
-
-      // 10R.7 (FR-A06): a person-level flag, so only the super admin changes it after creation.
-      if (dto.isMinor !== undefined && dto.isMinor !== user.isMinor) {
-        await this.audit.record(
-          {
-            action: "user.minor_flag_change",
-            targetType: "user",
-            targetId: targetUserId,
-            tenantId: null,
-            actorUserId,
-            meta: { previous: user.isMinor, isMinor: dto.isMinor },
-          },
-          tx,
-        );
-      }
-      if (dto.status === undefined) {
-        return { ...updated, sessionsEvicted: 0 };
-      }
 
       let sessionsEvicted = 0;
       if (dto.status === "suspended") {
@@ -530,7 +541,6 @@ export class AdminTenantsService {
         name: updated.name,
         email: updated.email,
         status: updated.status,
-        isMinor: updated.isMinor,
         sessionsEvicted,
       };
     });

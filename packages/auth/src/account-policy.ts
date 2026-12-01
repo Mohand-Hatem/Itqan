@@ -1,6 +1,6 @@
 // Password rules, the first-login password change and the staff sign-in audit (10R.3).
 // docs/05-auth-devices.md §1a, §1b, §8; ADR-012, ADR-013.
-import { createTenantLookup, getRootDomain, systemPrisma } from "@itqan/database";
+import { createTenantLookup, getRootDomain, siteOfHost, systemPrisma } from "@itqan/database";
 import { parseHost, PASSWORD_MIN_LENGTH, PASSWORD_TOO_SHORT } from "@itqan/shared";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from "better-auth/api";
@@ -30,6 +30,8 @@ const SIGN_IN_FAILURE: Record<string, string> = {
   USE_STUDENT_SIGN_IN: "use_student_sign_in",
   USER_SUSPENDED: "suspended",
   EMAIL_NOT_VERIFIED: "pending",
+  DASHBOARD_STAFF_ONLY: "dashboard_staff_only",
+  USE_DASHBOARD: "use_dashboard",
 };
 
 type HookCtx = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
@@ -51,11 +53,23 @@ async function auditSignIn(ctx: HookCtx) {
       ? ((await systemPrisma.user.findUnique({ where: { email }, select: { id: true } }))?.id ?? null)
       : null;
   const code = failed && isAPIError(returned) ? String(returned.body?.code ?? "") : "";
-  const target = parseHost(ctx.headers?.get("host") ?? undefined, getRootDomain());
-  const tenant = target.kind === "tenant" ? await tenants.findBySlug(target.slug) : null;
+  const host = ctx.headers?.get("host");
+  const target = parseHost(host ?? undefined, getRootDomain());
+  // 10S.8: on the dashboard the academy is the one of the account's staff membership.
+  const tenantId =
+    target.kind === "tenant" || target.kind === "unknown"
+      ? ((await siteOfHost(tenants, target, host))?.id ?? null)
+      : target.kind === "dashboard" && accountId
+        ? ((
+            await systemPrisma.membership.findFirst({
+              where: { userId: accountId, role: { in: ["teacher", "assistant"] } },
+              select: { tenantId: true },
+            })
+          )?.tenantId ?? null)
+        : null;
   await systemPrisma.auditLog.create({
     data: {
-      tenantId: tenant?.id ?? null,
+      tenantId,
       actorUserId: null,
       action: failed ? "auth.sign_in.failure" : "auth.sign_in.success",
       targetType: "user",

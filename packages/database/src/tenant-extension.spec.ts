@@ -96,6 +96,12 @@ describe("scopeArgs", () => {
     );
   });
 
+  it("throws NO_TENANT_CONTEXT on the dashboard without a stamped staff session (10S.8)", () => {
+    expect(() => scopeArgs("Membership", "findMany", {}, { kind: "dashboard" })).toThrow(
+      expect.objectContaining({ code: "NO_TENANT_CONTEXT" }),
+    );
+  });
+
   it("fails closed on an operation it cannot scope", () => {
     expect(() => scopeArgs("Membership", "findRaw", {}, A)).toThrow(
       expect.objectContaining({ code: "UNSUPPORTED_OPERATION" }),

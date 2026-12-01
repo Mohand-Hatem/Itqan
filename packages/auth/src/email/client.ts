@@ -7,12 +7,10 @@ import {
   type EmailLocale,
   type ExamOpeningEmailParams,
   type GradeReleasedEmailParams,
-  type GuardianConsentEmailParams,
   getCourseAccessEmail,
   getDeviceRequestDecidedEmail,
   getExamOpeningEmail,
   getGradeReleasedEmail,
-  getGuardianConsentEmail,
   getInvitationEmail,
   getResetPasswordEmail,
   getVerificationEmail,
@@ -33,7 +31,6 @@ export interface SentEmailRecord {
     | "exam_opening"
     | "course_access"
     | "device_request_decided"
-    | "guardian_consent"
     | "other";
   /** The Resend idempotency key the send used (10R.6), so tests can check it. */
   idempotencyKey?: string;
@@ -218,29 +215,6 @@ export async function sendInvitationEmail(options: {
     text,
     idempotencyKey: options.idempotencyKey,
   });
-}
-
-/** 10R.7: one Resend key per (consent, token), so a retried request mails once. */
-export async function sendGuardianConsentEmail(
-  options: GuardianConsentEmailParams & { to: string; idempotencyKey?: string },
-): Promise<{ id?: string; error?: string }> {
-  const { subject, html, text } = getGuardianConsentEmail(options);
-
-  if (process.env["NODE_ENV"] === "test") {
-    testMailbox.push({
-      to: options.to,
-      subject,
-      html,
-      text,
-      url: options.url,
-      token: extractTokenFromUrl(options.url),
-      type: "guardian_consent",
-      idempotencyKey: options.idempotencyKey,
-      sentAt: new Date(),
-    });
-  }
-
-  return sendEmail({ to: options.to, subject, html, text, idempotencyKey: options.idempotencyKey });
 }
 
 export async function sendGradeReleasedEmail(

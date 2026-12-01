@@ -59,8 +59,8 @@ export class StudentsAccessController {
     }
     return this.service.update(membershipId, parsed.data, {
       userId: req.user!.id,
-      // FR-D02: max_devices is changed by the teacher or the super admin, not assistants.
-      mayChangeMaxDevices: req.membership?.role === "teacher" || req.user?.isSuperAdmin === true,
+      // FR-D02: max_devices is changed by the teacher, not assistants (admins: Admin Dashboard, 10S.16).
+      mayChangeMaxDevices: req.membership?.role === "teacher",
     });
   }
 }

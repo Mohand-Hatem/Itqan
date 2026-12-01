@@ -226,10 +226,10 @@ describe("POST /api/admin/tenants/:tenantId/members (super admin)", () => {
     expect(res.body).toMatchObject({ role: "teacher", existingUserLinked: false, mustChangePassword: true });
   });
 
-  it("links an existing account without touching its password, name or other memberships", async () => {
+  it("links an existing account without touching its password or name", async () => {
     const admin = await superAdmin();
-    const home = await fx.tenant();
-    const { user } = await fx.member(home.id, "student");
+    // 10S.3: only an account that belongs to no tenant can be linked (one email, one academy).
+    const user = await fx.user();
     const before = await userByEmail(user.email);
     const t = await fx.tenant();
 
@@ -242,25 +242,11 @@ describe("POST /api/admin/tenants/:tenantId/members (super admin)", () => {
     expect(after.name).toBe(before.name);
     expect(after.accounts[0]!.password).toBe(before.accounts[0]!.password);
     expect(after.isSuperAdmin).toBe(false);
-    expect(after.memberships.map((m) => [m.tenantId, m.role]).sort()).toEqual(
-      [
-        [home.id, "student"],
-        [t.id, "assistant"],
-      ].sort(),
-    );
+    expect(after.memberships.map((m) => [m.tenantId, m.role])).toEqual([[t.id, "assistant"]]);
 
     const again = await admin.addMember(t.id, { email: user.email, role: "student" });
     expect(again.status).toBe(409);
     expect(reasonOf(again.body)).toBe(ProvisioningReason.MEMBERSHIP_ALREADY_EXISTS);
-  });
-
-  it("does not force a change for someone who is already staff elsewhere", async () => {
-    const admin = await superAdmin();
-    const home = await fx.tenant();
-    const { user } = await fx.member(home.id, "teacher");
-    const t = await fx.tenant();
-    const res = await admin.addMember(t.id, { email: user.email, role: "teacher" });
-    expect(res.body).toMatchObject({ existingUserLinked: true, mustChangePassword: false });
   });
 
   it("answers 404 for an unknown tenant and 403 for a teacher", async () => {

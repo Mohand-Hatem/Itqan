@@ -15,6 +15,22 @@ export class TenantResolver {
     return this.lookup.findBySlug(slug);
   }
 
+  get lookupInstance() {
+    return this.lookup;
+  }
+
+  invalidateHost(host: string): void {
+    this.lookup.invalidateHost(host);
+  }
+
+  primaryHostOf(tenantId: string): Promise<string | null> {
+    return this.lookup.primaryHostOf(tenantId);
+  }
+
+  invalidatePrimary(tenantId: string): void {
+    this.lookup.invalidatePrimary(tenantId);
+  }
+
   set(slug: string, tenant: ResolvedTenant): void {
     this.lookup.set(slug, tenant);
   }

@@ -1,6 +1,6 @@
 # Itqan (إتقان)
 
-A multi-tenant learning platform. Each teacher gets their own academy at their own subdomain, with their own branding, courses, protected videos and files, exams, and strict anti-account-sharing (device limits and one session at a time).
+A multi-tenant learning platform. Each teacher gets their own academy and their own site on their own domain, with their own branding, courses, protected videos and files, exams, and strict anti-account-sharing (device limits and one session at a time). Teachers and assistants of every academy work in one central staff dashboard (see `docs/adr/015-central-dashboard-teacher-sites.md`).
 
 Itqan is the platform name. Each academy shows its own name, logo, colours and contact links from its settings.
 

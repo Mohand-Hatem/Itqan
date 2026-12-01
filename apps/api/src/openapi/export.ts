@@ -13,9 +13,9 @@ async function main() {
   const { NestFactory } = await import("@nestjs/core");
   const { auth } = await import("@itqan/auth");
   const { AppModule } = await import("../app.module.js");
-  const { configureApp } = await import("../app.setup.js");
+  const { configureApp, NEST_APP_OPTIONS } = await import("../app.setup.js");
   const { buildOpenApiDocument, writeRoutes } = await import("./document.js");
-  const app = configureApp(await NestFactory.create(AppModule, { logger: ["error"] }));
+  const app = configureApp(await NestFactory.create(AppModule, { ...NEST_APP_OPTIONS, logger: ["error"] }));
   // Present only outside production (packages/auth/src/auth.ts).
   const api = auth.api as unknown as { generateOpenAPISchema?: () => Promise<unknown> };
   if (!api.generateOpenAPISchema) throw new Error("Run the export outside production (NODE_ENV).");

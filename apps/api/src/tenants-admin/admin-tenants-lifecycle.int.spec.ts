@@ -225,35 +225,20 @@ describe("Super Admin Lifecycle & Access Control API (Step 6.12a — FR-T03, FR-
   describe("User Suspension (PATCH /api/admin/users/:id — FR-T03)", () => {
     it("suspends a user, terminates all sessions globally, and returns 403 USER_SUSPENDED on subsequent requests", async () => {
       const t1 = await fx.tenant();
-      const t2 = await fx.tenant();
       const admin = await fx.staffLogin(t1, "teacher", { superAdmin: true });
 
-      // User has student membership on t1 and t2
+      // 10S.3: one email, one academy, so the user is a student of t1 only.
       const u = await fx.user();
-      await systemPrisma.membership.createMany({
-        data: [
-          { tenantId: t1.id, userId: u.id, role: "student", status: "active" },
-          { tenantId: t2.id, userId: u.id, role: "student", status: "active" },
-        ],
+      await systemPrisma.membership.create({
+        data: { tenantId: t1.id, userId: u.id, role: "student", status: "active" },
       });
 
       const s1 = await fx.studentLogin(t1, u.email);
-      const s2 = await fx.studentLogin(t2, u.email, s1.cookies);
       expect(s1.status).toBe(200);
-      expect(s2.status).toBe(200);
-
-      // Verify sessions active on both tenants
       expect(
         (
           await http.send(`${t1.slug}.localhost`, "GET", "/api/me", undefined, {
             cookie: s1.cookies,
-          })
-        ).status,
-      ).toBe(200);
-      expect(
-        (
-          await http.send(`${t2.slug}.localhost`, "GET", "/api/me", undefined, {
-            cookie: s2.cookies,
           })
         ).status,
       ).toBe(200);
@@ -269,7 +254,7 @@ describe("Super Admin Lifecycle & Access Control API (Step 6.12a — FR-T03, FR-
         sessionsEvicted: number;
       };
       expect(suspendBody.status).toBe("suspended");
-      expect(suspendBody.sessionsEvicted).toBeGreaterThanOrEqual(2);
+      expect(suspendBody.sessionsEvicted).toBeGreaterThanOrEqual(1);
 
       // DB check: user status is suspended, sessions deleted
       const dbUser = await systemPrisma.user.findUnique({ where: { id: u.id } });

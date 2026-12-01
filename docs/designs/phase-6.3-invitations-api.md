@@ -144,7 +144,7 @@ model Enrollment {
 * `/join` frontend page (UI Track B, Step 6.4).
 * Access code batches and code redemption (Steps 6.5 and 6.6a).
 * Manual enrollment termination endpoint (Step 6.7).
-* Offline payment tracking (Step 6.9a).
+* Offline payment tracking (Step 6.9a; removed in 10S.4, FR-E06).
 
 ---
 

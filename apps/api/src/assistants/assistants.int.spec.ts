@@ -268,27 +268,6 @@ describe("Assistant Management API (Integration — Step 6.10a)", () => {
       expect(meAfter.status).toBe(401);
     });
 
-    // Step 10.3 (audit lead AssistantsService:link-then-delete-global-staff-session-eviction).
-    it("removing a linked assistant does not sign them out of the tenant where they are teacher", async () => {
-      const tA = await fx.tenant();
-      const tB = await fx.tenant();
-      const teacherA = await fx.staffLogin(tA, "teacher");
-      const teacherB = await fx.staffLogin(tB, "teacher");
-      expect((await as(tB, teacherB.cookie, "GET", "/me")).status).toBe(200);
-
-      // Teacher B is also an assistant on tenant A (since 10R.4 only an accepted invitation or the
-      // super admin links an existing account), then teacher A removes that membership.
-      const { id } = await systemPrisma.membership.create({
-        data: { tenantId: tA.id, userId: teacherB.user.id, role: "assistant" },
-      });
-      expect((await as(tA, teacherA.cookie, "DELETE", `/assistants/${id}`)).status).toBe(200);
-
-      // Teacher B's staff session (no tenant) survives and still works on tenant B.
-      expect((await as(tB, teacherB.cookie, "GET", "/me")).status).toBe(200);
-      // And the removed membership no longer opens tenant A.
-      expect((await as(tA, teacherB.cookie, "GET", "/assistants")).status).toBe(403);
-    });
-
     it("returns 404 when assistant membership is not found", async () => {
       const t = await fx.tenant();
       const teacher = await fx.staffLogin(t, "teacher");
@@ -399,24 +378,13 @@ describe("Assistant Management API (Integration — Step 6.10a)", () => {
       expect(checkB).not.toBeNull();
     });
 
-    it("allows super admin to manage assistants across tenants", async () => {
+    // 10S.16: admins manage staff from the Admin Dashboard (/admin/tenants/:id/members), not here.
+    it("refuses an admin on the academy's assistant routes (ADMIN_DASHBOARD_ONLY)", async () => {
       const t = await fx.tenant();
       const admin = await fx.staffLogin(t, "teacher", { superAdmin: true });
-
-      const email = `admin-asst-${randomUUID().slice(0, 8)}@example.com`;
-      const created = await as(t, admin.cookie, "POST", "/assistants", {
-        name: "Admin Assistant",
-        email,
-        temporaryPassword: "TempPassword123!",
-      });
-      expect(created.status).toBe(201);
-      const assistantId = (created.body as { id: string }).id;
-
-      const listRes = await as(t, admin.cookie, "GET", "/assistants");
-      expect(listRes.status).toBe(200);
-
-      const delRes = await as(t, admin.cookie, "DELETE", `/assistants/${assistantId}`);
-      expect(delRes.status).toBe(200);
+      const res = await as(t, admin.cookie, "GET", "/assistants");
+      expect(res.status).toBe(403);
+      expect((res.body as { reason?: string }).reason).toBe("ADMIN_DASHBOARD_ONLY");
     });
   });
 });

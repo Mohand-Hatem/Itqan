@@ -4,6 +4,10 @@
 // tenant scope and rate-limit lines are NOT written here: document.ts generates them from the
 // guard metadata (@Public, @Roles, @SuperAdminOnly, @Throttle).
 import {
+  AdminDomainCreateSchema,
+  AdminDomainListResponseSchema,
+  AdminDomainSchema,
+  AdminDomainUpdateSchema,
   AdminMemberCreateSchema,
   AdminMemberListQuerySchema,
   AdminMemberListResponseSchema,
@@ -49,14 +53,6 @@ import {
   CreateGeneralSupportRequestSchema,
   DeviceRequestBodySchema,
   EnrollmentCreateSchema,
-  GuardianConsentCheckQuerySchema,
-  GuardianConsentCheckResponseSchema,
-  GuardianConsentConfirmSchema,
-  GuardianConsentOfflineSchema,
-  GuardianConsentRecordResultSchema,
-  GuardianConsentRequestResultSchema,
-  GuardianConsentRequestSchema,
-  GuardianConsentStatusResultSchema,
   HealthCheckSchema,
   InvitationAcceptSchema,
   InvitationAcceptWithPasswordSchema,
@@ -120,12 +116,6 @@ export const API_TAGS = [
   {
     name: "Student Management",
     description: "Students of the current academy: direct creation, profile, status, device limit.",
-  },
-  {
-    name: "Guardian Consent",
-    description:
-      "Consent for students under 18, once per person (ADR-014): guardian email link or offline " +
-      "form. Until it is given, a minor's content and attempt routes answer 403 GUARDIAN_CONSENT_REQUIRED.",
   },
   {
     name: "Invitations & Joining",
@@ -212,7 +202,7 @@ export const operations: Record<string, OperationDoc> = {
     rules: [
       "Always answers, even while a password change is required, so the UI can send the user on.",
       "`user.mustChangePassword` true: show the change-password screen (FR-A08).",
-      "`user.guardianConsent` `required` or `pending`: course content stays closed (FR-A06).",
+      "On the dashboard host the academy comes from the session; `tenant.name` and `tenant.logoUrl` feed the sidebar (10S.8).",
     ],
     response: MeResponseSchema,
   },
@@ -233,12 +223,14 @@ export const operations: Record<string, OperationDoc> = {
     rules: [
       "The first teacher is created like any direct account: active, email unverified, must change password.",
       "An existing account is linked instead (audited); its password and profile are not touched.",
+      "`audience` (`school` or `college`) is required. It is a label only (10S.7).",
     ],
     body: AdminTenantCreateSchema,
-    errors: { 409: ["SLUG_ALREADY_EXISTS", "MEMBERSHIP_ALREADY_EXISTS"] },
+    errors: { 409: ["SLUG_ALREADY_EXISTS", "MEMBERSHIP_ALREADY_EXISTS", "EMAIL_NOT_AVAILABLE"] },
     example: {
       name: "Al-Noor Academy",
       slug: "alnoor",
+      audience: "school",
       teacherEmail: "teacher@alnoor.example",
       teacherName: "Ahmed Hassan",
       temporaryPassword: "Temporary-Pass-2026",
@@ -262,11 +254,13 @@ export const operations: Record<string, OperationDoc> = {
   AdminTenantsController_update: {
     id: "adminUpdateTenant",
     tag: "Platform Administration",
-    summary: "Rename an academy, change its slug or pause roles",
-    description: "A paused role is blocked on this academy until it is unpaused (FR-T03).",
+    summary: "Rename an academy, change its slug or audience, or pause roles",
+    description:
+      "A paused role is blocked on this academy until it is unpaused (FR-T03). " +
+      "`audience` is a label only (10S.7); a change is audited with the old value.",
     body: AdminTenantUpdateSchema,
     errors: { 404: ["TENANT_NOT_FOUND"], 409: ["SLUG_ALREADY_EXISTS"] },
-    example: { pausedRoles: ["student"] },
+    example: { pausedRoles: ["student"], audience: "college" },
   },
   AdminTenantsController_softDelete: {
     id: "adminDeleteTenant",
@@ -279,16 +273,15 @@ export const operations: Record<string, OperationDoc> = {
   AdminUsersController_updateStatus: {
     id: "adminUpdateUser",
     tag: "Platform Administration",
-    summary: "Suspend or reactivate a person, or change whether they are under 18",
+    summary: "Suspend or reactivate a person",
     rules: [
       "Suspension ends all their sessions on every academy.",
       "A tenant's last active teacher cannot be suspended (409 LAST_TEACHER).",
-      "`isMinor` is shared by every academy, so only the super admin changes it after creation (audited).",
     ],
     body: AdminUserUpdateSchema,
     response: AdminUserUpdateResponseSchema,
     errors: { 400: ["CANNOT_SUSPEND_SELF"], 404: ["USER_NOT_FOUND"], 409: ["LAST_TEACHER"] },
-    example: { isMinor: false },
+    example: { status: "suspended" },
   },
   AdminUsersController_setPassword: {
     id: "adminSetUserPassword",
@@ -328,7 +321,7 @@ export const operations: Record<string, OperationDoc> = {
     errors: {
       400: ["NAME_REQUIRED", "PASSWORD_REQUIRED", "PASSWORD_TOO_SHORT"],
       404: ["TENANT_NOT_FOUND", "COURSE_NOT_FOUND"],
-      409: ["MEMBERSHIP_ALREADY_EXISTS"],
+      409: ["MEMBERSHIP_ALREADY_EXISTS", "EMAIL_NOT_AVAILABLE"],
     },
     example: { email: "assistant@alnoor.example", role: "assistant", name: "Mona Ali", password: "Assistant-Pass-2026" },
   },
@@ -347,6 +340,47 @@ export const operations: Record<string, OperationDoc> = {
     summary: "Remove a teacher or assistant from an academy",
     description: "Their staff sessions end only if this was their last staff role. Audited.",
     errors: { 400: ["NOT_STAFF"], 404: ["MEMBER_NOT_FOUND"], 409: ["LAST_TEACHER"] },
+  },
+  AdminDomainsController_list: {
+    id: "adminListTenantDomains",
+    tag: "Platform Administration",
+    summary: "List an academy's own domains",
+    description: "Oldest first; one is primary (used for student invitation links) (10S.10).",
+    response: AdminDomainListResponseSchema,
+    errors: { 404: ["TENANT_NOT_FOUND"] },
+  },
+  AdminDomainsController_add: {
+    id: "adminAddTenantDomain",
+    tag: "Platform Administration",
+    summary: "Add a teacher's own domain to an academy",
+    rules: [
+      "A bare host name like `alawal.com`, never under the platform's own address (400 DOMAIN_NOT_ALLOWED).",
+      "A domain belongs to one academy only (409 DOMAIN_TAKEN).",
+      "The first domain is primary; `isPrimary: true` moves the primary flag to it. Audited.",
+      "Real DNS and TLS for the domain are set up in the Production phase.",
+    ],
+    body: AdminDomainCreateSchema,
+    response: AdminDomainSchema,
+    errors: { 400: ["DOMAIN_NOT_ALLOWED"], 404: ["TENANT_NOT_FOUND"], 409: ["DOMAIN_TAKEN"] },
+    example: { host: "alawal.com", isPrimary: true },
+  },
+  AdminDomainsController_setPrimary: {
+    id: "adminSetPrimaryTenantDomain",
+    tag: "Platform Administration",
+    summary: "Make a domain the academy's primary one",
+    description: "Student invitation links use the primary domain. Audited.",
+    body: AdminDomainUpdateSchema,
+    response: AdminDomainSchema,
+    errors: { 404: ["TENANT_NOT_FOUND", "DOMAIN_NOT_FOUND"] },
+    example: { isPrimary: true },
+  },
+  AdminDomainsController_remove: {
+    id: "adminRemoveTenantDomain",
+    tag: "Platform Administration",
+    summary: "Remove a domain from an academy",
+    description:
+      "The site stops answering on that domain. If it was primary, the oldest remaining domain becomes primary. Audited.",
+    errors: { 404: ["TENANT_NOT_FOUND", "DOMAIN_NOT_FOUND"] },
   },
   AssistantsController_create: {
     id: "createAssistant",
@@ -385,7 +419,6 @@ export const operations: Record<string, OperationDoc> = {
     rules: [
       "The email must be new; an existing account needs an invitation (409 USE_INVITATION).",
       "Active at once, email unverified, no email sent. Password 8+; `requirePasswordChange` defaults to true.",
-      "`isMinor` true: content stays closed until a guardian consents (`guardianConsent: required`).",
       "Audited, never with the password.",
     ],
     body: StudentCreateSchema,
@@ -400,7 +433,6 @@ export const operations: Record<string, OperationDoc> = {
       email: "omar@example.com",
       password: "Student-Pass-1",
       phone: "+966500000000",
-      isMinor: true,
       courseIds: [UUID],
       requirePasswordChange: true,
     },
@@ -415,9 +447,6 @@ export const operations: Record<string, OperationDoc> = {
     id: "getStudent",
     tag: "Student Management",
     summary: "Get a student's profile, courses, devices and sessions",
-    description:
-      "`profile.guardianConsent.details` (guardian name, email, evidence) is shown only to the academy " +
-      "that recorded the consent and to the super admin.",
     errors: { 404: ["STUDENT_NOT_FOUND"] },
   },
   StudentsAccessController_update: {
@@ -439,92 +468,6 @@ export const operations: Record<string, OperationDoc> = {
     description: "On every academy; devices stay. By membership, so it reaches only this academy's students. Audited.",
     body: null,
     errors: { 404: ["STUDENT_NOT_FOUND"] },
-  },
-
-  // ── Guardian Consent ────────────────────────────────────────────────────────────────────────
-  MyGuardianConsentController_request: {
-    id: "requestMyGuardianConsent",
-    tag: "Guardian Consent",
-    summary: "Ask my guardian for consent by email",
-    rules: [
-      "The guardian's email must differ from the student's.",
-      "One pending request per person: asking again sends a new link and the old one stops working.",
-      "At most 3 emails an hour per student. The link is valid for 7 days.",
-    ],
-    body: GuardianConsentRequestSchema,
-    response: GuardianConsentRequestResultSchema,
-    errors: {
-      400: ["GUARDIAN_EMAIL_SAME_AS_STUDENT"],
-      409: ["CONSENT_ALREADY_GIVEN", "CONSENT_NOT_REQUIRED"],
-      429: ["CONSENT_REQUEST_LIMIT"],
-    },
-    example: { guardianName: "Ali Hassan", relationship: "parent", guardianEmail: "ali.parent@example.com" },
-  },
-  StudentGuardianConsentController_request: {
-    id: "requestStudentGuardianConsent",
-    tag: "Guardian Consent",
-    summary: "Send a student's guardian the consent email",
-    description: "Same rules and limits as `requestMyGuardianConsent`, for a student of this academy.",
-    body: GuardianConsentRequestSchema,
-    response: GuardianConsentRequestResultSchema,
-    errors: {
-      400: ["GUARDIAN_EMAIL_SAME_AS_STUDENT"],
-      404: ["MEMBERSHIP_NOT_FOUND"],
-      409: ["CONSENT_ALREADY_GIVEN", "CONSENT_NOT_REQUIRED"],
-      429: ["CONSENT_REQUEST_LIMIT"],
-    },
-    example: { guardianName: "Ali Hassan", relationship: "parent", guardianEmail: "ali.parent@example.com" },
-  },
-  StudentGuardianConsentController_recordOffline: {
-    id: "recordOfflineGuardianConsent",
-    tag: "Guardian Consent",
-    summary: "Record consent from a signed offline form",
-    rules: [
-      "Only a reference to the document is stored, never a copy or an ID number.",
-      "Replaces a pending email request. Opens content in every academy the student belongs to. Audited.",
-    ],
-    body: GuardianConsentOfflineSchema,
-    response: GuardianConsentRecordResultSchema,
-    errors: {
-      400: ["INVALID_BODY"],
-      404: ["MEMBERSHIP_NOT_FOUND"],
-      409: ["CONSENT_ALREADY_GIVEN", "CONSENT_NOT_REQUIRED"],
-    },
-    example: {
-      guardianName: "Ali Hassan",
-      relationship: "legal_guardian",
-      obtainedOn: "2026-11-01",
-      evidenceReference: "Signed form #114, office file 2026",
-    },
-  },
-  StudentGuardianConsentController_withdraw: {
-    id: "withdrawGuardianConsent",
-    tag: "Guardian Consent",
-    summary: "Record that the guardian withdrew consent",
-    description: "Content closes again in every academy. The record stays as history. Audited.",
-    body: null,
-    response: GuardianConsentStatusResultSchema,
-    errors: { 404: ["MEMBERSHIP_NOT_FOUND", "NO_CONSENT_TO_WITHDRAW"] },
-  },
-  PublicGuardianConsentController_check: {
-    id: "checkGuardianConsentLink",
-    tag: "Guardian Consent",
-    summary: "Show what a consent link is for",
-    description: "Student name, academy and policy version for the guardian's page. Consumes nothing.",
-    query: GuardianConsentCheckQuerySchema,
-    response: GuardianConsentCheckResponseSchema,
-    errors: { 410: ["CONSENT_LINK_NOT_AVAILABLE"] },
-  },
-  PublicGuardianConsentController_confirm: {
-    id: "confirmGuardianConsent",
-    tag: "Guardian Consent",
-    summary: "Guardian confirms consent",
-    description:
-      "The token from the email is the only key, and it works once. Stores the policy version, time, IP and browser.",
-    body: GuardianConsentConfirmSchema,
-    response: GuardianConsentStatusResultSchema,
-    errors: { 410: ["CONSENT_LINK_NOT_AVAILABLE"] },
-    example: { token: "token-from-the-email-link", guardianName: "Ali Hassan", relationship: "parent", agree: true },
   },
 
   // ── Invitations & Joining ───────────────────────────────────────────────────────────────────
@@ -577,11 +520,11 @@ export const operations: Record<string, OperationDoc> = {
     rules: [
       "Needs a session whose email matches the invitation.",
       "The email becomes verified; the membership gets the invited role.",
-      "A first staff role forces a password change. No guardian-consent prompt.",
+      "A first staff role forces a password change.",
     ],
     body: InvitationAcceptSchema,
     sessionInHandler: true,
-    errors: { 401: ["UNAUTHORIZED"], 409: ["INVITATION_NOT_AVAILABLE", "MEMBERSHIP_ALREADY_EXISTS"] },
+    errors: { 401: ["UNAUTHORIZED"], 409: ["INVITATION_NOT_AVAILABLE", "MEMBERSHIP_ALREADY_EXISTS", "EMAIL_NOT_AVAILABLE"] },
     example: { token: "token-from-the-email-link" },
   },
   InvitationsController_acceptWithPassword: {
@@ -592,7 +535,7 @@ export const operations: Record<string, OperationDoc> = {
       "For a pending account: the token proves the mailbox, the account's own password proves the account " +
       "(it never changes). The account becomes active.",
     body: InvitationAcceptWithPasswordSchema,
-    errors: { 401: ["INVALID_EMAIL_OR_PASSWORD"], 409: ["INVITATION_NOT_AVAILABLE"] },
+    errors: { 401: ["INVALID_EMAIL_OR_PASSWORD"], 409: ["INVITATION_NOT_AVAILABLE", "EMAIL_NOT_AVAILABLE"] },
     example: { token: "token-from-the-email-link", password: "My-Own-Password-1" },
   },
   RegisterController_register: {
@@ -602,19 +545,16 @@ export const operations: Record<string, OperationDoc> = {
     rules: [
       "Staff invitations need a 12+ password, student invitations 8+.",
       "The email is verified by the link itself; the account is active at once.",
-      "A minor may name a guardian, who gets the consent email after the account is created.",
     ],
     body: InvitationRegisterSchema,
     errors: {
-      400: ["PASSWORD_TOO_SHORT", "GUARDIAN_EMAIL_SAME_AS_STUDENT"],
+      400: ["PASSWORD_TOO_SHORT"],
       409: ["INVITATION_NOT_AVAILABLE", "USER_ALREADY_EXISTS"],
     },
     example: {
       token: "token-from-the-email-link",
       name: "Omar Ali",
       password: "Student-Pass-1",
-      isMinor: true,
-      guardian: { name: "Ali Hassan", relationship: "parent", email: "ali.parent@example.com" },
     },
   },
   AdminInvitationsController_create: {
@@ -663,12 +603,10 @@ export const operations: Record<string, OperationDoc> = {
     summary: "Create a student account with an access code",
     rules: [
       "The account is pending until the emailed verification link is used.",
-      "No guardian-consent prompt; a minor may name a guardian, who gets the consent email.",
       "5 attempts per code per 15 minutes.",
     ],
     body: CodeRegisterSchema,
     errors: {
-      400: ["GUARDIAN_EMAIL_SAME_AS_STUDENT"],
       404: ["CODE_NOT_FOUND", "COURSE_NOT_FOUND"],
       409: ["CODE_NOT_AVAILABLE", "USER_ALREADY_EXISTS"],
     },
@@ -677,17 +615,15 @@ export const operations: Record<string, OperationDoc> = {
       name: "Sara Omar",
       email: "sara@example.com",
       password: "Student-Pass-1",
-      isMinor: false,
     },
   },
   CodesController_redeem: {
     id: "redeemCode",
     tag: "Access Codes",
     summary: "Redeem an access code with the signed-in account",
-    description: "Never asks for guardian consent; the content gate decides access.",
     body: CodeRedeemSchema,
     sessionInHandler: true,
-    errors: { 401: ["UNAUTHORIZED"], 404: ["CODE_NOT_FOUND"], 409: ["CODE_NOT_AVAILABLE", "ALREADY_ENROLLED"] },
+    errors: { 401: ["UNAUTHORIZED"], 404: ["CODE_NOT_FOUND"], 409: ["CODE_NOT_AVAILABLE", "ALREADY_ENROLLED", "EMAIL_NOT_AVAILABLE"] },
     example: { code: "ITQ-ABCD-EFGH-JKLM" },
   },
 
@@ -699,7 +635,6 @@ export const operations: Record<string, OperationDoc> = {
     rules: [
       "Reactivates an ended enrollment.",
       "Sends an in-app notification, plus an email when the address is verified. Audited.",
-      "A minor without consent is enrolled but the content stays closed.",
     ],
     body: EnrollmentCreateSchema,
     errors: {
@@ -719,7 +654,7 @@ export const operations: Record<string, OperationDoc> = {
     tag: "Enrollments & Course Access",
     summary: "Check whether I may open a course",
     errors: {
-      403: ["NO_ACCESS", "ENROLLMENT_REQUIRED", "ENROLLMENT_TERMINATED", "GUARDIAN_CONSENT_REQUIRED"],
+      403: ["NO_ACCESS", "ENROLLMENT_REQUIRED", "ENROLLMENT_TERMINATED"],
       404: ["COURSE_NOT_FOUND"],
     },
   },
@@ -768,7 +703,7 @@ export const operations: Record<string, OperationDoc> = {
     ],
     query: ContentTreeQuerySchema,
     errors: {
-      403: ["ENROLLMENT_REQUIRED", "ENROLLMENT_TERMINATED", "COURSE_NOT_PUBLISHED", "GUARDIAN_CONSENT_REQUIRED"],
+      403: ["ENROLLMENT_REQUIRED", "ENROLLMENT_TERMINATED", "COURSE_NOT_PUBLISHED"],
       404: ["COURSE_NOT_FOUND"],
     },
   },
@@ -807,7 +742,7 @@ export const operations: Record<string, OperationDoc> = {
     summary: "Get signed view or download links for a content item",
     description: "Videos carry a watermark. Staff may preview unpublished items.",
     errors: {
-      403: ["ENROLLMENT_REQUIRED", "ENROLLMENT_TERMINATED", "COURSE_NOT_PUBLISHED", "GUARDIAN_CONSENT_REQUIRED"],
+      403: ["ENROLLMENT_REQUIRED", "ENROLLMENT_TERMINATED", "COURSE_NOT_PUBLISHED"],
       404: ["CONTENT_ITEM_NOT_FOUND"],
     },
   },
@@ -860,7 +795,7 @@ export const operations: Record<string, OperationDoc> = {
     body: DeviceRequestBodySchema,
     errors: {
       401: ["INVALID_EMAIL_OR_PASSWORD"],
-      403: ["USER_SUSPENDED", "NO_ACCESS", "TENANT_PAUSED", "USE_STAFF_SIGN_IN", "EMAIL_NOT_VERIFIED"],
+      403: ["USER_SUSPENDED", "NO_ACCESS", "TENANT_PAUSED", "USE_STAFF_SIGN_IN", "EMAIL_NOT_VERIFIED", "USE_PRIMARY_DOMAIN"],
       409: ["DEVICE_REQUEST_NOT_NEEDED", "REQUEST_ALREADY_OPEN"],
     },
     example: { email: "omar@example.com", password: "Student-Pass-1", message: "New laptop" },
@@ -872,7 +807,7 @@ export const operations: Record<string, OperationDoc> = {
     body: SignOutRequestBodySchema,
     errors: {
       401: ["INVALID_EMAIL_OR_PASSWORD"],
-      403: ["USER_SUSPENDED", "NO_ACCESS", "TENANT_PAUSED", "USE_STAFF_SIGN_IN", "EMAIL_NOT_VERIFIED"],
+      403: ["USER_SUSPENDED", "NO_ACCESS", "TENANT_PAUSED", "USE_STAFF_SIGN_IN", "EMAIL_NOT_VERIFIED", "USE_PRIMARY_DOMAIN"],
       409: ["SIGN_OUT_REQUEST_NOT_NEEDED", "DEVICE_LIMIT"],
     },
     example: { email: "omar@example.com", password: "Student-Pass-1" },
@@ -1046,7 +981,7 @@ export const operations: Record<string, OperationDoc> = {
     response: AttemptResponseSchema,
     errors: {
       400: ["QUIZ_NOT_PUBLISHED", "QUIZ_NOT_OPEN", "QUIZ_CLOSED"],
-      403: ["ENROLLMENT_REQUIRED", "GUARDIAN_CONSENT_REQUIRED", "DEVICE_NOT_REGISTERED"],
+      403: ["ENROLLMENT_REQUIRED", "DEVICE_NOT_REGISTERED"],
       404: ["QUIZ_NOT_FOUND"],
     },
   },
@@ -1055,7 +990,7 @@ export const operations: Record<string, OperationDoc> = {
     tag: "Assessments & Attempts",
     summary: "Get my attempt (questions, no answers)",
     response: AttemptResponseSchema,
-    errors: { 403: ["GUARDIAN_CONSENT_REQUIRED"], 404: ["ATTEMPT_NOT_FOUND"] },
+    errors: { 404: ["ATTEMPT_NOT_FOUND"] },
   },
   AttemptsController_saveAnswer: {
     id: "saveAttemptAnswer",
@@ -1063,7 +998,7 @@ export const operations: Record<string, OperationDoc> = {
     summary: "Autosave one answer",
     body: SaveAttemptAnswerSchema,
     response: SavedAttemptAnswerSchema,
-    errors: { 403: ["GUARDIAN_CONSENT_REQUIRED"], 404: ["ATTEMPT_NOT_FOUND"] },
+    errors: { 404: ["ATTEMPT_NOT_FOUND"] },
     example: { selectedOptionIds: [UUID2] },
   },
   AttemptsController_getAnswers: {
@@ -1071,7 +1006,7 @@ export const operations: Record<string, OperationDoc> = {
     tag: "Assessments & Attempts",
     summary: "List my saved answers",
     response: AttemptAnswersResponseSchema,
-    errors: { 403: ["GUARDIAN_CONSENT_REQUIRED"], 404: ["ATTEMPT_NOT_FOUND"] },
+    errors: { 404: ["ATTEMPT_NOT_FOUND"] },
   },
   AttemptsController_submit: {
     id: "submitAttempt",
@@ -1079,7 +1014,7 @@ export const operations: Record<string, OperationDoc> = {
     summary: "Submit my attempt",
     body: null,
     response: AttemptSubmitResponseSchema,
-    errors: { 403: ["GUARDIAN_CONSENT_REQUIRED"], 404: ["ATTEMPT_NOT_FOUND"] },
+    errors: { 404: ["ATTEMPT_NOT_FOUND"] },
   },
   AttemptsController_getReview: {
     id: "getAttemptReview",
@@ -1087,7 +1022,7 @@ export const operations: Record<string, OperationDoc> = {
     summary: "Review my submitted attempt",
     description: "Correct answers appear only after the quiz's configured review release.",
     response: AttemptReviewResponseSchema,
-    errors: { 403: ["GUARDIAN_CONSENT_REQUIRED"], 404: ["ATTEMPT_NOT_FOUND"] },
+    errors: { 404: ["ATTEMPT_NOT_FOUND"] },
   },
   AttemptsController_extendTime: {
     id: "extendAttemptTime",
@@ -1117,7 +1052,7 @@ export const operations: Record<string, OperationDoc> = {
     body: ProgressUpdateSchema,
     errors: {
       400: ["NOT_A_VIDEO", "NOT_TRACKABLE"],
-      403: ["ENROLLMENT_REQUIRED", "GUARDIAN_CONSENT_REQUIRED"],
+      403: ["ENROLLMENT_REQUIRED"],
       404: ["CONTENT_ITEM_NOT_FOUND"],
     },
     example: { videoPositionSec: 125 },
@@ -1126,7 +1061,7 @@ export const operations: Record<string, OperationDoc> = {
     id: "getCourseProgress",
     tag: "Progress & Lesson Q&A",
     summary: "Get my progress in a course and where to resume",
-    errors: { 403: ["ENROLLMENT_REQUIRED", "GUARDIAN_CONSENT_REQUIRED"] },
+    errors: { 403: ["ENROLLMENT_REQUIRED"] },
   },
   CommentsController_create: {
     id: "createComment",
@@ -1135,7 +1070,6 @@ export const operations: Record<string, OperationDoc> = {
     description: "404 (no reason code) when the content item is not visible to the caller.",
     body: CreateCommentSchema,
     response: CommentItemSchema,
-    errors: { 403: ["GUARDIAN_CONSENT_REQUIRED"] },
     example: { body: "Could you explain the second rule again?" },
   },
   CommentsController_list: {
@@ -1144,7 +1078,6 @@ export const operations: Record<string, OperationDoc> = {
     summary: "List the questions on a content item",
     query: ListCommentsQuerySchema,
     response: ListCommentsResponseSchema,
-    errors: { 403: ["GUARDIAN_CONSENT_REQUIRED"] },
   },
   CommentsController_update: {
     id: "updateComment",
@@ -1238,6 +1171,35 @@ export const operations: Record<string, OperationDoc> = {
 };
 
 /**
+ * 10S.16 (ADR-015 §4): the Admin Dashboard's student-support routes reuse the academy routes'
+ * documentation (body, query, response, errors), so both stay in step.
+ */
+const adminSupport = (from: string, id: string, summary: string): OperationDoc => {
+  const base = operations[from]!;
+  return {
+    ...base,
+    id,
+    tag: "Platform Administration",
+    summary,
+    description:
+      "Admin Dashboard, by academy id (10S.16). Runs the academy's own rules in that academy's scope; " +
+      "the audit entry names the admin. 404 TENANT_NOT_FOUND for an unknown or deleted academy.",
+    errors: { ...base.errors, 404: [...(base.errors?.[404] ?? []), "TENANT_NOT_FOUND"] },
+  };
+};
+Object.assign(operations, {
+  AdminSupportController_getStudent: adminSupport("StudentsController_getById", "adminGetStudent", "Get a student of an academy"),
+  AdminSupportController_updateStudent: adminSupport("StudentsAccessController_update", "adminUpdateStudent", "Suspend, reactivate or change a student's device limit"),
+  AdminSupportController_forceSignOut: adminSupport("StudentsAccessController_forceSignOut", "adminForceSignOutStudent", "End all of a student's sessions"),
+  AdminSupportController_revokeDevice: adminSupport("DevicesController_revoke", "adminRevokeDevice", "Revoke a student's device"),
+  AdminSupportController_listRequests: adminSupport("SupportRequestsController_list", "adminListSupportRequests", "List an academy's support requests"),
+  AdminSupportController_approveRequest: adminSupport("SupportRequestsController_approve", "adminApproveSupportRequest", "Approve a device or sign-out request"),
+  AdminSupportController_rejectRequest: adminSupport("SupportRequestsController_reject", "adminRejectSupportRequest", "Reject a device or sign-out request"),
+  AdminSupportController_endEnrollment: adminSupport("EnrollmentsController_terminate", "adminEndEnrollment", "End a student's enrollment"),
+  AdminSupportController_auditLogs: adminSupport("AuditController_list", "adminListAcademyAuditLogs", "Read an academy's audit log"),
+});
+
+/**
  * Better Auth routes (served by Next.js), keyed by path under /api/auth. Paths not listed here
  * are hidden from the docs (`callback/{id}`, `error`); switched-off paths never appear at all.
  */
@@ -1246,7 +1208,9 @@ export const authOperations: Record<string, { summary: string; description: stri
     summary: "Staff and super admin sign-in",
     description:
       "Email and password; staff passwords are 12+ characters. Students use /sign-in/student. Every staff " +
-      "sign-in, success or failure, is audited. 403 `USE_STUDENT_SIGN_IN` for students.",
+      "sign-in, success or failure, is audited. 403 `USE_STUDENT_SIGN_IN` for students. On the dashboard host " +
+      "(10S.8) only teachers and assistants get a session, stamped with their academy; others get 403 " +
+      "`DASHBOARD_STAFF_ONLY`. On an academy site teachers and assistants get 403 `USE_DASHBOARD` (10S.9).",
     who: "Anyone (no session).",
   },
   "/sign-in/student": {
@@ -1254,7 +1218,9 @@ export const authOperations: Record<string, { summary: string; description: stri
     description:
       "Body `{ email, password }`; the academy comes from the Host header. 403 `{ code }`: DEVICE_LIMIT, " +
       "SESSION_ON_OTHER_DEVICE, USER_SUSPENDED, NO_ACCESS, TENANT_PAUSED, USE_STAFF_SIGN_IN, " +
-      "EMAIL_NOT_VERIFIED. 5 per minute per IP. Sets the session and device cookies.",
+      "EMAIL_NOT_VERIFIED, DASHBOARD_STAFF_ONLY (on the dashboard host), USE_PRIMARY_DOMAIN with `primaryHost` " +
+      "(on the slug address of an academy with its own domain, 10S.15). 5 per minute per IP. Sets the session " +
+      "and device cookies.",
     who: "Anyone (no session), on an academy host.",
   },
   "/sign-out": { summary: "Sign out", description: "Ends this session.", who: "Signed in." },

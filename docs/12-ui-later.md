@@ -8,14 +8,15 @@ Until the owner says the design is chosen, we build business logic only. Anythin
 
 ## The two tracks
 
-**Track A, now (business logic).** Every step in [`tasks/todo.md`](../tasks/todo.md) without ⏸, in order: Phase 4 → 9, then 10.1–10.6, then Phase 10R. Steps that mix an API and a page are split, and only the "a" part (API and tests) is done now.
+**Track A, now (business logic).** Every step in [`tasks/todo.md`](../tasks/todo.md) without ⏸, in order: Phase 4 → 9, then 10.1–10.6, then Phase 10R, then Phase 10S (central dashboard, teacher sites, one email per academy, no guardian consent, no payments). Steps that mix an API and a page are split, and only the "a" part (API and tests) is done now.
 
 **Track B, after the design is chosen (UI).** In this order:
-1. Step 3.1, the design gate: the owner chooses the design and the method is written in `docs/11-design.md`.
+1. Step 3.1, the design gate: the method is written in `docs/11-design.md` from the chosen dashboard design in `screens/dashboard/`.
 2. The rest of Phase 3 (tokens, fonts and RTL, components, layouts, middleware and branding, states pages).
-3. Every ⏸ step in its original order, each built on its finished API.
-4. Step 3.8 (accessibility and responsive audit) and the UI checkpoints.
-5. Then Phase 12 (preview and launch).
+3. The central staff dashboard: every staff page below, each on its finished API.
+4. The sites app ([ADR-018](adr/018-one-sites-app-with-templates.md)): host → academy, the template registry and the first template `al-awal` (from the `screens/al-awal*` designs), then the student area inside it.
+5. Step 3.8 (accessibility and responsive audit) and the UI checkpoints.
+6. Then Phase 12, Production, decided with the owner when everything else is done.
 
 Track B is Phase 11 (UI, frontend and security) in [`tasks/todo.md`](../tasks/todo.md): steps 1 to 4 above plus the security steps that need real pages. It must be done before Phase 12. The design can be chosen at any time: the step in progress is finished, then work switches to Track B. Choosing it before Phase 8 starts keeps the UI backlog from becoming one very large block.
 
@@ -37,7 +38,7 @@ or `UI part: none` when the step is pure logic. If UI comes up in the middle of 
 
 ## Design candidates
 
-Exploration lives in `screens/` as plain HTML test pages (currently `screens/test/` and `screens/test-2/`). Exploring designs there when the owner asks is allowed; it is how the design gets chosen, and it does not count as building UI.
+Exploration lives in `screens/` as plain HTML test pages. The staff dashboard design is `screens/dashboard/` (with `screens/test/shared/itqan.css`); `screens/al-awal*` is the first teacher's own site. Exploring designs there when the owner asks is allowed; it is how the design gets chosen, and it does not count as building UI.
 
 ## UI waiting list
 
@@ -46,16 +47,15 @@ Built in Phase 11, in this order. "API from" is the Track A step the page uses.
 | Step | UI to build | API from |
 |---|---|---|
 | 3.1–3.7 | Design gate, tokens, fonts and RTL, components, layouts, middleware and branding, states pages | — |
-| 4.5 | Login, forgot-password and reset-password pages. Login posts to `/sign-in/student` and switches to the staff sign-in (email and password, no second factor) on `USE_STAFF_SIGN_IN`. | 4.2, 4.4, 5.3 |
+| 4.5 | Login, forgot-password and reset-password pages. On a teacher site the login posts to `/sign-in/student`; on the dashboard it posts to the staff sign-in `/sign-in/email` (10S.8). | 4.2, 4.4, 5.3 |
 | 4.9b | Frontend auth context, signed-in user in layouts | 4.9a |
 | 5.5 | Blocked screens with reason messages, including `DEVICE_NOT_REGISTERED` on any API call. The `DEVICE_LIMIT` screen's "Request device change" asks for the password again and posts to `/device-requests`; it must show `REQUEST_ALREADY_OPEN` and `DEVICE_REQUEST_NOT_NEEDED`. The `SESSION_ON_OTHER_DEVICE` screen's "Request sign-out of other device" posts to `/signout-requests`; on `DEVICE_LIMIT` it offers the device change, and it shows `SIGN_OUT_REQUEST_NOT_NEEDED`. | 4.8, 5.3, 5.4, 5.6, 5.7 |
-| 5.8b | `/manage/requests` approve and reject page | 5.8a |
+| 5.8b | Dashboard requests page (approve and reject) | 5.8a |
 | 5.10b | Student devices page | 5.10a |
 | 6.2 | Course list and course form | 6.1 |
-| 6.4 | `/join` page: register (with minor status and the guardian's details instead of a consent checkbox, 10R.7) or accept, including accept with password for an account that cannot sign in yet (10R.6) | 6.3, 10R.6, 10R.7 |
+| 6.4 | `/join` page: register or accept, including accept with password for an account that cannot sign in yet (10R.6). Staff invitations open on the dashboard, student invitations on the teacher site. Shows the one-academy refusal (10S.3) | 6.3, 10R.6, 10S.3 |
 | 6.6b | Register-with-code and redeem pages | 6.6a |
 | 6.8b | Students list and detail | 6.8a |
-| 6.9b | Payments page | 6.9a |
 | 6.10b | Assistant management page | 6.10a |
 | 6.11b | Super admin tenant list and create tenant | 6.11a |
 | 6.12b | Super admin pause, suspend, soft delete | 6.12a |
@@ -77,12 +77,17 @@ Built in Phase 11, in this order. "API from" is the Track A step the page uses.
 | 9.9b | Analytics overview | 9.9a |
 | 9.10b | Audit log page with filters | 9.10a |
 | 10R.3 | Change-password screen: shown on 403 `PASSWORD_CHANGE_REQUIRED` or when `GET /me` says `mustChangePassword`; posts to Better Auth `/change-password` (12+ characters for staff) | 10R.3 |
-| 10R.4 | "Create student" form for teachers and assistants (direct creation, minor status, courses, "ask to change password" on by default), and the direct-creation form on the assistant page | 10R.4 |
+| 10R.4 | "Create student" form for teachers and assistants (direct creation, courses, "ask to change password" on by default), and the direct-creation form on the assistant page | 10R.4 |
 | 10R.5 | Super admin tenant staff page: members list with filters, add (direct, link or invite), change role, suspend, remove, with the `LAST_TEACHER` message; tenant list and detail show all teachers and counts; set-password action on a user | 10R.3, 10R.5, 10R.6 |
 | 10R.6 | Invitation form with a role choice (teacher only: assistant or student) | 10R.6 |
-| 10R.7 | Guardian consent: the guardian's confirm page (public, from the email link), the student's "ask my guardian" screen and the `GUARDIAN_CONSENT_REQUIRED` message, and the staff panel to record offline consent, send the email or record a withdrawal | 10R.7 |
+| 10S.7 | Audience label (school or college) on the super admin's create and edit tenant forms | 10S.7 |
+| 10S.8 | Central dashboard sign-in and shell: sidebar header with the academy name and logo, "Itqan dashboard" under it; the refusal shown to a student who signs in there | 10S.8 |
+| 10S.10 | Super admin tenant domains: list, add, make primary, remove | 10S.10 |
+| 10S.16 | Admin Dashboard student support: find a student, detail (devices, sessions, courses), status and device limit, force sign-out, revoke a device, the request inbox with approve and reject, end an enrollment, the academy's audit log | 10S.16 |
+| 10S.10 | Better Auth's emailed links (verification, password reset) built from the student's own site address instead of the one `BETTER_AUTH_URL` | 10S.10 |
+| 10S.10–11, ADR-018 | The sites app: host → academy, template registry, the first template `al-awal` (informational pages only: Home, About, How It Works, contact; no course catalog, FR-T10), then the student area (sign-in with device check, enrolled courses, video player, exam taking), built once for every academy | 10S.10, 10S.11, 10S.17 |
 | 11.3 | Content-Security-Policy for the web pages: nonce-based, allowing self, R2, Firebase and Sentry plus the design's font and script sources | 10.2a, 9.4, 12.5 |
-| 10.5 | Privacy policy and terms pages (Arabic and English) from `docs/legal/`, linked in the footer and accepted at registration; for students under 18 the guardian accepts through the consent flow (10R.7) | 10.5, 6.4, 6.6b, 7.12, 10R.7 |
+| 10.5 | Privacy policy and terms pages (Arabic and English) from `docs/legal/`, linked in the footer and accepted at registration | 10.5, 6.4, 6.6b, 7.12 |
 | 3.8 | Accessibility and responsive audit of everything above | — |
 
 ### Found during Track A

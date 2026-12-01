@@ -4,8 +4,9 @@ import type { AddressInfo } from "node:net";
 import type { INestApplication, Type } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { systemPrisma } from "@itqan/database";
 import type { z } from "zod";
-import { configureApp } from "../app.setup.js";
+import { configureApp, NEST_APP_OPTIONS } from "../app.setup.js";
 import { nestOperations } from "../openapi/document.js";
 import { operations } from "../openapi/operations.js";
 
@@ -44,15 +45,39 @@ function checkContract(contracts: Contract[], method: string, path: string, stat
   }
 }
 
+/** Test-only: skip the staff reroute below, to call a teacher site as staff on purpose. */
+export const KEEP_HOST = { "x-test-keep-host": "1" } as const;
+
+/**
+ * Test-only (10S.9, FR-T08): since staff act only on the central dashboard, a call that sends a
+ * teacher's or assistant's session to their own academy's address is sent to dashboard.localhost,
+ * as the real client would. Every other call keeps its host: students, super admins (option A),
+ * staff on another academy's address, and calls marked with KEEP_HOST. The site split itself is
+ * proven by site-split.int.spec.ts with KEEP_HOST.
+ */
+async function staffDashboardHost(host: string, cookie: string | undefined): Promise<string> {
+  const slug = /^([a-z0-9-]+)\.localhost(?::\d+)?$/.exec(host)?.[1];
+  const raw = cookie && /better-auth\.session_token=([^;]+)/.exec(cookie)?.[1];
+  if (!slug || slug === "admin" || slug === "dashboard" || !raw) return host;
+  const token = decodeURIComponent(raw).split(".")[0]!;
+  const session = await systemPrisma.session.findUnique({
+    where: { token },
+    select: { deviceId: true, tenant: { select: { slug: true } }, user: { select: { isSuperAdmin: true } } },
+  });
+  const staffOfThisAcademy =
+    session && !session.deviceId && !session.user.isSuperAdmin && session.tenant?.slug === slug;
+  return staffOfThisAcademy ? host.replace(/^[^.]+/, "dashboard") : host;
+}
+
 // Boots the real app setup (same as main.ts) on a random port for HTTP tests.
 export async function createHttpTestApp(module: Type<unknown>) {
-  const app: INestApplication = configureApp(await NestFactory.create(module, { logger: false }));
+  const app: INestApplication = configureApp(await NestFactory.create(module, { ...NEST_APP_OPTIONS, logger: false }));
   await app.listen(0, "127.0.0.1");
   const port = (app.getHttpServer().address() as AddressInfo).port;
   const contracts = responseContracts(app);
 
   // Sends a request as if it arrived at `host` (the tenant comes from the Host header).
-  function send(
+  async function send(
     host: string,
     method: string,
     path: string,
@@ -60,6 +85,8 @@ export async function createHttpTestApp(module: Type<unknown>) {
     extraHeaders: Record<string, string> = {},
   ): Promise<HttpResponse> {
     const payload = body === undefined ? undefined : JSON.stringify(body);
+    const { ["x-test-keep-host"]: keepHost, ...headersToSend } = extraHeaders;
+    if (!keepHost) host = await staffDashboardHost(host, headersToSend["cookie"]);
     return new Promise((resolve, reject) => {
       const req = request(
         {
@@ -69,7 +96,7 @@ export async function createHttpTestApp(module: Type<unknown>) {
           headers: {
             host,
             ...(payload ? { "content-type": "application/json" } : {}),
-            ...extraHeaders,
+            ...headersToSend,
           },
         },
         (res) => {

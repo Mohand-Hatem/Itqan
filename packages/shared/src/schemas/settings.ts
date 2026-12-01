@@ -69,6 +69,16 @@ export const SocialSchema = z
   })
   .strict();
 
+/**
+ * 10S.17 (ADR-018 §3): which template the academy's public pages use (`templates/<id>/` in the sites
+ * app). Set only by the Admin; section order and content come in Phase 11 with the first template.
+ */
+export const SITE_TEMPLATE_DEFAULT = "classic";
+export const SiteTemplateIdSchema = z
+  .string()
+  .regex(/^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/, "Lower-case letters, digits and dashes");
+export const SiteSchema = z.object({ template: SiteTemplateIdSchema.default(SITE_TEMPLATE_DEFAULT) }).strict();
+
 const sections = {
   branding: BrandingSchema,
   hero: HeroSchema,
@@ -78,6 +88,7 @@ const sections = {
   locale: z.enum(["ar", "en"]).default("ar"),
   timezone: z.string().refine(isTimezone, "Unknown timezone").default(DEFAULT_TIMEZONE),
   defaultMaxDevices: z.number().int().min(1).max(MAX_DEFAULT_DEVICES).default(1),
+  site: SiteSchema,
 };
 
 export const TenantSettingsSchema = z.object({
@@ -89,6 +100,7 @@ export const TenantSettingsSchema = z.object({
   locale: sections.locale,
   timezone: sections.timezone,
   defaultMaxDevices: sections.defaultMaxDevices,
+  site: sections.site.prefault({}),
 });
 export type TenantSettings = z.infer<typeof TenantSettingsSchema>;
 
@@ -144,4 +156,6 @@ export type PublicSettingsResponse = {
   social: TenantSettings["social"];
   locale: TenantSettings["locale"];
   timezone: string;
+  /** 10S.17: the template the sites app renders for this academy. */
+  site: { template: string };
 };

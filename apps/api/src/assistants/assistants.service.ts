@@ -1,5 +1,5 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { getRequestContext, type ScopedPrismaClient, systemPrisma } from "@itqan/database";
+import { getRequestContext, type ScopedPrismaClient } from "@itqan/database";
 import type {
   AssistantCreateDto,
   AssistantDeleteResponse,
@@ -137,17 +137,9 @@ export class AssistantsService {
         });
       }
 
-      // Staff sessions carry no tenant and serve every tenant the user is staff on, so they end
-      // only when this was the user's last staff role (audit itqan-run-1). Access to this tenant
-      // ends at once anyway: AccessGuard reloads the membership on every request.
-      const staffElsewhere = await systemPrisma.membership.count({
-        where: {
-          userId: membership.userId,
-          id: { not: membership.id },
-          role: { in: ["teacher", "assistant"] },
-          status: "active",
-        },
-      });
+      // One email, one academy (ADR-016): this was the person's only academy, so their sessions on
+      // it end, and so does any staff session not yet stamped with it (10S.8, 10S.17).
+      // An admin's Admin Dashboard sessions also carry no tenant; those never end here.
       const { isSuperAdmin } = await tx.user.findUniqueOrThrow({
         where: { id: membership.userId },
         select: { isSuperAdmin: true },
@@ -155,7 +147,7 @@ export class AssistantsService {
       const { count: sessionsEnded } = await tx.session.deleteMany({
         where: {
           userId: membership.userId,
-          OR: [{ tenantId }, ...(staffElsewhere || isSuperAdmin ? [] : [{ tenantId: null }])],
+          OR: [{ tenantId }, ...(isSuperAdmin ? [] : [{ tenantId: null, deviceId: null }])],
         },
       });
 

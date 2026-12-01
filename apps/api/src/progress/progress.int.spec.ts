@@ -220,7 +220,7 @@ describe("progress", () => {
     expect(reasonOf(staff.body)).toBe("ROLE_FORBIDDEN");
   });
 
-  it("a super admin with no membership here gets 403, not a crash (Phase 7 audit)", async () => {
+  it("an admin gets 403 on an academy site, not a crash (Phase 7 audit; 10S.16)", async () => {
     const s = await setup();
     const video = await s.item("video");
     const admin = await fx.staffLogin(s.t, "teacher", { superAdmin: true });
@@ -231,7 +231,7 @@ describe("progress", () => {
       await as("GET", `/courses/${s.course.id}/progress`),
     ]) {
       expect(res.status).toBe(403);
-      expect(reasonOf(res.body)).toBe("ROLE_FORBIDDEN");
+      expect(reasonOf(res.body)).toBe("ADMIN_DASHBOARD_ONLY");
     }
   });
 

@@ -13,7 +13,7 @@ export async function seed(db: PrismaClient, options: SeedOptions): Promise<Seed
   // Tenant and its audit entry together: a crash cannot leave one without the other.
   const tenant = await db.$transaction(async (tx) => {
     const created = await tx.tenant.create({
-      data: { slug: options.tenantSlug, name: options.tenantName },
+      data: { slug: options.tenantSlug, name: options.tenantName, audience: "school" },
     });
     await tx.auditLog.create({
       data: {

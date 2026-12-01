@@ -2,7 +2,6 @@ import {
   BadRequestException,
   Body,
   Controller,
-  Headers,
   HttpCode,
   Inject,
   Post,
@@ -26,8 +25,7 @@ export class RegisterWithCodeController {
   @Post()
   @Public()
   @HttpCode(201)
-  register(@Body() raw: unknown, @Headers("host") host: string = "localhost") {
-    // 10R.7: no consent prompt here; a minor's content waits for the guardian (FR-A06).
+  register(@Body() raw: unknown) {
     const parsed = CodeRegisterSchema.safeParse(raw);
     if (!parsed.success) {
       throw new BadRequestException({
@@ -37,7 +35,7 @@ export class RegisterWithCodeController {
         errors: parsed.error.issues,
       });
     }
-    return this.service.registerWithCode(parsed.data, host);
+    return this.service.registerWithCode(parsed.data);
   }
 }
 

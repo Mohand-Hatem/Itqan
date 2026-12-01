@@ -42,6 +42,7 @@ describe("Super Admin Tenant API (Integration — Step 6.11a)", () => {
       const teacherEmail = `teacher-${randomUUID().slice(0, 8)}@example.com`;
 
       const res = await asAdmin(admin.cookie, "POST", "/admin/tenants", {
+        audience: "school",
         name: "Alpha Physics Academy",
         slug,
         teacherEmail,
@@ -92,15 +93,16 @@ describe("Super Admin Tenant API (Integration — Step 6.11a)", () => {
       await systemPrisma.user.deleteMany({ where: { email: teacherEmail } });
     });
 
-    it("links an existing global user as primary teacher without altering credentials", async () => {
+    it("links an existing account with no academy as primary teacher without altering credentials", async () => {
       const tA = await fx.tenant();
       const admin = await fx.staffLogin(tA, "teacher", { superAdmin: true });
 
-      // User exists on Tenant A as student
-      const { user } = await fx.member(tA.id, "student");
+      // 10S.3: only an account that belongs to no tenant can be linked (one email, one academy).
+      const user = await fx.user();
 
       const slug = `beta-${randomUUID().slice(0, 6)}`;
       const res = await asAdmin(admin.cookie, "POST", "/admin/tenants", {
+        audience: "school",
         name: "Beta Academy",
         slug,
         teacherEmail: user.email,
@@ -111,12 +113,6 @@ describe("Super Admin Tenant API (Integration — Step 6.11a)", () => {
       const body = res.body as { existingUserLinked: boolean; teachers: { id: string }[] };
       expect(body.existingUserLinked).toBe(true);
       expect(body.teachers[0]!.id).toBe(user.id);
-
-      // Verify user's existing student membership on Tenant A remains intact
-      const memberA = await systemPrisma.membership.findFirst({
-        where: { tenantId: tA.id, userId: user.id },
-      });
-      expect(memberA?.role).toBe("student");
 
       // Verify user has teacher membership on the new tenant
       const memberB = await systemPrisma.membership.findFirst({
@@ -133,6 +129,7 @@ describe("Super Admin Tenant API (Integration — Step 6.11a)", () => {
       const admin = await fx.staffLogin(t, "teacher", { superAdmin: true });
 
       const res = await asAdmin(admin.cookie, "POST", "/admin/tenants", {
+        audience: "school",
         name: "Duplicate Academy",
         slug: t.slug,
         teacherEmail: "new-teacher@example.com",
@@ -149,6 +146,7 @@ describe("Super Admin Tenant API (Integration — Step 6.11a)", () => {
 
       for (const reserved of ["admin", "api", "app", "www", "localhost", "support"]) {
         const res = await asAdmin(admin.cookie, "POST", "/admin/tenants", {
+          audience: "school",
           name: "Reserved Tenant",
           slug: reserved,
           teacherEmail: "teacher@example.com",
@@ -165,6 +163,7 @@ describe("Super Admin Tenant API (Integration — Step 6.11a)", () => {
 
       for (const badSlug of ["-leading", "trailing-", "UPPERCASE", "ab", "a--b"]) {
         const res = await asAdmin(admin.cookie, "POST", "/admin/tenants", {
+          audience: "school",
           name: "Bad Slug Tenant",
           slug: badSlug,
           teacherEmail: "teacher@example.com",
@@ -299,14 +298,155 @@ describe("Super Admin Tenant API (Integration — Step 6.11a)", () => {
       );
     });
 
-    it("allows super admin to call /api/admin/tenants from a tenant host", async () => {
+    // 10S.9 (FR-T08): platform routes answer only on the admin host.
+    it("refuses /api/admin/tenants on a tenant host, even for a super admin", async () => {
       const t = await fx.tenant();
       const admin = await fx.staffLogin(t, "teacher", { superAdmin: true });
 
       const res = await http.send(`${t.slug}.localhost`, "GET", "/api/admin/tenants", undefined, {
         cookie: admin.cookie,
       });
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(403);
+      const onAdmin = await http.send("admin.localhost", "GET", "/api/admin/tenants", undefined, {
+        cookie: admin.cookie,
+      });
+      expect(onAdmin.status).toBe(200);
     });
+  });
+});
+
+// 10S.7 (FR-T02): the audience label. A label only; set and changed by the super admin.
+describe("tenant audience label (10S.7)", () => {
+  const create = async (cookie: string, body: Record<string, unknown>) =>
+    asAdmin(cookie, "POST", "/admin/tenants", {
+      name: "Audience Academy",
+      slug: `beta-${randomUUID().slice(0, 6)}`,
+      teacherEmail: `teacher-${randomUUID().slice(0, 8)}@example.com`,
+      temporaryPassword: "AudiencePassword123!",
+      ...body,
+    });
+
+  it("saves each value and returns it on create, detail and list", async () => {
+    const home = await fx.tenant();
+    const admin = await fx.staffLogin(home, "teacher", { superAdmin: true });
+    for (const audience of ["school", "college"] as const) {
+      const res = await create(admin.cookie, { audience });
+      expect(res.status, JSON.stringify(res.body)).toBe(201);
+      const { id } = res.body as { id: string; audience: string };
+      expect(res.body).toMatchObject({ audience });
+
+      const detail = await asAdmin(admin.cookie, "GET", `/admin/tenants/${id}`);
+      expect(detail.body).toMatchObject({ audience });
+      expect((await systemPrisma.tenant.findUniqueOrThrow({ where: { id } })).audience).toBe(audience);
+    }
+    const list = await asAdmin(admin.cookie, "GET", "/admin/tenants?limit=100");
+    const items = (list.body as { items: { audience?: string }[] }).items;
+    expect(items.every((i) => i.audience === "school" || i.audience === "college")).toBe(true);
+  });
+
+  it("refuses a missing or unknown audience on create (400) and creates nothing", async () => {
+    const home = await fx.tenant();
+    const admin = await fx.staffLogin(home, "teacher", { superAdmin: true });
+    const slug = `beta-${randomUUID().slice(0, 6)}`;
+    expect((await create(admin.cookie, { slug })).status).toBe(400);
+    expect((await create(admin.cookie, { slug, audience: "university" })).status).toBe(400);
+    expect(await systemPrisma.tenant.count({ where: { slug } })).toBe(0);
+  });
+
+  it("the super admin changes it, with an audit entry holding the old value", async () => {
+    const t = await fx.tenant();
+    const admin = await fx.staffLogin(t, "teacher", { superAdmin: true });
+    expect((await systemPrisma.tenant.findUniqueOrThrow({ where: { id: t.id } })).audience).toBe("school");
+
+    const res = await asAdmin(admin.cookie, "PATCH", `/admin/tenants/${t.id}`, { audience: "college" });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ audience: "college" });
+
+    const entry = await systemPrisma.auditLog.findFirstOrThrow({
+      where: { targetId: t.id, action: "tenant.update" },
+      orderBy: { createdAt: "desc" },
+    });
+    expect(entry.meta).toMatchObject({ audience: "college", previousAudience: "school" });
+    expect(
+      (await asAdmin(admin.cookie, "PATCH", `/admin/tenants/${t.id}`, { audience: "kindergarten" })).status,
+    ).toBe(400);
+  });
+
+  it("a teacher cannot change it", async () => {
+    const t = await fx.tenant();
+    const teacher = await fx.staffLogin(t, "teacher");
+    const res = await asAdmin(teacher.cookie, "PATCH", `/admin/tenants/${t.id}`, { audience: "college" });
+    expect(res.status).toBe(403);
+    expect((await systemPrisma.tenant.findUniqueOrThrow({ where: { id: t.id } })).audience).toBe("school");
+  });
+});
+
+// 10S.17 (ADR-018 §3): the academy's website template, chosen only by the Admin.
+describe("website template (10S.17)", () => {
+  const create = (cookie: string, body: Record<string, unknown>) =>
+    asAdmin(cookie, "POST", "/admin/tenants", {
+      name: "Template Academy",
+      slug: `beta-${randomUUID().slice(0, 6)}`,
+      audience: "school",
+      teacherEmail: `teacher-${randomUUID().slice(0, 8)}@example.com`,
+      temporaryPassword: "TemplatePassword123!",
+      ...body,
+    });
+
+  it("defaults to classic, accepts a chosen template, and is returned to the public site", async () => {
+    const admin = await fx.staffLogin(await fx.tenant(), "teacher", { superAdmin: true });
+    const plain = await create(admin.cookie, {});
+    expect(plain.status, JSON.stringify(plain.body)).toBe(201);
+    expect(plain.body).toMatchObject({ template: "classic" });
+
+    const bespoke = await create(admin.cookie, { template: "al-awal" });
+    expect(bespoke.body).toMatchObject({ template: "al-awal" });
+    const { id, slug } = bespoke.body as { id: string; slug: string };
+    expect((await asAdmin(admin.cookie, "GET", `/admin/tenants/${id}`)).body).toMatchObject({ template: "al-awal" });
+
+    const pub = await http.send(`${slug}.localhost`, "GET", "/api/public/settings");
+    expect(pub.status).toBe(200);
+    expect(pub.body).toMatchObject({ site: { template: "al-awal" } });
+
+    for (const template of ["Bad Template", "-x", "a".repeat(60)]) {
+      expect((await create(admin.cookie, { template })).status, template).toBe(400);
+    }
+  });
+
+  it("the Admin changes it with an audit entry, keeping the teacher's other settings", async () => {
+    const t = await fx.tenant();
+    const admin = await fx.staffLogin(t, "teacher", { superAdmin: true });
+    await systemPrisma.tenant.update({
+      where: { id: t.id },
+      data: { settings: { contact: { email: "keep@example.com", phone: "", whatsapp: "", address: "" } } },
+    });
+
+    const res = await asAdmin(admin.cookie, "PATCH", `/admin/tenants/${t.id}`, { template: "modern" });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(res.body).toMatchObject({ template: "modern" });
+
+    const stored = (await systemPrisma.tenant.findUniqueOrThrow({ where: { id: t.id } })).settings as {
+      site: { template: string };
+      contact: { email: string };
+    };
+    expect(stored.site.template).toBe("modern");
+    expect(stored.contact.email).toBe("keep@example.com");
+
+    const entry = await systemPrisma.auditLog.findFirstOrThrow({
+      where: { targetId: t.id, action: "tenant.update" },
+      orderBy: { createdAt: "desc" },
+    });
+    expect(entry.meta).toMatchObject({ template: "modern", previousTemplate: "classic" });
+  });
+
+  it("a teacher cannot change the template", async () => {
+    const t = await fx.tenant();
+    const teacher = await fx.staffLogin(t, "teacher");
+    const res = await http.send("dashboard.localhost", "PATCH", "/api/settings", { site: { template: "modern" } }, {
+      cookie: teacher.cookie,
+    });
+    expect(res.status).toBe(400);
+    const admin = await asAdmin(teacher.cookie, "PATCH", `/admin/tenants/${t.id}`, { template: "modern" });
+    expect(admin.status).toBe(403);
   });
 });

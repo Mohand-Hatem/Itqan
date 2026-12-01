@@ -12,6 +12,8 @@ export const ProvisioningReason = {
   LAST_TEACHER: "LAST_TEACHER",
   MEMBER_NOT_FOUND: "MEMBER_NOT_FOUND",
   NOT_STAFF: "NOT_STAFF",
+  /** 10S.3 (FR-A04): the email already belongs to another academy. Never names it. */
+  EMAIL_NOT_AVAILABLE: "EMAIL_NOT_AVAILABLE",
 } as const;
 
 /** Body of POST /api/students (10R.4): teacher or assistant creates a student directly. */
@@ -24,8 +26,6 @@ export const StudentCreateSchema = z
     courseIds: z.array(z.string().uuid()).max(50).default([]),
     /** FR-A08: on by default; staff may turn it off for one student. */
     requirePasswordChange: z.boolean().default(true),
-    /** 10R.7 (FR-A06): set at creation; afterwards only the super admin changes it. */
-    isMinor: z.boolean().default(false),
   })
   .strict();
 
@@ -44,8 +44,6 @@ export const AdminMemberCreateSchema = z
     phone: z.string().trim().max(30).optional(),
     courseIds: z.array(z.string().uuid()).max(50).default([]),
     requirePasswordChange: z.boolean().default(true),
-    /** Used only when a new student account is created; a linked account keeps its own value. */
-    isMinor: z.boolean().default(false),
   })
   .strict();
 
@@ -60,8 +58,6 @@ export const ProvisionResultSchema = z.object({
   emailVerified: z.boolean(),
   mustChangePassword: z.boolean(),
   enrollmentIds: z.array(z.string().uuid()),
-  /** 10R.7: `required` means content stays closed until a guardian consents. */
-  guardianConsent: z.enum(["not_required", "required", "pending", "given"]),
 });
 
 export type ProvisionResult = z.infer<typeof ProvisionResultSchema>;

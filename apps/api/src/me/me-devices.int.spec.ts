@@ -57,22 +57,6 @@ describe("GET /api/me/devices", () => {
     }
   });
 
-  it("returns the same list on another tenant's subdomain (devices belong to the user)", async () => {
-    const [a, b] = [await fx.tenant(), await fx.tenant()];
-    const { user } = await fx.member(a.id);
-    await systemPrisma.membership.create({
-      data: { userId: user.id, tenantId: b.id, role: "student" },
-    });
-    const onA = await fx.studentLogin(a, user.email);
-    const onB = await fx.studentLogin(b, user.email, onA.cookies);
-    expect(onB.status).toBe(200);
-
-    const fromA = itemsOf((await list(a.slug, onA.cookies)).body);
-    const fromB = itemsOf((await list(b.slug, onB.cookies)).body);
-    expect(fromA).toHaveLength(1);
-    expect(fromB).toEqual(fromA);
-  });
-
   it("staff get ROLE_FORBIDDEN and an anonymous call gets 401", async () => {
     const t = await fx.tenant();
     const teacher = await fx.staffLogin(t);

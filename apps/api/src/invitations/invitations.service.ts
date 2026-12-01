@@ -19,7 +19,6 @@ import {
   type InvitationListQueryInput,
   type InvitationRegisterInput,
   PASSWORD_MIN_LENGTH,
-  GuardianConsentReason,
   PASSWORD_TOO_SHORT,
   ProvisioningReason,
 } from "@itqan/shared";
@@ -33,9 +32,9 @@ import {
   isStaffRole,
   type ProvisionActor,
 } from "../provisioning/provisioning.service.js";
-import { joinLink } from "./join-link.js";
-import { GuardianConsentService } from "../guardian-consent/guardian-consent.service.js";
+import { joinHostFor, joinLink, primaryDomainOf } from "./join-link.js";
 import { defaultMaxDevices } from "../settings/default-max-devices.js";
+import { assertNoOtherAcademy, stampStaffSessions } from "../provisioning/one-academy.js";
 
 /** One Resend key per (invitation, token): a retried send of the same email goes out once. */
 const invitationEmailKey = (id: string, tokenHash: string) =>
@@ -48,7 +47,6 @@ export class InvitationsService {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
     @Inject(AUTH_INSTANCE) private readonly auth: Auth,
-    @Inject(GuardianConsentService) private readonly consent: GuardianConsentService,
   ) {}
 
   /** The academy's own host for its join link, from the request host (admin.x → slug.x). */
@@ -176,7 +174,10 @@ export class InvitationsService {
     // After commit; a failed send keeps the invitation, and staff can resend it.
     await sendInvitationEmail({
       to: input.email,
-      url: joinLink(host, rawToken),
+      url: joinLink(
+        joinHostFor(host, tenant.slug, input.role, await primaryDomainOf(systemPrisma, tenantId)),
+        rawToken,
+      ),
       tenantName: tenant.name,
       courseTitles: courses.map((c) => c.title),
       role: input.role,
@@ -299,14 +300,17 @@ export class InvitationsService {
 
     const tenant = await this.db.tenant.findUniqueOrThrow({
       where: { id: updated.tenantId },
-      select: { name: true },
+      select: { name: true, slug: true },
     });
     const courses = await this.db.course.findMany({
       where: { id: { in: updated.courseIds }, deletedAt: null },
       select: { title: true },
     });
 
-    const url = joinLink(host, rawToken);
+    const url = joinLink(
+      joinHostFor(host, tenant.slug, updated.role, await primaryDomainOf(systemPrisma, updated.tenantId)),
+      rawToken,
+    );
     await sendInvitationEmail({
       to: updated.email,
       url,
@@ -427,10 +431,8 @@ export class InvitationsService {
     };
   }
 
-  async register(input: InvitationRegisterInput, host: string) {
+  async register(input: InvitationRegisterInput) {
     const tokenHash = createHash("sha256").update(input.token).digest("hex");
-    let tenantId = "";
-    let isMinor = false;
 
     const result = await systemPrisma.$transaction(async (tx) => {
       // Atomic claim
@@ -477,17 +479,6 @@ export class InvitationsService {
         });
       }
 
-      // 10R.7 (FR-A06): only a student account is marked under 18.
-      tenantId = inv.tenantId;
-      isMinor = inv.role === "student" && input.isMinor;
-      if (input.guardian && input.guardian.email === inv.email) {
-        throw new BadRequestException({
-          statusCode: 400,
-          reason: GuardianConsentReason.GUARDIAN_EMAIL_SAME_AS_STUDENT,
-          message: "The guardian's email must be different from the student's.",
-        });
-      }
-
       const ctx = await this.auth.$context;
       const passwordHash = await ctx.password.hash(input.password);
 
@@ -497,7 +488,6 @@ export class InvitationsService {
           name: input.name,
           emailVerified: true,
           status: "active",
-          isMinor,
           maxDevices: await defaultMaxDevices(tx, inv.tenantId),
         },
       });
@@ -563,9 +553,6 @@ export class InvitationsService {
       };
     });
 
-    if (isMinor && input.guardian) {
-      await this.consent.requestAfterRegistration(result.userId, input.guardian, tenantId, host);
-    }
     return result;
   }
 
@@ -684,6 +671,7 @@ export class InvitationsService {
           });
         }
       } else {
+        await assertNoOtherAcademy(tx, authUser.id, inv.tenantId);
         // T4 (FR-A09): a first staff role means choosing a new password under the 12 rule.
         if (isStaffRole(inv.role) && !account.isSuperAdmin) {
           const staffRoles = await tx.membership.count({
@@ -700,6 +688,7 @@ export class InvitationsService {
             role: inv.role,
           },
         });
+        if (isStaffRole(inv.role)) await stampStaffSessions(tx, authUser.id, inv.tenantId);
       }
 
       // T2: the emailed token proves the mailbox, so the address is verified and a self-registered

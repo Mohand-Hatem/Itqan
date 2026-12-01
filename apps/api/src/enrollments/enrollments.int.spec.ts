@@ -328,7 +328,7 @@ describe("Enrollments API (Integration — Step 6.7)", () => {
       expect(termAudit?.actorUserId).toBe(teacher.user.id);
     });
 
-    it("allows super admin to terminate an enrollment", async () => {
+    it("lets the admin end an enrollment from the Admin Dashboard (10S.16)", async () => {
       const t = await fx.tenant();
       const teacher = await fx.staffLogin(t, "teacher");
       const superAdmin = await fx.staffLogin(t, "teacher", { superAdmin: true });
@@ -349,7 +349,15 @@ describe("Enrollments API (Integration — Step 6.7)", () => {
         },
       });
 
-      const res = await as(t, superAdmin.cookie, "DELETE", `/enrollments/${enrollment.id}`);
+      // Refused on the academy's site, done on the Admin Dashboard by academy id.
+      expect((await as(t, superAdmin.cookie, "DELETE", `/enrollments/${enrollment.id}`)).status).toBe(403);
+      const res = await http.send(
+        "admin.localhost",
+        "DELETE",
+        `/api/admin/tenants/${t.id}/enrollments/${enrollment.id}`,
+        undefined,
+        { cookie: superAdmin.cookie },
+      );
       expect(res.status).toBe(200);
       expect((res.body as { status: string }).status).toBe("terminated");
     });

@@ -66,6 +66,7 @@ describe("MeService", () => {
       id: mockTenant.id,
       slug: mockTenant.slug,
       name: mockTenant.name,
+      logoUrl: null,
       settings: mockTenant.settings,
     });
     expect(result.membership?.role).toBe("teacher");

@@ -1,6 +1,6 @@
 // Student sign-in with device rules in one transaction (docs/05-auth-devices.md §3, ADR-011).
 import { getCurrentAdapter, runWithTransaction } from "@better-auth/core/context";
-import { createTenantLookup, getRootDomain, systemPrisma } from "@itqan/database";
+import { createTenantLookup, getRootDomain, siteOfHost, systemPrisma } from "@itqan/database";
 import { AccessReasonCode, parseHost, StudentSignInBodySchema } from "@itqan/shared";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint } from "better-auth/api";
@@ -50,12 +50,28 @@ export function studentSignInPlugin() {
         "/sign-in/student",
         { method: "POST", body: StudentSignInBodySchema },
         async (ctx) => {
-          const rootDomain = getRootDomain();
-          // The tenant comes only from the Host header, never from the body.
-          const target = parseHost(ctx.headers?.get("host") ?? undefined, rootDomain);
-          const tenant = target.kind === "tenant" ? await tenants.findBySlug(target.slug) : null;
+          // The tenant comes only from the Host header, never from the body: `<slug>.<root>` or a
+          // teacher's own domain (10S.10).
+          const host = ctx.headers?.get("host");
+          const target = parseHost(host ?? undefined, getRootDomain());
+          if (target.kind === "dashboard") {
+            throw blocked(AccessReasonCode.DASHBOARD_STAFF_ONLY, "Sign in on your academy's site.");
+          }
+          const tenant = await siteOfHost(tenants, target, host);
           if (!tenant) {
             throw new APIError("NOT_FOUND", { code: "TENANT_NOT_FOUND", message: "Unknown site." });
+          }
+          // 10S.15 (ADR-015 §10): with a primary domain, students sign in there, not on the slug
+          // address, so one browser keeps one device cookie.
+          if (target.kind === "tenant") {
+            const primaryHost = await tenants.primaryHostOf(tenant.id);
+            if (primaryHost) {
+              throw new APIError("FORBIDDEN", {
+                code: AccessReasonCode.USE_PRIMARY_DOMAIN,
+                message: "This academy uses its own domain. Continue there.",
+                primaryHost,
+              });
+            }
           }
 
           // 1. Password (Better Auth).
@@ -156,7 +172,7 @@ export function studentSignInPlugin() {
             },
           );
 
-          ctx.setCookie(DEVICE_COOKIE_NAME, deviceCookie, deviceCookieOptions(rootDomain));
+          ctx.setCookie(DEVICE_COOKIE_NAME, deviceCookie, deviceCookieOptions());
           await setSessionCookie(ctx, { session, user });
           return ctx.json({
             token: session.token,
@@ -174,12 +190,20 @@ export function studentSignInPlugin() {
  *   are refused on both sign-in routes, so the per-account rule replaces Better Auth's global
  *   requireEmailVerification (ADR-013);
  * - only our endpoint creates sessions with a device, so any other path (stock sign-in,
- *   /verify-email) must not create one for a student-only user.
+ *   /verify-email) must not create one for a student-only user;
+ * - 10S.8 (FR-T07, ADR-015): a staff session is stamped with the tenant of the person's one staff
+ *   membership (one email, one academy, ADR-016), so the central dashboard reads its tenant from
+ *   the session, never from the client. On the dashboard host only teachers and assistants get a
+ *   session; super admins use the admin site (owner, option A).
+ * Returns the tenant to stamp on the new session, if any.
  */
-export async function guardNewSession(session: { userId: string; deviceId?: unknown }) {
+export async function guardNewSession(
+  session: { userId: string; deviceId?: unknown },
+  headers?: Headers | null,
+): Promise<{ tenantId?: string }> {
   const user = await systemPrisma.user.findUnique({
     where: { id: session.userId },
-    select: { status: true },
+    select: { status: true, isSuperAdmin: true },
   });
   if (user?.status === "suspended") {
     throw blocked(AccessReasonCode.USER_SUSPENDED, "Your account is not active.");
@@ -187,12 +211,42 @@ export async function guardNewSession(session: { userId: string; deviceId?: unkn
   if (user?.status === "pending") {
     throw blocked(AccessReasonCode.EMAIL_NOT_VERIFIED, "Email not verified");
   }
-  if (session.deviceId) return;
-  if (await isStaffOrSuperAdmin(session.userId)) return;
+  if (session.deviceId) return {};
+
+  const staff = user?.isSuperAdmin
+    ? null
+    : await systemPrisma.membership.findFirst({
+        where: { userId: session.userId, role: { in: ["teacher", "assistant"] } },
+        select: { tenantId: true },
+      });
+  const host = headers?.get("host");
+  const target = parseHost(host ?? undefined, getRootDomain());
+  const site = target.kind;
+  // 10S.9 (FR-T08): teachers and assistants sign in on the dashboard, never on an academy site,
+  // including a teacher's own domain (10S.10).
+  const onAcademySite = site === "tenant" || (site === "unknown" && Boolean(await siteOfHost(tenants, target, host)));
+  // 10S.16 (ADR-015 §4): admins work only from the Admin Dashboard, never on a teacher site.
+  if (onAcademySite && user?.isSuperAdmin) {
+    throw blocked(AccessReasonCode.ADMIN_DASHBOARD_ONLY, "Admins work from the Admin Dashboard.");
+  }
+  if (onAcademySite && staff) {
+    throw blocked(AccessReasonCode.USE_DASHBOARD, "Teachers and assistants sign in on the dashboard.");
+  }
+  if (site === "dashboard") {
+    if (!staff) {
+      throw blocked(
+        AccessReasonCode.DASHBOARD_STAFF_ONLY,
+        "The dashboard is for teachers and assistants.",
+      );
+    }
+    return { tenantId: staff.tenantId };
+  }
+  if (await isStaffOrSuperAdmin(session.userId)) return staff ? { tenantId: staff.tenantId } : {};
   const studentMemberships = await systemPrisma.membership.count({
     where: { userId: session.userId, role: "student" },
   });
   if (studentMemberships > 0) {
     throw blocked(AccessReasonCode.USE_STUDENT_SIGN_IN, "Use the student sign-in.");
   }
+  return {};
 }

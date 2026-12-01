@@ -8,7 +8,7 @@ Last updated: [TO CONFIRM: date of publication]
 
 Itqan is an online learning platform where teachers run their own academies. These terms apply to everyone who uses it: students, parents and guardians, teachers, assistants and administrators. The operator is [TO CONFIRM: legal name]. By creating an account or using the platform, you accept these terms and the [privacy policy](privacy-policy.en.md).
 
-**Students under 18** may use Itqan's course content only with the consent of a parent or guardian, given through an email confirmation or a signed form that the academy records. Until consent is recorded, the student can sign in but cannot open course content. The parent or guardian accepts these terms on the student's behalf.
+**Students under 18** may use Itqan. Each academy is responsible for having a parent's or guardian's permission for its students under 18 where the law requires it; Itqan does not collect or check that permission. [TO CONFIRM: the lawyer confirms who accepts these terms for a student under 18.]
 
 ## 2. Your account
 
@@ -59,6 +59,7 @@ You must not:
 Teachers and their assistants:
 - manage their students' access and data only for running their courses;
 - keep their students' data confidential and follow the [privacy policy](privacy-policy.en.md);
+- are responsible for having a parent's or guardian's permission for their students under 18 where the law requires it;
 - are responsible for the content they publish and for their dealings and payments with their students.
 
 [TO CONFIRM: the agreement between the operator and each teacher (data-processing terms, fees, and the end of the relationship) may need a separate contract.]

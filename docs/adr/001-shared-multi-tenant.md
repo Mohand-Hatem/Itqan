@@ -1,6 +1,6 @@
 # ADR-001: Shared multi-tenant deployment
 
-**Status:** Accepted · 2026-11-08
+**Status:** Accepted · 2026-11-08 · Amended by [ADR-015](015-central-dashboard-teacher-sites.md): hosting stays shared, and each teacher site is reached by its own domain (`tenant_domains`), with a central staff dashboard.
 
 **Context:** We start with one teacher but plan to sell to many. Separate installations mean N deployments, N databases and N migration runs per release.
 

@@ -1,11 +1,26 @@
-import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
+import { Inject, Injectable, Optional, UnauthorizedException } from "@nestjs/common";
 import { getRequestContext, type Membership, PrismaClient } from "@itqan/database";
 import { computePermissions, type MeResponse, type MyDevicesResponse } from "@itqan/shared";
-import { consentStateOf } from "../guardian-consent/consent-state.js";
+import { StorageService } from "../storage/storage.service.js";
 
 @Injectable()
 export class MeService {
-  constructor(@Inject(PrismaClient) private readonly db: PrismaClient) {}
+  constructor(
+    @Inject(PrismaClient) private readonly db: PrismaClient,
+    @Optional() @Inject(StorageService) private readonly storage?: StorageService,
+  ) {}
+
+  /** 10S.8: public URL of the tenant's logo for the dashboard sidebar; null without a ready logo. */
+  private async logoUrlOf(tenantId: string, settings: Record<string, unknown>): Promise<string | null> {
+    const branding = settings["branding"] as { logoAssetId?: unknown } | undefined;
+    const assetId = typeof branding?.logoAssetId === "string" ? branding.logoAssetId : null;
+    if (!assetId || !this.storage) return null;
+    const asset = await this.db.mediaAsset.findFirst({
+      where: { id: assetId, tenantId, status: "ready", purpose: "public" },
+      select: { storageKey: true },
+    });
+    return asset ? this.storage.publicUrl(asset.storageKey) : null;
+  }
 
   async getMe(userId: string, currentMembership?: Membership | null): Promise<MeResponse> {
     const user = await this.db.user.findUnique({
@@ -19,7 +34,6 @@ export class MeService {
         isSuperAdmin: true,
         mustChangePassword: true,
         status: true,
-        isMinor: true,
         createdAt: true,
       },
     });
@@ -60,11 +74,13 @@ export class MeService {
       });
 
       if (tenantRecord) {
+        const settings = (tenantRecord.settings as Record<string, unknown>) ?? {};
         tenantPayload = {
           id: tenantRecord.id,
           slug: tenantRecord.slug,
           name: tenantRecord.name,
-          settings: (tenantRecord.settings as Record<string, unknown>) ?? {},
+          logoUrl: await this.logoUrlOf(tenantRecord.id, settings),
+          settings,
         };
       }
 
@@ -108,7 +124,6 @@ export class MeService {
         isSuperAdmin: user.isSuperAdmin,
         mustChangePassword: user.mustChangePassword,
         status: user.status,
-        guardianConsent: await consentStateOf(user.id, user.isMinor),
         createdAt: user.createdAt.toISOString(),
       },
       tenant: tenantPayload,

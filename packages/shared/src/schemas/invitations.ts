@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { GuardianInfoSchema } from "./guardian-consent.js";
 
 export const InvitationCreateSchema = z
   .object({
@@ -37,17 +36,9 @@ export const InvitationRegisterSchema = z
     // Staff invitations need 12 characters (FR-A09), checked against the invitation's role.
     password: z.string().min(8, "Password must be at least 8 characters").max(128),
     phone: z.string().trim().optional(),
-    // 10R.7 (FR-A06): used for student invitations only.
-    isMinor: z.boolean().default(false),
-    guardian: GuardianInfoSchema.optional(),
-  })
-  .refine((data) => data.isMinor || !data.guardian, {
-    message: "A guardian is named only for a student under 18.",
-    path: ["guardian"],
   });
 export type InvitationRegisterInput = z.infer<typeof InvitationRegisterSchema>;
 
-/** 10R.7: accepting never asks for consent; the account's own consent state applies. */
 export const InvitationAcceptSchema = z.object({
   token: z.string().min(10, "Invalid invitation token"),
 });

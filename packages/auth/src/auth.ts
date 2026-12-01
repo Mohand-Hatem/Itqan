@@ -2,10 +2,12 @@ import process from "node:process";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { openAPI } from "better-auth/plugins";
-import { systemPrisma } from "@itqan/database";
+import { createTenantLookup, normalizeHost, systemPrisma } from "@itqan/database";
 import { sendResetPasswordEmail, sendVerificationEmail } from "./email/client.js";
 import { accountPolicyPlugin } from "./account-policy.js";
 import { resolveAuthSecret } from "./secrets.js";
+import { linkOnOwnSite } from "./site-links.js";
+import { authCookieOptions } from "./cookie-config.js";
 import { guardNewSession, studentSignInPlugin } from "./student-sign-in.js";
 
 /**
@@ -29,18 +31,39 @@ export const DISABLED_AUTH_PATHS = [
   "/verify-password",
 ];
 
+const STATIC_TRUSTED_ORIGINS = [
+  "http://localhost:3000",
+  "http://localhost:8080",
+  "http://*.localhost",
+  "http://*.localhost:8080",
+  "http://*.localhost:3000",
+];
+
+// 10S.10 (ADR-015): a teacher's own domain is trusted for the request that comes from it. Better
+// Auth resolves trusted origins on every call, so only a request whose Origin is not one of ours
+// costs a lookup, through the same 60 s cache the API middleware uses. Server-side calls send no
+// Origin and never touch the database. Plain http is trusted only outside production.
+const domainLookup = createTenantLookup(systemPrisma);
+export async function trustedOriginsFor(request?: Request): Promise<string[]> {
+  const origin = request?.headers.get("origin");
+  if (!origin) return STATIC_TRUSTED_ORIGINS;
+  let url: URL;
+  try {
+    url = new URL(origin);
+  } catch {
+    return STATIC_TRUSTED_ORIGINS;
+  }
+  const secure = url.protocol === "https:" || process.env["NODE_ENV"] !== "production";
+  if (!secure || !(await domainLookup.findByHost(normalizeHost(url.host)))) return STATIC_TRUSTED_ORIGINS;
+  return [...STATIC_TRUSTED_ORIGINS, url.origin];
+}
+
 export const auth = betterAuth({
   appName: "Itqan",
   secret: resolveAuthSecret(),
   disabledPaths: DISABLED_AUTH_PATHS,
   baseURL: process.env["BETTER_AUTH_URL"] || "http://localhost:3000",
-  trustedOrigins: [
-    "http://localhost:3000",
-    "http://localhost:8080",
-    "http://*.localhost",
-    "http://*.localhost:8080",
-    "http://*.localhost:3000",
-  ],
+  trustedOrigins: trustedOriginsFor,
   database: prismaAdapter(systemPrisma, {
     provider: "postgresql",
     // Real transactions: the student login locks the user row until the session is written (ADR-011).
@@ -58,9 +81,9 @@ export const auth = betterAuth({
     },
     session: {
       create: {
-        before: async (session) => {
-          await guardNewSession(session);
-          return { data: session };
+        before: async (session, ctx) => {
+          const { tenantId } = await guardNewSession(session, ctx?.headers);
+          return { data: tenantId ? { ...session, tenantId } : session };
         },
       },
     },
@@ -72,13 +95,16 @@ export const auth = betterAuth({
     // Rate limits key on X-Real-IP, which nginx overwrites with the address it saw (the visitor,
     // via CF-Connecting-IP in staging). A client-sent X-Forwarded-For is never trusted (step 10.3).
     ipAddress: { ipAddressHeaders: ["x-real-ip"] },
+    // 10S.18: "__Host-" session cookie in production only (cookie-config.ts).
+    ...authCookieOptions(process.env["NODE_ENV"] === "production"),
   },
   emailVerification: {
     // Never log the link: it carries the token (CLAUDE.md "never log tokens").
     sendVerificationEmail: async ({ user, url, token }) => {
       await sendVerificationEmail({
         to: user.email,
-        url,
+        // 10S.14: the link opens on the person's own site (ADR-015 §9).
+        url: await linkOnOwnSite(user.id, url),
         token,
         name: user.name,
       });
@@ -112,7 +138,8 @@ export const auth = betterAuth({
       if (!user.emailVerified) return;
       await sendResetPasswordEmail({
         to: user.email,
-        url,
+        // 10S.14: the link opens on the person's own site (ADR-015 §9).
+        url: await linkOnOwnSite(user.id, url),
         token,
         name: user.name,
       });
@@ -132,7 +159,7 @@ export const auth = betterAuth({
     cookieCache: {
       enabled: false,
     },
-    // Set only by our student sign-in (ADR-011), never from client input.
+    // Set only by the server (student sign-in, ADR-011; staff sessions, 10S.8), never from client input.
     additionalFields: {
       deviceId: {
         type: "string",
@@ -195,13 +222,6 @@ export const auth = betterAuth({
       },
       // Read by AccessGuard from the session user (FR-A08); never set from client input.
       mustChangePassword: {
-        type: "boolean",
-        required: false,
-        defaultValue: false,
-        input: false,
-      },
-      // Read by the guardian-consent gate (10R.7, FR-A06); set by our routes only.
-      isMinor: {
         type: "boolean",
         required: false,
         defaultValue: false,

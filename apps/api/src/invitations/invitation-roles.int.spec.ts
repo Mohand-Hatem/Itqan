@@ -135,7 +135,7 @@ describe("who may invite whom (FR-E01)", () => {
     expect(reasonOf(res.body)).toBe(ProvisioningReason.MEMBERSHIP_ALREADY_EXISTS);
   });
 
-  it("lets the super admin invite a teacher with a link on the academy's own address", async () => {
+  it("lets the super admin invite a teacher with a link to the dashboard", async () => {
     const home = await fx.tenant();
     const admin = await fx.staffLogin(home, "teacher", { superAdmin: true });
     adminIds.push(admin.user.id);
@@ -152,7 +152,8 @@ describe("who may invite whom (FR-E01)", () => {
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({ role: "teacher" });
     const sent = getLastSentEmail(email)!;
-    expect(new URL(sent.url!).host).toBe(`${t.slug}.localhost`);
+    // 10S.9 (FR-T08): staff join on the central dashboard.
+    expect(new URL(sent.url!).host).toBe("dashboard.localhost");
   });
 });
 

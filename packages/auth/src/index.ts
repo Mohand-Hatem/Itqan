@@ -6,6 +6,7 @@ export {
   type AuthSession,
   type AuthUser,
   type SessionPayload,
+  trustedOriginsFor,
 } from "./auth.js";
 export {
   DEVICE_COOKIE_MAX_AGE,
@@ -28,7 +29,6 @@ export {
   sendEmail,
   sendExamOpeningEmail,
   sendGradeReleasedEmail,
-  sendGuardianConsentEmail,
   sendInvitationEmail,
   sendResetPasswordEmail,
   sendTestEmail,
@@ -43,12 +43,10 @@ export {
   type EmailTemplateParams,
   type ExamOpeningEmailParams,
   type GradeReleasedEmailParams,
-  type GuardianConsentEmailParams,
   getCourseAccessEmail,
   getDeviceRequestDecidedEmail,
   getExamOpeningEmail,
   getGradeReleasedEmail,
-  getGuardianConsentEmail,
   getInvitationEmail,
   getResetPasswordEmail,
   getVerificationEmail,
@@ -57,6 +55,9 @@ export {
 export { accountPolicyPlugin, requiredPasswordLength } from "./account-policy.js";
 export { isStaffOrSuperAdmin } from "./staff.js";
 export { guardNewSession, studentSignInPlugin } from "./student-sign-in.js";
+export { linkOnOwnSite, siteHostFor } from "./site-links.js";
+export { authNodeHandler } from "./node-handler.js";
+export { authCookieOptions, HOST_SESSION_COOKIE } from "./cookie-config.js";
 export {
   checkStudentAccess,
   verifyCredentials,

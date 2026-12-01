@@ -70,8 +70,11 @@ export class AccessGuard implements CanActivate {
       [context.getHandler(), context.getClass()],
     );
 
+    const reqContext = getRequestContext();
+
     if (superAdminOnly) {
-      if (!user.isSuperAdmin) {
+      // 10S.9 (FR-T08): platform routes answer only on the admin host.
+      if (!user.isSuperAdmin || reqContext?.kind !== "admin") {
         throw new ForbiddenException({
           statusCode: 403,
           reason: AccessReasonCode.NO_ACCESS,
@@ -80,8 +83,6 @@ export class AccessGuard implements CanActivate {
       }
       return true;
     }
-
-    const reqContext = getRequestContext();
 
     // 3. Admin portal host check (admin.localhost)
     if (reqContext?.kind === "admin") {
@@ -95,9 +96,27 @@ export class AccessGuard implements CanActivate {
       return true;
     }
 
+    // 10S.8 (FR-T07): on the dashboard without a staff session stamped with a tenant.
+    if (reqContext?.kind === "dashboard") {
+      throw new ForbiddenException({
+        statusCode: 403,
+        reason: AccessReasonCode.DASHBOARD_STAFF_ONLY,
+        message: "The dashboard is for teachers and assistants.",
+      });
+    }
+
     // 4. Tenant host check (tenant-slug.localhost)
     if (reqContext?.kind === "tenant") {
       const tenantId = reqContext.tenantId;
+
+      // 10S.16 (ADR-015 §4): admins act on academies only from the Admin Dashboard (admin host).
+      if (user.isSuperAdmin) {
+        throw new ForbiddenException({
+          statusCode: 403,
+          reason: AccessReasonCode.ADMIN_DASHBOARD_ONLY,
+          message: "Admins work from the Admin Dashboard.",
+        });
+      }
 
       // Paused roles come in the same query, so a pause or unpause applies on the next request.
       const row = await this.db.membership.findUnique({
@@ -113,17 +132,33 @@ export class AccessGuard implements CanActivate {
       const membership = row ? (({ tenant: _tenant, ...rest }) => rest)(row) : null;
 
       if (!membership || membership.status !== "active") {
-        if (!user.isSuperAdmin) {
-          throw new ForbiddenException({
-            statusCode: 403,
-            reason: AccessReasonCode.NO_ACCESS,
-            message: "You do not have active access to this tenant.",
-          });
-        }
+        throw new ForbiddenException({
+          statusCode: 403,
+          reason: AccessReasonCode.NO_ACCESS,
+          message: "You do not have active access to this tenant.",
+        });
       }
 
       if (membership) {
         req.membership = membership;
+
+        // 10S.9 (FR-T08, ADR-015): staff act only on the dashboard, students only on their
+        // academy's site. Admins never reach this point (refused above, 10S.16).
+        const isStaff = membership.role === "teacher" || membership.role === "assistant";
+        if (reqContext.site === "dashboard" && !isStaff) {
+          throw new ForbiddenException({
+            statusCode: 403,
+            reason: AccessReasonCode.DASHBOARD_STAFF_ONLY,
+            message: "The dashboard is for teachers and assistants.",
+          });
+        }
+        if (reqContext.site !== "dashboard" && isStaff) {
+          throw new ForbiddenException({
+            statusCode: 403,
+            reason: AccessReasonCode.USE_DASHBOARD,
+            message: "Teachers and assistants work in the dashboard.",
+          });
+        }
 
         if (pausedRoles.includes(membership.role)) {
           throw new ForbiddenException({
@@ -140,7 +175,7 @@ export class AccessGuard implements CanActivate {
         );
 
         if (requiredRoles && requiredRoles.length > 0) {
-          if (!requiredRoles.includes(membership.role) && !user.isSuperAdmin) {
+          if (!requiredRoles.includes(membership.role)) {
             throw new ForbiddenException({
               statusCode: 403,
               reason: AccessReasonCode.ROLE_FORBIDDEN,

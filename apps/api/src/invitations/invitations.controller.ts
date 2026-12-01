@@ -200,7 +200,7 @@ export class RegisterController {
   @Post()
   @Public()
   @HttpCode(201)
-  register(@Body() raw: unknown, @Headers("host") host: string = "localhost") {
+  register(@Body() raw: unknown) {
     const parsed = InvitationRegisterSchema.safeParse(raw);
     if (!parsed.success) {
       throw new BadRequestException({
@@ -210,6 +210,6 @@ export class RegisterController {
         errors: parsed.error.issues,
       });
     }
-    return this.service.register(parsed.data, host);
+    return this.service.register(parsed.data);
   }
 }

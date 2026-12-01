@@ -1,6 +1,6 @@
 # ADR-009: Local Docker during development, Vercel + Render preview, VPS only after approval
 
-**Status:** Accepted · 2026-11-09
+**Status:** Accepted · 2026-11-09 · The preview and the hosting plan are decided in the Production phase ([ADR-015](015-central-dashboard-teacher-sites.md) §8).
 
 **Context:** No VPS or domain is bought until the teacher sees the product and approves it. Running the whole stack on Vercel would break tenant subdomains (wildcards need Vercel nameservers), long SSE connections, in-memory SSE fan-out and `@nestjs/schedule` jobs, because NestJS becomes a serverless function there.
 

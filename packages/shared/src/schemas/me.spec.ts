@@ -7,13 +7,14 @@ describe("Permissions and MeResponse Schema", () => {
     expect(perms.canManageTenants).toBe(true);
     expect(perms.canManageSettings).toBe(true);
     expect(perms.canManageAssistants).toBe(true);
-    expect(perms.canManagePayments).toBe(true);
-    expect(perms.canViewPayments).toBe(true);
     expect(perms.canManageCourses).toBe(true);
     expect(perms.canManageStudents).toBe(true);
     expect(perms.canManageDevices).toBe(true);
     expect(perms.canDeleteCourse).toBe(true);
     expect(perms.canLearn).toBe(false);
+    // 10S.4 (FR-E06 removed): no payment permissions.
+    expect(perms).not.toHaveProperty("canManagePayments");
+    expect(perms).not.toHaveProperty("canViewPayments");
   });
 
   it("computes permissions for teacher", () => {
@@ -21,8 +22,6 @@ describe("Permissions and MeResponse Schema", () => {
     expect(perms.canManageTenants).toBe(false);
     expect(perms.canManageSettings).toBe(true);
     expect(perms.canManageAssistants).toBe(true);
-    expect(perms.canManagePayments).toBe(true);
-    expect(perms.canViewPayments).toBe(true);
     expect(perms.canManageCourses).toBe(true);
     expect(perms.canManageStudents).toBe(true);
     expect(perms.canManageDevices).toBe(true);
@@ -35,8 +34,6 @@ describe("Permissions and MeResponse Schema", () => {
     expect(perms.canManageTenants).toBe(false);
     expect(perms.canManageSettings).toBe(false);
     expect(perms.canManageAssistants).toBe(false);
-    expect(perms.canManagePayments).toBe(false);
-    expect(perms.canViewPayments).toBe(true);
     expect(perms.canManageCourses).toBe(true);
     expect(perms.canManageStudents).toBe(true);
     expect(perms.canManageDevices).toBe(true);
@@ -49,8 +46,6 @@ describe("Permissions and MeResponse Schema", () => {
     expect(perms.canManageTenants).toBe(false);
     expect(perms.canManageSettings).toBe(false);
     expect(perms.canManageAssistants).toBe(false);
-    expect(perms.canManagePayments).toBe(false);
-    expect(perms.canViewPayments).toBe(false);
     expect(perms.canManageCourses).toBe(false);
     expect(perms.canManageStudents).toBe(false);
     expect(perms.canManageDevices).toBe(false);
@@ -69,13 +64,13 @@ describe("Permissions and MeResponse Schema", () => {
         isSuperAdmin: false,
         mustChangePassword: false,
         status: "active",
-        guardianConsent: "not_required",
         createdAt: new Date().toISOString(),
       },
       tenant: {
         id: "019441a0-0000-7000-8000-000000000002",
         slug: "math",
         name: "Math Academy",
+        logoUrl: null,
         settings: { theme: "dark" },
       },
       membership: {

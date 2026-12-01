@@ -35,7 +35,7 @@
 |---|---|
 | Teachers, assistants, super admins: at least 12 characters. Students: at least 8 (FR-A09). | Our Zod schemas for direct creation, `/register`, admin reset and bootstrap; Better Auth before-hooks on `/change-password` (session user) and `/reset-password` (user from the `reset-password:<token>` record). The Better Auth global minimum stays 8. |
 | `must_change_password` (FR-A08) is set by direct creation (staff always, students by the `requirePasswordChange` choice, default on), by an administrative reset, and when an existing account gets its first staff role. Migration 10R.3 also sets it for every existing staff and super admin account, because a stored hash cannot show how long the password was. | Provisioning service, admin reset, migration |
-| While it is set, every Nest route returns 403 `PASSWORD_CHANGE_REQUIRED` except `GET /me`. Better Auth routes (`/change-password`, `/sign-out`, `/get-session`) are served by Next.js and stay reachable. | `AccessGuard` |
+| While it is set, every Nest route returns 403 `PASSWORD_CHANGE_REQUIRED` except `GET /me`. Better Auth routes (`/change-password`, `/sign-out`, `/get-session`) stay reachable (served by the API, where Better Auth is mounted since 10S.18). | `AccessGuard` |
 | A successful `/change-password` or `/reset-password` clears it and ends the user's other sessions. | Better Auth hooks |
 | Administrative reset: super admin only, never another super admin (FR-A07). Sets the new password and `must_change_password`, ends all the user's sessions on every tenant, keeps devices, audited without the password. | `POST /admin/users/:id/password` |
 
@@ -55,17 +55,33 @@ Passwords are hashed with Better Auth's scrypt (`auth.$context.password.hash`), 
 
 The `twoFactor` plugin and `staffMfaPlugin` are removed, so `/two-factor/*` and `/mfa/status` no longer exist. `disabledPaths` is checked by the HTTP router only; server-side `auth.api.*` calls in tests still work.
 
+## 1e. Where each role signs in (10S.8, 10S.9)
+
+| Site | Who signs in | How the tenant is known |
+|---|---|---|
+| Teacher site (teacher's domain or `<slug>.<root>`) | Students only, through `/sign-in/student` | From the host |
+| Central dashboard (`dashboard.<root>`) | Teachers and assistants, through `/sign-in/email` | The server finds the user's one staff membership and writes its tenant into the session. A student is refused with a reason code. |
+| Admin (`admin.<root>`) | Super admins | No tenant |
+
+One email belongs to one academy ([ADR-016](adr/016-one-email-one-academy.md)), so the dashboard needs no academy picker. Staff routes refuse a session from a teacher site, and student routes refuse a dashboard session.
+
+## 1f. Audit changes (2026-12-01, [ADR-015](adr/015-central-dashboard-teacher-sites.md) §9–12)
+
+- **Email links (10S.14):** verification and reset links are built by us from the person's own site: the student's academy site (primary domain, else `<slug>.<root>`), the staff dashboard for teachers and assistants, the Admin Dashboard for admins.
+- **One host per academy (10S.15):** with a primary domain, student sign-in on `<slug>.<root>` is refused with a reason code naming the primary domain, so the site redirects there.
+- **Admin only on the Admin Dashboard (10S.16):** admins are refused on teacher sites as well as on the staff dashboard.
+- **Auth in the API (10S.18):** Better Auth is mounted in NestJS with its own Node handler, before Nest's routes so it reads the raw body; JSON and form parsing are switched back on for every other route. In production the session cookie is `__Host-itqan.session_token` (Secure, Path=/, no Domain) and every auth cookie is Secure; development on http keeps `better-auth.session_token` (`packages/auth/src/cookie-config.ts`).
+
 ## 2. Device cookie
 
 ```text
 __Secure-lms_device = <deviceId>.<secret>
-Domain=.<root-domain>; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=400 days
+Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=400 days   (host-only: no Domain=, since 10S.10)
 ```
 
 - `secret` = 32 random bytes (`crypto.randomBytes`), base64url. DB stores `sha256(secret)`; compare with `timingSafeEqual`.
-- The parent-domain cookie lets one laptop count as one device across all tenant subdomains.
-- On the Vercel preview the cookie is host-only (no `Domain`), because `vercel.app` cannot hold a parent-domain cookie (ADR-009).
-- Shortcut: custom domains (later) cannot share this cookie, so a device would bind per domain there. Revisit when custom domains ship.
+- Host-only since 10S.10 ([ADR-015](adr/015-central-dashboard-teacher-sites.md)): a teacher's own domain cannot share a parent-domain cookie, and a student belongs to one academy, so one site is enough. A cookie set earlier on the parent domain (`Domain=.<root-domain>`) is still sent by the browser and still read.
+- Teacher domains are trusted origins for Better Auth per request: a request whose `Origin` is a registered teacher domain (https; http only outside production) is trusted, checked through the same 60 s tenant cache. Requests with no `Origin` (server-side calls) never query the database; an earlier version that read every domain on each auth call starved the connection pool under load.
 
 ## 3. Student login algorithm
 
@@ -88,7 +104,7 @@ Runs in our own student sign-in endpoint, added to Better Auth as a plugin, with
 8. Create session with device_id and tenant_id; update device.last_seen_at. COMMIT.
 ```
 
-Same device, another tenant subdomain: allowed (step 7 only blocks other devices).
+A student has one academy ([ADR-016](adr/016-one-email-one-academy.md)), so step 2 finds at most one membership.
 
 ## 4. Blocked screens
 
@@ -158,4 +174,3 @@ Staff and super admin sign-ins on `/sign-in/email` are audited (FR-L01, 10R.3): 
 | Invitation check | 10 / min per IP |
 | Device and sign-out requests | 3 / hour per email, 10 / hour per IP |
 | Invitation accept with password, no session (10R.6) | 10 / hour per IP; every try also needs the emailed 256-bit token |
-| Guardian consent requests (10R.7) | 3 / hour per student |

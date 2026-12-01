@@ -1,6 +1,6 @@
 # ADR-007: Global users, per-tenant memberships
 
-**Status:** Accepted · 2026-11-08
+**Status:** Accepted · 2026-11-08 · Amended by [ADR-016](016-one-email-one-academy.md): users stay global, but an email belongs to one academy only.
 
 **Context:** Better Auth makes email unique across all users. A student may study with two teachers.
 

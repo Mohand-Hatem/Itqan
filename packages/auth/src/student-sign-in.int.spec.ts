@@ -113,7 +113,7 @@ describe("student sign-in: device binding", () => {
     expect(raw).toMatch(/HttpOnly/i);
     expect(raw).toMatch(/Secure/i);
     expect(raw).toMatch(/SameSite=Lax/i);
-    expect(raw).toMatch(/Domain=\.localhost/i);
+    expect(raw).not.toMatch(/Domain=/i); // host-only since 10S.10 (ADR-015)
     expect(raw).toMatch(/Max-Age=34560000/i);
     const secret = res.deviceCookie!.split(".").pop()!;
     expect(device!.secretHash).toBe(hashDeviceSecret(secret)); // only the hash is stored
@@ -191,19 +191,17 @@ describe("student sign-in: device binding", () => {
     expect(await devices(user.id)).toHaveLength(1);
   });
 
-  it("the same device may open a session on another tenant", async () => {
+  // 10S.3 (ADR-016): a student belongs to one academy, so another academy's site refuses them,
+  // even from the device they already use.
+  it("another tenant's site refuses the student, even on their own device", async () => {
     const [a, b] = [await makeTenant(), await makeTenant()];
     const user = await student(a.id);
-    await systemPrisma.membership.create({
-      data: { userId: user.id, tenantId: b.id, role: "student" },
-    });
 
     const first = await signIn(user.email, a.slug);
     const second = await signIn(user.email, b.slug, { cookie: first.deviceCookie });
-    expect(second.status).toBe(200);
+    expect(second).toMatchObject({ status: 403, code: "NO_ACCESS" });
     const rows = await sessions(user.id);
-    expect(rows.map((s) => s.tenantId).sort()).toEqual([a.id, b.id].sort());
-    expect(new Set(rows.map((s) => s.deviceId)).size).toBe(1);
+    expect(rows.map((s) => s.tenantId)).toEqual([a.id]);
   });
 });
 

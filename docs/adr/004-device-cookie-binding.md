@@ -1,6 +1,6 @@
 # ADR-004: Bind devices with an HttpOnly cookie secret
 
-**Status:** Accepted · 2026-11-08
+**Status:** Accepted · 2026-11-08 · Amended by [ADR-015](015-central-dashboard-teacher-sites.md): the cookie is set per domain, not on the parent domain.
 
 **Context:** Browsers expose no hardware ID. Fingerprinting is unreliable and spoofable. Passkeys sync across devices.
 

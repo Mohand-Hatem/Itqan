@@ -205,7 +205,7 @@ describe("Students API (Integration — Step 6.8a)", () => {
   });
 
   describe("GET /api/students/:membershipId (Detail Aggregate)", () => {
-    it("returns full detail aggregate (profile, courses, devices, sessions, grades, payments)", async () => {
+    it("returns full detail aggregate (profile, courses, devices, sessions, grades; no payments, 10S.4)", async () => {
       const t = await fx.tenant();
       const teacher = await fx.staffLogin(t, "teacher");
       const student = await createAndLoginStudent(t, "Full Detail Student", "+201099999999");
@@ -247,7 +247,6 @@ describe("Students API (Integration — Step 6.8a)", () => {
         devices: Array<{ status: string }>;
         sessions: Array<{ id: string }>;
         grades: unknown[];
-        payments: unknown[];
       };
 
       expect(body.profile.membershipId).toBe(student.membership.id);
@@ -264,7 +263,7 @@ describe("Students API (Integration — Step 6.8a)", () => {
       expect(body.devices.length).toBeGreaterThanOrEqual(1);
       expect(body.sessions.some((s) => s.id === sess.id)).toBe(true);
       expect(body.grades).toEqual([]);
-      expect(body.payments).toEqual([]);
+      expect(body).not.toHaveProperty("payments");
     });
   });
 

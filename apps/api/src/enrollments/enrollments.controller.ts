@@ -46,10 +46,10 @@ export class EnrollmentsController {
   constructor(@Inject(EnrollmentsService) private readonly service: EnrollmentsService) {}
 
   @Delete(":id")
-  @Roles("teacher") // Assistants receive 403 Forbidden automatically by AccessGuard; Super admins bypass AccessGuard
+  @Roles("teacher") // Assistants get 403 from the AccessGuard; admins use the Admin Dashboard (10S.16)
   @HttpCode(200)
   terminate(@Param("id", new ParseUUIDPipe()) id: string, @CurrentUser() user: AuthUser) {
-    return this.service.terminate(id, user.id, !!user.isSuperAdmin);
+    return this.service.terminate(id, user.id);
   }
 }
 

@@ -270,15 +270,6 @@
                             "pending"
                           ]
                         },
-                        "guardianConsent": {
-                          "type": "string",
-                          "enum": [
-                            "not_required",
-                            "required",
-                            "pending",
-                            "given"
-                          ]
-                        },
                         "createdAt": {
                           "type": "string"
                         }
@@ -291,7 +282,6 @@
                         "isSuperAdmin",
                         "mustChangePassword",
                         "status",
-                        "guardianConsent",
                         "createdAt"
                       ],
                       "additionalProperties": false
@@ -311,6 +301,10 @@
                         "name": {
                           "type": "string"
                         },
+                        "logoUrl": {
+                          "nullable": true,
+                          "type": "string"
+                        },
                         "settings": {
                           "type": "object",
                           "additionalProperties": {}
@@ -320,6 +314,7 @@
                         "id",
                         "slug",
                         "name",
+                        "logoUrl",
                         "settings"
                       ],
                       "additionalProperties": false
@@ -424,12 +419,6 @@
                         "canManageAssistants": {
                           "type": "boolean"
                         },
-                        "canManagePayments": {
-                          "type": "boolean"
-                        },
-                        "canViewPayments": {
-                          "type": "boolean"
-                        },
                         "canManageCourses": {
                           "type": "boolean"
                         },
@@ -450,8 +439,6 @@
                         "canManageTenants",
                         "canManageSettings",
                         "canManageAssistants",
-                        "canManagePayments",
-                        "canViewPayments",
                         "canManageCourses",
                         "canManageStudents",
                         "canManageDevices",
@@ -484,7 +471,7 @@
           "Authentication & Accounts"
         ],
         "summary": "Get the signed-in user, membership, academy and permissions",
-        "description": "**Rules:**\n- Always answers, even while a password change is required, so the UI can send the user on.\n- `user.mustChangePassword` true: show the change-password screen (FR-A08).\n- `user.guardianConsent` `required` or `pending`: course content stays closed (FR-A06).\n\n**Who:** any signed-in member of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.\n\n**Password change:** answers even while the user must change their password.",
+        "description": "**Rules:**\n- Always answers, even while a password change is required, so the UI can send the user on.\n- `user.mustChangePassword` true: show the change-password screen (FR-A08).\n- On the dashboard host the academy comes from the session; `tenant.name` and `tenant.logoUrl` feed the sidebar (10S.8).\n\n**Who:** any signed-in member of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.\n\n**Password change:** answers even while the user must change their password.",
         "security": [
           {
             "cookie": []
@@ -534,7 +521,7 @@
             "description": "`INVALID_EMAIL_OR_PASSWORD`"
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `NO_ACCESS`, `TENANT_PAUSED`, `USE_STAFF_SIGN_IN`, `EMAIL_NOT_VERIFIED`"
+            "description": "`USER_SUSPENDED`, `NO_ACCESS`, `TENANT_PAUSED`, `USE_STAFF_SIGN_IN`, `EMAIL_NOT_VERIFIED`, `USE_PRIMARY_DOMAIN`"
           },
           "409": {
             "description": "`DEVICE_REQUEST_NOT_NEEDED`, `REQUEST_ALREADY_OPEN`"
@@ -601,7 +588,7 @@
             "description": "`INVALID_EMAIL_OR_PASSWORD`"
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `NO_ACCESS`, `TENANT_PAUSED`, `USE_STAFF_SIGN_IN`, `EMAIL_NOT_VERIFIED`"
+            "description": "`USER_SUSPENDED`, `NO_ACCESS`, `TENANT_PAUSED`, `USE_STAFF_SIGN_IN`, `EMAIL_NOT_VERIFIED`, `USE_PRIMARY_DOMAIN`"
           },
           "409": {
             "description": "`SIGN_OUT_REQUEST_NOT_NEEDED`, `DEVICE_LIMIT`"
@@ -1089,7 +1076,7 @@
           "Student Management"
         ],
         "summary": "Get a student's profile, courses, devices and sessions",
-        "description": "`profile.guardianConsent.details` (guardian name, email, evidence) is shown only to the academy that recorded the consent and to the super admin.\n\n**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "description": "**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
         "security": [
           {
             "cookie": []
@@ -1143,15 +1130,6 @@
                         "format": "uuid",
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                       }
-                    },
-                    "guardianConsent": {
-                      "type": "string",
-                      "enum": [
-                        "not_required",
-                        "required",
-                        "pending",
-                        "given"
-                      ]
                     }
                   },
                   "required": [
@@ -1161,8 +1139,7 @@
                     "existingUserLinked",
                     "emailVerified",
                     "mustChangePassword",
-                    "enrollmentIds",
-                    "guardianConsent"
+                    "enrollmentIds"
                   ],
                   "additionalProperties": false
                 }
@@ -1189,7 +1166,7 @@
           "Student Management"
         ],
         "summary": "Create a student account directly",
-        "description": "**Rules:**\n- The email must be new; an existing account needs an invitation (409 USE_INVITATION).\n- Active at once, email unverified, no email sent. Password 8+; `requirePasswordChange` defaults to true.\n- `isMinor` true: content stays closed until a guardian consents (`guardianConsent: required`).\n- Audited, never with the password.\n\n**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "description": "**Rules:**\n- The email must be new; an existing account needs an invitation (409 USE_INVITATION).\n- Active at once, email unverified, no email sent. Password 8+; `requirePasswordChange` defaults to true.\n- Audited, never with the password.\n\n**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
         "security": [
           {
             "cookie": []
@@ -1234,10 +1211,6 @@
                   "requirePasswordChange": {
                     "default": true,
                     "type": "boolean"
-                  },
-                  "isMinor": {
-                    "default": false,
-                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -1252,7 +1225,6 @@
                 "email": "omar@example.com",
                 "password": "Student-Pass-1",
                 "phone": "+966500000000",
-                "isMinor": true,
                 "courseIds": [
                   "0193f6a0-7c1e-7d3a-9a4b-2c5d6e7f8a9b"
                 ],
@@ -1905,14 +1877,14 @@
             "description": "`UNAUTHORIZED`"
           },
           "409": {
-            "description": "`INVITATION_NOT_AVAILABLE`, `MEMBERSHIP_ALREADY_EXISTS`"
+            "description": "`INVITATION_NOT_AVAILABLE`, `MEMBERSHIP_ALREADY_EXISTS`, `EMAIL_NOT_AVAILABLE`"
           }
         },
         "tags": [
           "Invitations & Joining"
         ],
         "summary": "Accept an invitation with the signed-in account",
-        "description": "**Rules:**\n- Needs a session whose email matches the invitation.\n- The email becomes verified; the membership gets the invited role.\n- A first staff role forces a password change. No guardian-consent prompt.\n\n**Who:** any signed-in user; no membership in this academy needed yet.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "description": "**Rules:**\n- Needs a session whose email matches the invitation.\n- The email becomes verified; the membership gets the invited role.\n- A first staff role forces a password change.\n\n**Who:** any signed-in user; no membership in this academy needed yet.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
         "security": [
           {
             "cookie": []
@@ -1957,7 +1929,7 @@
             "description": "`INVALID_EMAIL_OR_PASSWORD`"
           },
           "409": {
-            "description": "`INVITATION_NOT_AVAILABLE`"
+            "description": "`INVITATION_NOT_AVAILABLE`, `EMAIL_NOT_AVAILABLE`"
           },
           "429": {
             "description": "Rate limit reached."
@@ -2004,22 +1976,13 @@
     "/api/register": {
       "post": {
         "operationId": "registerWithInvitation",
-        "parameters": [
-          {
-            "name": "host",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "parameters": [],
         "responses": {
           "201": {
             "description": "Success"
           },
           "400": {
-            "description": "`INVALID_BODY`, `PASSWORD_TOO_SHORT`, `GUARDIAN_EMAIL_SAME_AS_STUDENT`"
+            "description": "`INVALID_BODY`, `PASSWORD_TOO_SHORT`"
           },
           "409": {
             "description": "`INVITATION_NOT_AVAILABLE`, `USER_ALREADY_EXISTS`"
@@ -2029,7 +1992,7 @@
           "Invitations & Joining"
         ],
         "summary": "Create an account from an invitation",
-        "description": "**Rules:**\n- Staff invitations need a 12+ password, student invitations 8+.\n- The email is verified by the link itself; the account is active at once.\n- A minor may name a guardian, who gets the consent email after the account is created.\n\n**Who:** anyone, no session needed.\n\n**Authentication:** none.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "description": "**Rules:**\n- Staff invitations need a 12+ password, student invitations 8+.\n- The email is verified by the link itself; the account is active at once.\n\n**Who:** anyone, no session needed.\n\n**Authentication:** none.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -2054,39 +2017,6 @@
                   },
                   "phone": {
                     "type": "string"
-                  },
-                  "isMinor": {
-                    "default": false,
-                    "type": "boolean"
-                  },
-                  "guardian": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string",
-                        "minLength": 2,
-                        "maxLength": 100
-                      },
-                      "relationship": {
-                        "type": "string",
-                        "enum": [
-                          "parent",
-                          "legal_guardian",
-                          "other"
-                        ]
-                      },
-                      "email": {
-                        "type": "string",
-                        "format": "email",
-                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                      }
-                    },
-                    "required": [
-                      "name",
-                      "relationship",
-                      "email"
-                    ],
-                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -2098,13 +2028,7 @@
               "example": {
                 "token": "token-from-the-email-link",
                 "name": "Omar Ali",
-                "password": "Student-Pass-1",
-                "isMinor": true,
-                "guardian": {
-                  "name": "Ali Hassan",
-                  "relationship": "parent",
-                  "email": "ali.parent@example.com"
-                }
+                "password": "Student-Pass-1"
               }
             }
           }
@@ -2200,595 +2124,6 @@
               "example": {
                 "email": "teacher@alnoor.example",
                 "role": "teacher"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/me/guardian-consent/request": {
-      "post": {
-        "operationId": "requestMyGuardianConsent",
-        "parameters": [
-          {
-            "name": "host",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "pending"
-                      ]
-                    },
-                    "expiresAt": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status",
-                    "expiresAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`INVALID_BODY`, `GUARDIAN_EMAIL_SAME_AS_STUDENT`"
-          },
-          "401": {
-            "description": "Not signed in."
-          },
-          "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`"
-          },
-          "409": {
-            "description": "`CONSENT_ALREADY_GIVEN`, `CONSENT_NOT_REQUIRED`"
-          },
-          "429": {
-            "description": "`CONSENT_REQUEST_LIMIT`"
-          }
-        },
-        "tags": [
-          "Guardian Consent"
-        ],
-        "summary": "Ask my guardian for consent by email",
-        "description": "**Rules:**\n- The guardian's email must differ from the student's.\n- One pending request per person: asking again sends a new link and the old one stops working.\n- At most 3 emails an hour per student. The link is valid for 7 days.\n\n**Who:** student of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "guardianName": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 100
-                  },
-                  "relationship": {
-                    "type": "string",
-                    "enum": [
-                      "parent",
-                      "legal_guardian",
-                      "other"
-                    ]
-                  },
-                  "guardianEmail": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  }
-                },
-                "required": [
-                  "guardianName",
-                  "relationship",
-                  "guardianEmail"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "guardianName": "Ali Hassan",
-                "relationship": "parent",
-                "guardianEmail": "ali.parent@example.com"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/students/{membershipId}/guardian-consent/request": {
-      "post": {
-        "operationId": "requestStudentGuardianConsent",
-        "parameters": [
-          {
-            "name": "membershipId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "host",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "pending"
-                      ]
-                    },
-                    "expiresAt": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status",
-                    "expiresAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`INVALID_BODY`, `GUARDIAN_EMAIL_SAME_AS_STUDENT`"
-          },
-          "401": {
-            "description": "Not signed in."
-          },
-          "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`"
-          },
-          "404": {
-            "description": "`MEMBERSHIP_NOT_FOUND`"
-          },
-          "409": {
-            "description": "`CONSENT_ALREADY_GIVEN`, `CONSENT_NOT_REQUIRED`"
-          },
-          "429": {
-            "description": "`CONSENT_REQUEST_LIMIT`"
-          }
-        },
-        "tags": [
-          "Guardian Consent"
-        ],
-        "summary": "Send a student's guardian the consent email",
-        "description": "Same rules and limits as `requestMyGuardianConsent`, for a student of this academy.\n\n**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "guardianName": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 100
-                  },
-                  "relationship": {
-                    "type": "string",
-                    "enum": [
-                      "parent",
-                      "legal_guardian",
-                      "other"
-                    ]
-                  },
-                  "guardianEmail": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  }
-                },
-                "required": [
-                  "guardianName",
-                  "relationship",
-                  "guardianEmail"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "guardianName": "Ali Hassan",
-                "relationship": "parent",
-                "guardianEmail": "ali.parent@example.com"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/students/{membershipId}/guardian-consent": {
-      "post": {
-        "operationId": "recordOfflineGuardianConsent",
-        "parameters": [
-          {
-            "name": "membershipId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "given"
-                      ]
-                    },
-                    "method": {
-                      "type": "string",
-                      "enum": [
-                        "offline"
-                      ]
-                    },
-                    "obtainedAt": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status",
-                    "method",
-                    "obtainedAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`INVALID_BODY`"
-          },
-          "401": {
-            "description": "Not signed in."
-          },
-          "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`"
-          },
-          "404": {
-            "description": "`MEMBERSHIP_NOT_FOUND`"
-          },
-          "409": {
-            "description": "`CONSENT_ALREADY_GIVEN`, `CONSENT_NOT_REQUIRED`"
-          }
-        },
-        "tags": [
-          "Guardian Consent"
-        ],
-        "summary": "Record consent from a signed offline form",
-        "description": "**Rules:**\n- Only a reference to the document is stored, never a copy or an ID number.\n- Replaces a pending email request. Opens content in every academy the student belongs to. Audited.\n\n**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "guardianName": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 100
-                  },
-                  "relationship": {
-                    "type": "string",
-                    "enum": [
-                      "parent",
-                      "legal_guardian",
-                      "other"
-                    ]
-                  },
-                  "obtainedOn": {
-                    "type": "string",
-                    "format": "date",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                  },
-                  "evidenceReference": {
-                    "type": "string",
-                    "minLength": 3,
-                    "maxLength": 200
-                  },
-                  "notes": {
-                    "type": "string",
-                    "maxLength": 500
-                  }
-                },
-                "required": [
-                  "guardianName",
-                  "relationship",
-                  "obtainedOn",
-                  "evidenceReference"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "guardianName": "Ali Hassan",
-                "relationship": "legal_guardian",
-                "obtainedOn": "2026-11-01",
-                "evidenceReference": "Signed form #114, office file 2026"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/students/{membershipId}/guardian-consent/withdraw": {
-      "post": {
-        "operationId": "withdrawGuardianConsent",
-        "parameters": [
-          {
-            "name": "membershipId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "given",
-                        "withdrawn"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "status"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in."
-          },
-          "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`"
-          },
-          "404": {
-            "description": "`MEMBERSHIP_NOT_FOUND`, `NO_CONSENT_TO_WITHDRAW`"
-          }
-        },
-        "tags": [
-          "Guardian Consent"
-        ],
-        "summary": "Record that the guardian withdrew consent",
-        "description": "Content closes again in every academy. The record stays as history. Audited.\n\n**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
-        "security": [
-          {
-            "cookie": []
-          }
-        ]
-      }
-    },
-    "/api/guardian-consent/check": {
-      "get": {
-        "operationId": "checkGuardianConsentLink",
-        "parameters": [
-          {
-            "name": "token",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 10
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "studentName": {
-                      "type": "string"
-                    },
-                    "tenantName": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "policyVersion": {
-                      "type": "string"
-                    },
-                    "expiresAt": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "studentName",
-                    "tenantName",
-                    "policyVersion",
-                    "expiresAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "410": {
-            "description": "`CONSENT_LINK_NOT_AVAILABLE`"
-          },
-          "429": {
-            "description": "Rate limit reached."
-          }
-        },
-        "tags": [
-          "Guardian Consent"
-        ],
-        "summary": "Show what a consent link is for",
-        "description": "Student name, academy and policy version for the guardian's page. Consumes nothing.\n\n**Who:** anyone, no session needed.\n\n**Authentication:** none.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.\n\n**Rate limit:** 20 per hour per IP.",
-        "security": []
-      }
-    },
-    "/api/guardian-consent/confirm": {
-      "post": {
-        "operationId": "confirmGuardianConsent",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "given",
-                        "withdrawn"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "status"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`INVALID_BODY`"
-          },
-          "410": {
-            "description": "`CONSENT_LINK_NOT_AVAILABLE`"
-          },
-          "429": {
-            "description": "Rate limit reached."
-          }
-        },
-        "tags": [
-          "Guardian Consent"
-        ],
-        "summary": "Guardian confirms consent",
-        "description": "The token from the email is the only key, and it works once. Stores the policy version, time, IP and browser.\n\n**Who:** anyone, no session needed.\n\n**Authentication:** none.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.\n\n**Rate limit:** 20 per hour per IP.",
-        "security": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "token": {
-                    "type": "string",
-                    "minLength": 10
-                  },
-                  "guardianName": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 100
-                  },
-                  "relationship": {
-                    "type": "string",
-                    "enum": [
-                      "parent",
-                      "legal_guardian",
-                      "other"
-                    ]
-                  },
-                  "agree": {
-                    "type": "boolean",
-                    "enum": [
-                      true
-                    ]
-                  }
-                },
-                "required": [
-                  "token",
-                  "guardianName",
-                  "relationship",
-                  "agree"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "token": "token-from-the-email-link",
-                "guardianName": "Ali Hassan",
-                "relationship": "parent",
-                "agree": true
               }
             }
           }
@@ -3051,22 +2386,13 @@
     "/api/register-with-code": {
       "post": {
         "operationId": "registerWithCode",
-        "parameters": [
-          {
-            "name": "host",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "parameters": [],
         "responses": {
           "201": {
             "description": "Success"
           },
           "400": {
-            "description": "`INVALID_BODY`, `GUARDIAN_EMAIL_SAME_AS_STUDENT`"
+            "description": "`INVALID_BODY`"
           },
           "404": {
             "description": "`CODE_NOT_FOUND`, `COURSE_NOT_FOUND`"
@@ -3082,7 +2408,7 @@
           "Access Codes"
         ],
         "summary": "Create a student account with an access code",
-        "description": "**Rules:**\n- The account is pending until the emailed verification link is used.\n- No guardian-consent prompt; a minor may name a guardian, who gets the consent email.\n- 5 attempts per code per 15 minutes.\n\n**Who:** anyone, no session needed.\n\n**Authentication:** none.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.\n\n**Rate limit:** 5 per 15 minutes per access code.",
+        "description": "**Rules:**\n- The account is pending until the emailed verification link is used.\n- 5 attempts per code per 15 minutes.\n\n**Who:** anyone, no session needed.\n\n**Authentication:** none.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.\n\n**Rate limit:** 5 per 15 minutes per access code.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -3112,39 +2438,6 @@
                   },
                   "phone": {
                     "type": "string"
-                  },
-                  "isMinor": {
-                    "default": false,
-                    "type": "boolean"
-                  },
-                  "guardian": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string",
-                        "minLength": 2,
-                        "maxLength": 100
-                      },
-                      "relationship": {
-                        "type": "string",
-                        "enum": [
-                          "parent",
-                          "legal_guardian",
-                          "other"
-                        ]
-                      },
-                      "email": {
-                        "type": "string",
-                        "format": "email",
-                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                      }
-                    },
-                    "required": [
-                      "name",
-                      "relationship",
-                      "email"
-                    ],
-                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -3158,8 +2451,7 @@
                 "code": "ITQ-ABCD-EFGH-JKLM",
                 "name": "Sara Omar",
                 "email": "sara@example.com",
-                "password": "Student-Pass-1",
-                "isMinor": false
+                "password": "Student-Pass-1"
               }
             }
           }
@@ -3184,7 +2476,7 @@
             "description": "`CODE_NOT_FOUND`"
           },
           "409": {
-            "description": "`CODE_NOT_AVAILABLE`, `ALREADY_ENROLLED`"
+            "description": "`CODE_NOT_AVAILABLE`, `ALREADY_ENROLLED`, `EMAIL_NOT_AVAILABLE`"
           },
           "429": {
             "description": "Rate limit reached."
@@ -3194,7 +2486,7 @@
           "Access Codes"
         ],
         "summary": "Redeem an access code with the signed-in account",
-        "description": "Never asks for guardian consent; the content gate decides access.\n\n**Who:** any signed-in user; no membership in this academy needed yet.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.\n\n**Rate limit:** 5 per 15 minutes per access code.",
+        "description": "**Who:** any signed-in user; no membership in this academy needed yet.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.\n\n**Rate limit:** 5 per 15 minutes per access code.",
         "security": [
           {
             "cookie": []
@@ -3258,7 +2550,7 @@
           "Enrollments & Course Access"
         ],
         "summary": "Give a student lifetime access to a course",
-        "description": "**Rules:**\n- Reactivates an ended enrollment.\n- Sends an in-app notification, plus an email when the address is verified. Audited.\n- A minor without consent is enrolled but the content stays closed.\n\n**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "description": "**Rules:**\n- Reactivates an ended enrollment.\n- Sends an in-app notification, plus an email when the address is verified. Audited.\n\n**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
         "security": [
           {
             "cookie": []
@@ -3349,7 +2641,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `ENROLLMENT_REQUIRED`, `ENROLLMENT_TERMINATED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `ENROLLMENT_REQUIRED`, `ENROLLMENT_TERMINATED`"
           },
           "404": {
             "description": "`COURSE_NOT_FOUND`"
@@ -3641,14 +2933,14 @@
             "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
           },
           "409": {
-            "description": "`SLUG_ALREADY_EXISTS`, `MEMBERSHIP_ALREADY_EXISTS`"
+            "description": "`SLUG_ALREADY_EXISTS`, `MEMBERSHIP_ALREADY_EXISTS`, `EMAIL_NOT_AVAILABLE`"
           }
         },
         "tags": [
           "Platform Administration"
         ],
         "summary": "Create an academy with its first teacher",
-        "description": "**Rules:**\n- The first teacher is created like any direct account: active, email unverified, must change password.\n- An existing account is linked instead (audited); its password and profile are not touched.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "description": "**Rules:**\n- The first teacher is created like any direct account: active, email unverified, must change password.\n- An existing account is linked instead (audited); its password and profile are not touched.\n- `audience` (`school` or `college`) is required. It is a label only (10S.7).\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
         "security": [
           {
             "cookie": []
@@ -3672,6 +2964,17 @@
                     "maxLength": 32,
                     "pattern": "^[a-z0-9](?!.*--)[a-z0-9-]{1,30}[a-z0-9]$"
                   },
+                  "audience": {
+                    "type": "string",
+                    "enum": [
+                      "school",
+                      "college"
+                    ]
+                  },
+                  "template": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$"
+                  },
                   "teacherEmail": {
                     "type": "string",
                     "format": "email",
@@ -3691,12 +2994,14 @@
                 "required": [
                   "name",
                   "slug",
+                  "audience",
                   "teacherEmail"
                 ]
               },
               "example": {
                 "name": "Al-Noor Academy",
                 "slug": "alnoor",
+                "audience": "school",
                 "teacherEmail": "teacher@alnoor.example",
                 "teacherName": "Ahmed Hassan",
                 "temporaryPassword": "Temporary-Pass-2026"
@@ -3772,6 +3077,16 @@
                                 "student"
                               ]
                             }
+                          },
+                          "audience": {
+                            "type": "string",
+                            "enum": [
+                              "school",
+                              "college"
+                            ]
+                          },
+                          "template": {
+                            "type": "string"
                           },
                           "teachers": {
                             "type": "array",
@@ -3859,6 +3174,8 @@
                           "name",
                           "status",
                           "pausedRoles",
+                          "audience",
+                          "template",
                           "teachers",
                           "assistantCount",
                           "studentCount",
@@ -3979,8 +3296,8 @@
         "tags": [
           "Platform Administration"
         ],
-        "summary": "Rename an academy, change its slug or pause roles",
-        "description": "A paused role is blocked on this academy until it is unpaused (FR-T03).\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "summary": "Rename an academy, change its slug or audience, or pause roles",
+        "description": "A paused role is blocked on this academy until it is unpaused (FR-T03). `audience` is a label only (10S.7); a change is audited with the old value.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
         "security": [
           {
             "cookie": []
@@ -4014,13 +3331,25 @@
                         "student"
                       ]
                     }
+                  },
+                  "audience": {
+                    "type": "string",
+                    "enum": [
+                      "school",
+                      "college"
+                    ]
+                  },
+                  "template": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$"
                   }
                 }
               },
               "example": {
                 "pausedRoles": [
                   "student"
-                ]
+                ],
+                "audience": "college"
               }
             }
           }
@@ -4143,9 +3472,6 @@
                         "pending"
                       ]
                     },
-                    "isMinor": {
-                      "type": "boolean"
-                    },
                     "sessionsEvicted": {
                       "type": "integer",
                       "minimum": 0,
@@ -4157,7 +3483,6 @@
                     "name",
                     "email",
                     "status",
-                    "isMinor",
                     "sessionsEvicted"
                   ],
                   "additionalProperties": false
@@ -4184,8 +3509,8 @@
         "tags": [
           "Platform Administration"
         ],
-        "summary": "Suspend or reactivate a person, or change whether they are under 18",
-        "description": "**Rules:**\n- Suspension ends all their sessions on every academy.\n- A tenant's last active teacher cannot be suspended (409 LAST_TEACHER).\n- `isMinor` is shared by every academy, so only the super admin changes it after creation (audited).\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "summary": "Suspend or reactivate a person",
+        "description": "**Rules:**\n- Suspension ends all their sessions on every academy.\n- A tenant's last active teacher cannot be suspended (409 LAST_TEACHER).\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
         "security": [
           {
             "cookie": []
@@ -4204,15 +3529,15 @@
                       "active",
                       "suspended"
                     ]
-                  },
-                  "isMinor": {
-                    "type": "boolean"
                   }
                 },
+                "required": [
+                  "status"
+                ],
                 "additionalProperties": false
               },
               "example": {
-                "isMinor": false
+                "status": "suspended"
               }
             }
           }
@@ -4521,15 +3846,6 @@
                         "format": "uuid",
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                       }
-                    },
-                    "guardianConsent": {
-                      "type": "string",
-                      "enum": [
-                        "not_required",
-                        "required",
-                        "pending",
-                        "given"
-                      ]
                     }
                   },
                   "required": [
@@ -4539,8 +3855,7 @@
                     "existingUserLinked",
                     "emailVerified",
                     "mustChangePassword",
-                    "enrollmentIds",
-                    "guardianConsent"
+                    "enrollmentIds"
                   ],
                   "additionalProperties": false
                 }
@@ -4560,7 +3875,7 @@
             "description": "`TENANT_NOT_FOUND`, `COURSE_NOT_FOUND`"
           },
           "409": {
-            "description": "`MEMBERSHIP_ALREADY_EXISTS`"
+            "description": "`MEMBERSHIP_ALREADY_EXISTS`, `EMAIL_NOT_AVAILABLE`"
           }
         },
         "tags": [
@@ -4619,10 +3934,6 @@
                   },
                   "requirePasswordChange": {
                     "default": true,
-                    "type": "boolean"
-                  },
-                  "isMinor": {
-                    "default": false,
                     "type": "boolean"
                   }
                 },
@@ -4770,6 +4081,979 @@
         ],
         "summary": "Remove a teacher or assistant from an academy",
         "description": "Their staff sessions end only if this was their last staff role. Audited.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/tenants/{tenantId}/domains": {
+      "get": {
+        "operationId": "adminListTenantDomains",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "host": {
+                            "type": "string"
+                          },
+                          "isPrimary": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "host",
+                          "isPrimary",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`TENANT_NOT_FOUND`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "List an academy's own domains",
+        "description": "Oldest first; one is primary (used for student invitation links) (10S.10).\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "adminAddTenantDomain",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "host": {
+                      "type": "string"
+                    },
+                    "isPrimary": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "host",
+                    "isPrimary",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_BODY`, `DOMAIN_NOT_ALLOWED`"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`TENANT_NOT_FOUND`"
+          },
+          "409": {
+            "description": "`DOMAIN_TAKEN`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "Add a teacher's own domain to an academy",
+        "description": "**Rules:**\n- A bare host name like `alawal.com`, never under the platform's own address (400 DOMAIN_NOT_ALLOWED).\n- A domain belongs to one academy only (409 DOMAIN_TAKEN).\n- The first domain is primary; `isPrimary: true` moves the primary flag to it. Audited.\n- Real DNS and TLS for the domain are set up in the Production phase.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "type": "string",
+                    "maxLength": 253,
+                    "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+                  },
+                  "isPrimary": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "host"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "host": "alawal.com",
+                "isPrimary": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/tenants/{tenantId}/domains/{domainId}": {
+      "patch": {
+        "operationId": "adminSetPrimaryTenantDomain",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "domainId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "host": {
+                      "type": "string"
+                    },
+                    "isPrimary": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "host",
+                    "isPrimary",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_BODY`"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`TENANT_NOT_FOUND`, `DOMAIN_NOT_FOUND`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "Make a domain the academy's primary one",
+        "description": "Student invitation links use the primary domain. Audited.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isPrimary": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "isPrimary"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "isPrimary": true
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "adminRemoveTenantDomain",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "domainId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`TENANT_NOT_FOUND`, `DOMAIN_NOT_FOUND`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "Remove a domain from an academy",
+        "description": "The site stops answering on that domain. If it was primary, the oldest remaining domain becomes primary. Audited.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/tenants/{tenantId}/students/{membershipId}": {
+      "get": {
+        "operationId": "adminGetStudent",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "membershipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`STUDENT_NOT_FOUND`, `TENANT_NOT_FOUND`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "Get a student of an academy",
+        "description": "Admin Dashboard, by academy id (10S.16). Runs the academy's own rules in that academy's scope; the audit entry names the admin. 404 TENANT_NOT_FOUND for an unknown or deleted academy.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "adminUpdateStudent",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "membershipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "`INVALID_BODY`"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`STUDENT_NOT_FOUND`, `TENANT_NOT_FOUND`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "Suspend, reactivate or change a student's device limit",
+        "description": "Admin Dashboard, by academy id (10S.16). Runs the academy's own rules in that academy's scope; the audit entry names the admin. 404 TENANT_NOT_FOUND for an unknown or deleted academy.\n\n**Rules:**\n- Suspending ends the student's sessions on this academy only.\n- `maxDevices` (1–10) is teacher and super admin only, and never revokes devices.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "suspended"
+                    ]
+                  },
+                  "maxDevices": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "maxDevices": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/tenants/{tenantId}/students/{membershipId}/force-signout": {
+      "post": {
+        "operationId": "adminForceSignOutStudent",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "membershipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`STUDENT_NOT_FOUND`, `TENANT_NOT_FOUND`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "End all of a student's sessions",
+        "description": "Admin Dashboard, by academy id (10S.16). Runs the academy's own rules in that academy's scope; the audit entry names the admin. 404 TENANT_NOT_FOUND for an unknown or deleted academy.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/tenants/{tenantId}/devices/{deviceId}/revoke": {
+      "post": {
+        "operationId": "adminRevokeDevice",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`DEVICE_NOT_FOUND`, `TENANT_NOT_FOUND`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "Revoke a student's device",
+        "description": "Admin Dashboard, by academy id (10S.16). Runs the academy's own rules in that academy's scope; the audit entry names the admin. 404 TENANT_NOT_FOUND for an unknown or deleted academy.\n\n**Rules:**\n- Ends every session on that device and closes its event streams (`device_revoked`). Audited.\n- Devices are per person, so the student is signed out of that browser in every academy.\n- Answers 200 also when the device was already revoked.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/tenants/{tenantId}/support-requests": {
+      "get": {
+        "operationId": "adminListSupportRequests",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "approved",
+                "rejected",
+                "closed"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "device_change",
+                "sign_out_other",
+                "general"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`TENANT_NOT_FOUND`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "List an academy's support requests",
+        "description": "Admin Dashboard, by academy id (10S.16). Runs the academy's own rules in that academy's scope; the audit entry names the admin. 404 TENANT_NOT_FOUND for an unknown or deleted academy.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/tenants/{tenantId}/support-requests/{requestId}/approve": {
+      "post": {
+        "operationId": "adminApproveSupportRequest",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`TENANT_NOT_FOUND`"
+          },
+          "409": {
+            "description": "`REQUEST_NOT_OPEN`, `REQUEST_STALE`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "Approve a device or sign-out request",
+        "description": "Admin Dashboard, by academy id (10S.16). Runs the academy's own rules in that academy's scope; the audit entry names the admin. 404 TENANT_NOT_FOUND for an unknown or deleted academy.\n\n**Rules:**\n- Device change: revokes just enough least-recently-used devices and activates the pending one.\n- Sign-out: ends all the student's sessions; devices stay. Audited.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/tenants/{tenantId}/support-requests/{requestId}/reject": {
+      "post": {
+        "operationId": "adminRejectSupportRequest",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`TENANT_NOT_FOUND`"
+          },
+          "409": {
+            "description": "`REQUEST_NOT_OPEN`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "Reject a device or sign-out request",
+        "description": "Admin Dashboard, by academy id (10S.16). Runs the academy's own rules in that academy's scope; the audit entry names the admin. 404 TENANT_NOT_FOUND for an unknown or deleted academy.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/tenants/{tenantId}/enrollments/{enrollmentId}": {
+      "delete": {
+        "operationId": "adminEndEnrollment",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "enrollmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`ENROLLMENT_NOT_FOUND`, `TENANT_NOT_FOUND`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "End a student's enrollment",
+        "description": "Admin Dashboard, by academy id (10S.16). Runs the academy's own rules in that academy's scope; the audit entry names the admin. 404 TENANT_NOT_FOUND for an unknown or deleted academy.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/tenants/{tenantId}/audit-logs": {
+      "get": {
+        "operationId": "adminListAcademyAuditLogs",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actorUserId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "targetType": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "targetId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "meta": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "ip": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "userAgent": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {},
+                          "actor": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "email": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "email"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "action",
+                          "targetType",
+                          "targetId",
+                          "meta",
+                          "ip",
+                          "userAgent",
+                          "createdAt",
+                          "actor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`"
+          },
+          "404": {
+            "description": "`TENANT_NOT_FOUND`"
+          }
+        },
+        "tags": [
+          "Platform Administration"
+        ],
+        "summary": "Read an academy's audit log",
+        "description": "Admin Dashboard, by academy id (10S.16). Runs the academy's own rules in that academy's scope; the audit entry names the admin. 404 TENANT_NOT_FOUND for an unknown or deleted academy.\n\n**Who:** super admin only.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** admin host (`admin.<root>`); the academy, if any, is the `{tenantId}` path parameter.",
         "security": [
           {
             "cookie": []
@@ -4993,7 +5277,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `ENROLLMENT_REQUIRED`, `ENROLLMENT_TERMINATED`, `COURSE_NOT_PUBLISHED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `ENROLLMENT_REQUIRED`, `ENROLLMENT_TERMINATED`, `COURSE_NOT_PUBLISHED`"
           },
           "404": {
             "description": "`CONTENT_ITEM_NOT_FOUND`"
@@ -5310,7 +5594,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `ENROLLMENT_REQUIRED`, `ENROLLMENT_TERMINATED`, `COURSE_NOT_PUBLISHED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `ENROLLMENT_REQUIRED`, `ENROLLMENT_TERMINATED`, `COURSE_NOT_PUBLISHED`"
           },
           "404": {
             "description": "`COURSE_NOT_FOUND`"
@@ -5352,7 +5636,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `ENROLLMENT_REQUIRED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `ENROLLMENT_REQUIRED`"
           },
           "404": {
             "description": "`CONTENT_ITEM_NOT_FOUND`"
@@ -5415,7 +5699,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `ENROLLMENT_REQUIRED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `ENROLLMENT_REQUIRED`"
           }
         },
         "tags": [
@@ -7180,7 +7464,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `ENROLLMENT_REQUIRED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `ENROLLMENT_REQUIRED`"
           },
           "404": {
             "description": "`QUIZ_NOT_FOUND`"
@@ -7400,7 +7684,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`"
           },
           "404": {
             "description": "`ATTEMPT_NOT_FOUND`"
@@ -7483,7 +7767,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`"
           },
           "404": {
             "description": "`ATTEMPT_NOT_FOUND`"
@@ -7595,7 +7879,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`"
           },
           "404": {
             "description": "`ATTEMPT_NOT_FOUND`"
@@ -7705,7 +7989,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`"
           },
           "404": {
             "description": "`ATTEMPT_NOT_FOUND`"
@@ -7907,7 +8191,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`"
           },
           "404": {
             "description": "`ATTEMPT_NOT_FOUND`"
@@ -8767,7 +9051,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `DEVICE_NOT_REGISTERED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `DEVICE_NOT_REGISTERED`"
           }
         },
         "tags": [
@@ -8959,7 +9243,7 @@
             "description": "Not signed in."
           },
           "403": {
-            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `DEVICE_NOT_REGISTERED`, `GUARDIAN_CONSENT_REQUIRED`"
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `DEVICE_NOT_REGISTERED`"
           }
         },
         "tags": [
@@ -9633,7 +9917,7 @@
         "tags": [
           "Authentication & Accounts"
         ],
-        "description": "Email and password; staff passwords are 12+ characters. Students use /sign-in/student. Every staff sign-in, success or failure, is audited. 403 `USE_STUDENT_SIGN_IN` for students.\n\n**Who:** Anyone (no session).\n\n**Served by:** Next.js (Better Auth).",
+        "description": "Email and password; staff passwords are 12+ characters. Students use /sign-in/student. Every staff sign-in, success or failure, is audited. 403 `USE_STUDENT_SIGN_IN` for students. On the dashboard host (10S.8) only teachers and assistants get a session, stamped with their academy; others get 403 `DASHBOARD_STAFF_ONLY`. On an academy site teachers and assistants get 403 `USE_DASHBOARD` (10S.9).\n\n**Who:** Anyone (no session).\n\n**Served by:** Next.js (Better Auth).",
         "operationId": "signInEmail",
         "security": [
           {
@@ -11640,7 +11924,7 @@
         "tags": [
           "Authentication & Accounts"
         ],
-        "description": "Body `{ email, password }`; the academy comes from the Host header. 403 `{ code }`: DEVICE_LIMIT, SESSION_ON_OTHER_DEVICE, USER_SUSPENDED, NO_ACCESS, TENANT_PAUSED, USE_STAFF_SIGN_IN, EMAIL_NOT_VERIFIED. 5 per minute per IP. Sets the session and device cookies.\n\n**Who:** Anyone (no session), on an academy host.\n\n**Served by:** Next.js (Better Auth).",
+        "description": "Body `{ email, password }`; the academy comes from the Host header. 403 `{ code }`: DEVICE_LIMIT, SESSION_ON_OTHER_DEVICE, USER_SUSPENDED, NO_ACCESS, TENANT_PAUSED, USE_STAFF_SIGN_IN, EMAIL_NOT_VERIFIED, DASHBOARD_STAFF_ONLY (on the dashboard host), USE_PRIMARY_DOMAIN with `primaryHost` (on the slug address of an academy with its own domain, 10S.15). 5 per minute per IP. Sets the session and device cookies.\n\n**Who:** Anyone (no session), on an academy host.\n\n**Served by:** Next.js (Better Auth).",
         "security": [
           {
             "bearerAuth": []
@@ -11801,10 +12085,6 @@
       "description": "Students of the current academy: direct creation, profile, status, device limit."
     },
     {
-      "name": "Guardian Consent",
-      "description": "Consent for students under 18, once per person (ADR-014): guardian email link or offline form. Until it is given, a minor's content and attempt routes answer 403 GUARDIAN_CONSENT_REQUIRED."
-    },
-    {
       "name": "Invitations & Joining",
       "description": "Invitations for every role (one email each) and registration or acceptance with the token."
     },
@@ -11901,11 +12181,6 @@
             "readOnly": true
           },
           "mustChangePassword": {
-            "type": "boolean",
-            "default": false,
-            "readOnly": true
-          },
-          "isMinor": {
             "type": "boolean",
             "default": false,
             "readOnly": true
