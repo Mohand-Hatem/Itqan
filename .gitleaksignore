@@ -1,0 +1,7 @@
+# Confirmed false positives (checked 2026-12-01). Each line silences one finding in one commit only.
+# Swagger example value for the temporary password when the Admin creates an academy (not a real account).
+1b3136fc338fc81f38f73093fab190b4701dcb64:docs/api/openapi.json:generic-api-key:3007
+80f36a22f06fb499ed433a090529ab87332763df:docs/api/openapi.json:generic-api-key:3702
+80f36a22f06fb499ed433a090529ab87332763df:apps/api/src/openapi/operations.ts:generic-api-key:244
+# Test-only password used in an integration test against Docker Postgres.
+80f36a22f06fb499ed433a090529ab87332763df:apps/api/src/tenants-admin/admin-users-password.int.spec.ts:generic-api-key:62
