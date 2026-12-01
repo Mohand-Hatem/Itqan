@@ -45,6 +45,9 @@
     "@prisma/engines@7.10.1": true
   },
   "overrides": {
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.1",
+    "@prisma/config@7.10.1": {
+      "effect": "3.22.4"
+    }
   }
 }
