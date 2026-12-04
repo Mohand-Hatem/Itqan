@@ -11,6 +11,27 @@ import { AuditService } from "../audit/audit.service.js";
 import { SCOPED_PRISMA } from "../database/database.module.js";
 import { type ProvisionActor, ProvisioningService } from "../provisioning/provisioning.service.js";
 
+type StaffMembership = {
+  id: string;
+  status: "active" | "suspended";
+  createdAt: Date;
+  user: { id: string; name: string; email: string; mustChangePassword: boolean };
+};
+
+/** One staff row of the Staff tab, without its role. */
+function row(m: StaffMembership, lastSignInAt: Date | null) {
+  return {
+    id: m.id,
+    userId: m.user.id,
+    name: m.user.name,
+    email: m.user.email,
+    createdAt: m.createdAt.toISOString(),
+    status: m.status,
+    mustChangePassword: m.user.mustChangePassword,
+    lastSignInAt: lastSignInAt?.toISOString() ?? null,
+  };
+}
+
 @Injectable()
 export class AssistantsService {
   constructor(
@@ -48,20 +69,12 @@ export class AssistantsService {
     });
     const membership = await this.db.membership.findUniqueOrThrow({
       where: { id: result.membershipId },
-      include: { user: { select: { id: true, name: true, email: true } } },
+      include: { user: { select: { id: true, name: true, email: true, mustChangePassword: true } } },
     });
-    return {
-      id: membership.id,
-      userId: membership.user.id,
-      name: membership.user.name,
-      email: membership.user.email,
-      role: "assistant",
-      createdAt: membership.createdAt.toISOString(),
-      existingUserLinked: result.existingUserLinked,
-    };
+    return { ...row(membership, null), role: "assistant", existingUserLinked: result.existingUserLinked };
   }
 
-  /** Lists assistants on this tenant with cursor pagination. */
+  /** Lists assistants on this tenant with cursor pagination, and the tenant's teachers (step 6.10b). */
   async list(query: AssistantListQuery): Promise<AssistantListResponse> {
     const tenantId = this.getTenantId();
     const limit = query.limit ?? 50;
@@ -82,6 +95,7 @@ export class AssistantsService {
               id: true,
               name: true,
               email: true,
+              mustChangePassword: true,
             },
           },
         },
@@ -102,16 +116,27 @@ export class AssistantsService {
     const items = hasNextPage ? records.slice(0, limit) : records;
     const nextCursor = hasNextPage ? items[items.length - 1]!.id : null;
 
+    const teachers = await this.db.membership.findMany({
+      where: { tenantId, role: "teacher" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      include: { user: { select: { id: true, name: true, email: true, mustChangePassword: true } } },
+    });
+    // Sign-ins recorded for this academy only; another academy's records stay there.
+    const signIns = await this.db.auditLog.groupBy({
+      by: ["targetId"],
+      where: {
+        tenantId,
+        action: "auth.sign_in.success",
+        targetId: { in: [...items, ...teachers].map((m) => m.user.id) },
+      },
+      _max: { createdAt: true },
+    });
+    const lastSignIn = (userId: string) => signIns.find((s) => s.targetId === userId)?._max.createdAt ?? null;
+
     return {
-      items: items.map((m) => ({
-        id: m.id,
-        userId: m.user.id,
-        name: m.user.name,
-        email: m.user.email,
-        role: "assistant",
-        createdAt: m.createdAt.toISOString(),
-      })),
+      items: items.map((m) => ({ ...row(m, lastSignIn(m.user.id)), role: "assistant" as const })),
       nextCursor,
+      teachers: teachers.map((m) => ({ ...row(m, lastSignIn(m.user.id)), role: "teacher" as const })),
     };
   }
 

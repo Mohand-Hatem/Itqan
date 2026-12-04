@@ -4,6 +4,13 @@ import type { CourseCreateInput, CoursePatchInput, CourseQueryInput } from "@itq
 import { AuditService } from "../audit/audit.service.js";
 import { SCOPED_PRISMA } from "../database/database.module.js";
 
+/** Live courses, filtered by status and by part of the name. */
+const listWhere = (query: CourseQueryInput) => ({
+  deletedAt: null,
+  ...(query.status ? { status: query.status } : {}),
+  ...(query.q ? { title: { contains: query.q, mode: "insensitive" as const } } : {}),
+});
+
 @Injectable()
 export class CoursesService {
   constructor(
@@ -51,10 +58,7 @@ export class CoursesService {
   async list(query: CourseQueryInput) {
     const rows = await this.db.course
       .findMany({
-        where: {
-          deletedAt: null,
-          ...(query.status ? { status: query.status } : {}),
-        },
+        where: listWhere(query),
         cursor: query.cursor ? { id: query.cursor } : undefined,
         skip: query.cursor ? 1 : 0,
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -72,10 +76,57 @@ export class CoursesService {
       });
 
     const page = rows.slice(0, query.limit);
+    const [stats, byStatus] = await Promise.all([
+      this.stats(page.map((c) => c.id)),
+      // The status filter's numbers: every status, for the same search.
+      this.db.course.groupBy({ by: ["status"], where: listWhere({ ...query, status: undefined }), _count: { _all: true } }),
+    ]);
+    const count = (s: string) => byStatus.find((r) => r.status === s)?._count._all ?? 0;
     return {
-      items: page,
+      items: page.map((c) => ({ ...c, stats: stats.get(c.id)! })),
       nextCursor: rows.length > query.limit ? page.at(-1)!.id : null,
+      counts: { draft: count("draft"), published: count("published"), archived: count("archived") },
     };
+  }
+
+  /**
+   * The numbers on each course card and the course page header (6.2): live content items by kind,
+   * published vs all items, and active enrollments.
+   */
+  private async stats(courseIds: string[]) {
+    const [byKind, published, students] = await Promise.all([
+      this.db.contentItem.groupBy({
+        by: ["courseId", "kind"],
+        where: { courseId: { in: courseIds }, deletedAt: null },
+        _count: { _all: true },
+      }),
+      this.db.contentItem.groupBy({
+        by: ["courseId"],
+        where: { courseId: { in: courseIds }, deletedAt: null, publishedAt: { not: null } },
+        _count: { _all: true },
+      }),
+      this.db.enrollment.groupBy({
+        by: ["courseId"],
+        where: { courseId: { in: courseIds }, status: "active" },
+        _count: { _all: true },
+      }),
+    ]);
+    const kind = (id: string, k: string) =>
+      byKind.find((r) => r.courseId === id && r.kind === k)?._count._all ?? 0;
+    return new Map(
+      courseIds.map((id) => [
+        id,
+        {
+          chapters: kind(id, "chapter"),
+          lectures: kind(id, "lecture"),
+          videos: kind(id, "video"),
+          files: kind(id, "file"),
+          students: students.find((r) => r.courseId === id)?._count._all ?? 0,
+          items: byKind.filter((r) => r.courseId === id).reduce((n, r) => n + r._count._all, 0),
+          published: published.find((r) => r.courseId === id)?._count._all ?? 0,
+        },
+      ]),
+    );
   }
 
   async getById(id: string) {
@@ -92,7 +143,7 @@ export class CoursesService {
         message: "Course not found.",
       });
     }
-    return course;
+    return { ...course, stats: (await this.stats([id])).get(id)! };
   }
 
   async update(id: string, input: CoursePatchInput, actorUserId: string) {

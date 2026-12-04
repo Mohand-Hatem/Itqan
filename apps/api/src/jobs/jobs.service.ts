@@ -5,6 +5,7 @@ import { SCOPED_PRISMA } from "../database/database.module.js";
 import {
   examOpeningNotification,
   gradeReleasedNotification,
+  quizClosedNotification,
 } from "../notifications/notification-inputs.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import { StorageService } from "../storage/storage.service.js";
@@ -149,6 +150,68 @@ export class JobsService {
             return this.notifications.stage(
               tx,
               enrolled.map((e) => examOpeningNotification(e.membership.userId, row)),
+            );
+          });
+          afterCommit?.();
+          return afterCommit ? 1 : 0;
+        }),
+      );
+    }
+    return { quizzes: notified };
+  }
+
+  /**
+   * Every minute (step 9.3): a manual-release quiz that just closed with grades still waiting tells
+   * the academy's active staff, once. Quizzes closed more than a day ago are left alone, so the
+   * first run after deploy does not report old quizzes.
+   */
+  async notifyClosedQuizzes(now = new Date()) {
+    const due = await systemPrisma.quiz.findMany({
+      where: {
+        closeNotifiedAt: null,
+        gradesReleasedAt: null,
+        deletedAt: null,
+        publishedAt: { not: null },
+        gradeRelease: "manual",
+        closesAt: { lte: now, gt: new Date(now.getTime() - DAY_MS) },
+        tenant: { status: "active" },
+      },
+      select: { id: true, tenant: { select: { id: true, slug: true } } },
+      take: 100,
+    });
+
+    let notified = 0;
+    for (const quiz of due) {
+      notified += await this.safely(`quiz closed ${quiz.id}`, () =>
+        this.inTenant(quiz.tenant, async () => {
+          const afterCommit = await this.db.$transaction(async (tx) => {
+            const claimed = await tx.quiz.updateMany({
+              where: { id: quiz.id, closeNotifiedAt: null, gradesReleasedAt: null },
+              data: { closeNotifiedAt: now },
+            });
+            if (claimed.count === 0) return null;
+            const row = await tx.quiz.findUniqueOrThrow({
+              where: { id: quiz.id },
+              select: { id: true, title: true, courseId: true },
+            });
+            // Counted like the results page (8.11): students, not attempts.
+            const [submitted, enrolled] = await Promise.all([
+              tx.attempt.findMany({
+                where: { quizId: quiz.id, submittedAt: { not: null } },
+                distinct: ["membershipId"],
+                select: { membershipId: true },
+              }),
+              tx.enrollment.count({
+                where: {
+                  courseId: row.courseId,
+                  status: "active",
+                  membership: { status: "active", role: "student" },
+                },
+              }),
+            ]);
+            return this.notifications.stageForStaff(
+              tx,
+              quizClosedNotification(row, { submitted: submitted.length, enrolled }),
             );
           });
           afterCommit?.();

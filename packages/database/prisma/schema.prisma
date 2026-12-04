@@ -702,7 +702,9 @@ model Quiz {
   openingNotifiedAt DateTime?      @map("opening_notified_at") @db.Timestamptz
   /// Set when students were told grades are released (manual, all_submitted or the job).
   releaseNotifiedAt DateTime?      @map("release_notified_at") @db.Timestamptz
-  publishedAt       DateTime?      @map("published_at") @db.Timestamptz
+  /// Set when staff were told a manual-release quiz closed with grades waiting (step 9.3 job; claim marker).
+  closeNotifiedAt   DateTime?      @map("close_notified_at") @db.Timestamptz
+  publishedAt      DateTime?      @map("published_at") @db.Timestamptz
   deletedAt         DateTime?      @map("deleted_at") @db.Timestamptz
   createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz

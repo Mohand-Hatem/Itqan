@@ -96,6 +96,12 @@ export class QuizzesController {
     return this.service.releaseGrades(id, user.id);
   }
 
+  @Post(":id/open-review")
+  @HttpCode(200)
+  openReview(@Param("id", new ParseUUIDPipe()) id: string, @CurrentUser() user: AuthUser) {
+    return this.service.openReview(id, user.id);
+  }
+
   @Delete(":id")
   delete(@Param("id", new ParseUUIDPipe()) id: string, @CurrentUser() user: AuthUser) {
     return this.service.delete(id, user.id);

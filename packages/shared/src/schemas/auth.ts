@@ -50,8 +50,11 @@ export type SupportRequestReason = (typeof SupportRequestReason)[keyof typeof Su
 
 /** Query of GET /api/support-requests (step 5.8a): newest first, cursor = last id of the previous page. */
 export const SupportRequestListQuerySchema = z.object({
-  status: z.enum(["open", "approved", "rejected", "closed"]).optional(),
+  /** "done" = any decided request (approved, rejected or closed): the requests page's "Handled" tab. */
+  status: z.enum(["open", "approved", "rejected", "closed", "done"]).optional(),
   type: z.enum(["device_change", "sign_out_other", "general"]).optional(),
+  /** Staff only: part of the student's name or email (5.8b). */
+  q: z.string().trim().min(1).max(100).optional(),
   cursor: z.uuid().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });

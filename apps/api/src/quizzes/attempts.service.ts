@@ -19,6 +19,7 @@ import {
 import {
   ATTEMPT_GRACE_PERIOD_SEC,
   AttemptReasonCode,
+  QuizReasonCode,
   type AttemptAnswersResponseDto,
   type AttemptExtendTimeDto,
   type AttemptExtendTimeResponseDto,
@@ -29,6 +30,8 @@ import {
   type AttemptStatus,
   type AttemptSubmitResponseDto,
   type GradeRelease,
+  type QuizResultsAttempt,
+  type QuizResultsResponse,
   type ReviewMode,
   type ReviewQuestionDto,
   type SaveAttemptAnswerDto,
@@ -1423,6 +1426,75 @@ export class AttemptsService {
       attemptId: attempt.id,
       previousDeviceId,
       newDeviceId: targetDeviceId,
+    };
+  }
+  /**
+   * GET /quizzes/:id/results (step 8.11): every attempt for staff, scores included before any
+   * release. Attempts whose time and grace ran out are handed in first, as reading one does.
+   */
+  async results(quizId: string): Promise<QuizResultsResponse> {
+    const quiz = await this.db.quiz.findFirst({ where: { id: quizId, deletedAt: null } });
+    if (!quiz) {
+      throw new NotFoundException({ statusCode: 404, reason: QuizReasonCode.QUIZ_NOT_FOUND, message: "Quiz not found" });
+    }
+    const graceSec = quiz.graceSec ?? ATTEMPT_GRACE_PERIOD_SEC;
+    const endOf = (a: Attempt) => a.deadlineAt.getTime() + a.extraTimeSec * 1000;
+    const open = await this.db.attempt.findMany({ where: { quizId, submittedAt: null } });
+    const now = Date.now();
+    for (const a of open.filter((a) => now > endOf(a) + graceSec * 1000)) {
+      await this.finalizeAttempt(a.id, new Date(endOf(a)), true);
+    }
+
+    const [attempts, enrolled] = await Promise.all([
+      this.db.attempt.findMany({
+        where: { quizId },
+        orderBy: { startedAt: "desc" },
+        include: { membership: { select: { userId: true, user: { select: { name: true, email: true } } } } },
+      }),
+      this.db.enrollment.count({
+        where: { courseId: quiz.courseId, status: "active", membership: { status: "active", role: "student" } },
+      }),
+    ]);
+    const liveUsers = attempts.filter((a) => a.submittedAt === null).map((a) => a.membership.userId);
+    const devices = liveUsers.length
+      ? await this.db.device.findMany({
+          where: { userId: { in: liveUsers }, status: "active", revokedAt: null },
+          orderBy: { createdAt: "asc" },
+          select: { id: true, userId: true, userAgent: true },
+        })
+      : [];
+
+    const rows: QuizResultsAttempt[] = attempts.map((a) => {
+      const end = endOf(a);
+      const live = a.submittedAt === null;
+      return {
+        attemptId: a.id,
+        membershipId: a.membershipId,
+        student: { name: a.membership.user.name, email: a.membership.user.email },
+        attemptNo: a.attemptNo,
+        // A hand-in at the deadline exactly is the time running out (submit and read use it).
+        state: live ? "live" : a.submittedAt!.getTime() === end ? "auto" : "submitted",
+        startedAt: a.startedAt.toISOString(),
+        deadlineAt: new Date(end).toISOString(),
+        submittedAt: a.submittedAt?.toISOString() ?? null,
+        score: a.score,
+        maxScore: a.maxScore,
+        passed: a.passed,
+        otherDevices: live
+          ? devices.filter((d) => d.userId === a.membership.userId && d.id !== a.deviceId).map(({ id, userAgent }) => ({ id, userAgent }))
+          : [],
+      };
+    });
+    const done = attempts.filter((a) => a.submittedAt !== null && a.score !== null);
+    return {
+      quizId,
+      enrolled,
+      submitted: new Set(done.map((a) => a.membershipId)).size,
+      live: rows.filter((r) => r.state === "live").length,
+      passed: new Set(done.filter((a) => a.passed).map((a) => a.membershipId)).size,
+      average: done.length ? done.reduce((n, a) => n + a.score!, 0) / done.length : null,
+      maxScore: done.length ? Math.max(...done.map((a) => a.maxScore)) : null,
+      attempts: rows,
     };
   }
 }

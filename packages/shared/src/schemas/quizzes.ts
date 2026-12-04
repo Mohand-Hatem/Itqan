@@ -130,10 +130,23 @@ export type QuizTargetResponse = {
   contentItemId: string;
 };
 
+/** The picked question as the builder shows it (staff only; GET /quizzes/:id). `removed`: deleted from its bank since. */
+export type QuizQuestionDetail = {
+  type: "single" | "multiple" | "true_false";
+  text: string;
+  marks: number;
+  difficulty: "easy" | "medium" | "hard";
+  explanation: string | null;
+  removed: boolean;
+  options: { id: string; text: string; isCorrect: boolean }[];
+};
+
 export type QuizQuestionResponse = {
   id: string;
   questionId: string;
   sortOrder: number;
+  /** Only on GET /quizzes/:id. */
+  question?: QuizQuestionDetail;
 };
 
 export type QuizResponse = {
@@ -164,6 +177,47 @@ export type QuizResponse = {
   updatedAt: string;
   targets: QuizTargetResponse[];
   questions: QuizQuestionResponse[];
+  /** Only on GET /quizzes (step 8.11). */
+  attempts?: QuizAttemptCounts;
+};
+
+/** Students enrolled in the course, students with a submitted attempt, attempts running now. */
+export type QuizAttemptCounts = { enrolled: number; submitted: number; live: number };
+
+/** "auto": handed in at the deadline because the time ran out. */
+export type QuizAttemptState = "live" | "submitted" | "auto";
+
+export type QuizResultsAttempt = {
+  attemptId: string;
+  membershipId: string;
+  student: { name: string; email: string };
+  attemptNo: number;
+  state: QuizAttemptState;
+  startedAt: string;
+  /** With any extra time given. */
+  deadlineAt: string;
+  submittedAt: string | null;
+  score: number | null;
+  maxScore: number;
+  passed: boolean | null;
+  /** The student's other active devices, for a running attempt only (the move action). */
+  otherDevices: { id: string; userAgent: string | null }[];
+};
+
+/** GET /quizzes/:id/results (step 8.11). Staff see scores before any release. */
+export type QuizResultsResponse = {
+  quizId: string;
+  enrolled: number;
+  /** Students with at least one submitted attempt. */
+  submitted: number;
+  live: number;
+  /** Students with at least one passed attempt. */
+  passed: number;
+  /** Mean score of submitted attempts. */
+  average: number | null;
+  maxScore: number | null;
+  /** Newest first. */
+  attempts: QuizResultsAttempt[];
 };
 
 export const QuizReleaseGradesResponseSchema = z.object({

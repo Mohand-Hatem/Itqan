@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Inject, Patch } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, Headers, Inject, Patch } from "@nestjs/common";
 import type { AuthUser } from "@itqan/auth";
 import { TenantSettingsPatchSchema } from "@itqan/shared";
 import { CurrentUser } from "../auth/current-user.decorator.js";
@@ -19,13 +19,13 @@ export class SettingsController {
 
   @Get("settings")
   @Roles("teacher")
-  get() {
-    return this.service.get();
+  get(@Headers("host") host: string = "localhost") {
+    return this.service.get(host);
   }
 
   @Patch("settings")
   @Roles("teacher")
-  update(@Body() raw: unknown, @CurrentUser() user: AuthUser) {
+  update(@Body() raw: unknown, @CurrentUser() user: AuthUser, @Headers("host") host: string = "localhost") {
     const parsed = TenantSettingsPatchSchema.safeParse(raw);
     if (!parsed.success) {
       throw new BadRequestException({
@@ -34,6 +34,6 @@ export class SettingsController {
         message: "Invalid settings payload.",
       });
     }
-    return this.service.update(parsed.data, user.id);
+    return this.service.update(parsed.data, user.id, host);
   }
 }

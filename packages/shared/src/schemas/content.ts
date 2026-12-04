@@ -86,7 +86,18 @@ export type ContentItemResponse = {
   publishedAt: string | null;
   deletedAt: string | null;
 };
-export type ContentTreeNode = ContentItemResponse & { children: ContentTreeNode[] };
+/** Staff tree node (step 7.5): the file or quiz an item points at, so the editor needs no extra calls. */
+export type ContentTreeNode = ContentItemResponse & {
+  asset: {
+    name: string;
+    type: string;
+    size: number;
+    status: "pending" | "ready" | "failed";
+    downloadPolicy: "view_only" | "downloadable";
+  } | null;
+  quiz: { title: string } | null;
+  children: ContentTreeNode[];
+};
 
 /** Student view of the tree (step 7.6): published items only, no internal fields. */
 export type StudentTreeNode = {

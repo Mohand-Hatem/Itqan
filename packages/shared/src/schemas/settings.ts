@@ -138,6 +138,8 @@ export type TenantSettingsPatch = z.infer<typeof TenantSettingsPatchSchema>;
 /** GET/PATCH /settings (teacher): everything, plus public URLs for the images. */
 export type TenantSettingsResponse = TenantSettings & {
   name: string;
+  /** 7.12: the academy's website: its primary own domain, else `<slug>.<root>` (with the request's port). */
+  siteHost: string;
   urls: { logo: string | null; favicon: string | null; heroImage: string | null };
 };
 

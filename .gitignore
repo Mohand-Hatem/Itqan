@@ -24,3 +24,17 @@ coverage/
 
 # Prisma generated client (rebuilt by `npm run db:generate`)
 packages/database/src/generated/
+
+# Design tool run state (screenshots, history)
+.taste-skill/
+**/.taste-skill/
+
+# Playwright MCP output from browser checks
+.playwright-mcp/
+
+# Personal editor settings
+.vscode/
+
+# Downloaded design archives and the old design trial
+screens/*.zip
+screens/test-2/

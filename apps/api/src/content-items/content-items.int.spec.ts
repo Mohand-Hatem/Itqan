@@ -174,6 +174,51 @@ describe("POST /api/content-items", () => {
   });
 });
 
+describe("GET /api/courses/:id/tree details (step 7.5)", () => {
+  it("gives each file its name, type, size, state and policy, and each quiz link its quiz title", async () => {
+    const s = await setup();
+    const folder = await s.add("Unit 1");
+    const pdf = await s.add(
+      "Notes",
+      folder.id,
+      "file",
+      await s.asset({ originalName: "notes.pdf", fileSize: 2048n, downloadPolicy: "downloadable" }),
+    );
+    const quiz = await s.as("POST", "/quizzes", {
+      courseId: s.courseId,
+      title: "Unit 1 quiz",
+      durationMin: 20,
+      passMark: 50,
+      opensAt: new Date(Date.now() + 3600_000).toISOString(),
+    });
+    expect(quiz.status, JSON.stringify(quiz.body)).toBe(201);
+    const quizId = (quiz.body as { id: string }).id;
+    const link = await s.as("POST", "/content-items", {
+      courseId: s.courseId,
+      kind: "quiz",
+      title: "Take the quiz",
+      quizId,
+    });
+    expect(link.status).toBe(201);
+
+    const [top, quizNode] = await s.tree();
+    expect(top!.asset).toBeNull();
+    expect(top!.quiz).toBeNull();
+    expect(top!.children[0]).toMatchObject({
+      id: pdf.id,
+      asset: {
+        name: "notes.pdf",
+        type: "application/pdf",
+        size: 2048,
+        status: "ready",
+        downloadPolicy: "downloadable",
+      },
+      quiz: null,
+    });
+    expect(quizNode).toMatchObject({ kind: "quiz", quizId, asset: null, quiz: { title: "Unit 1 quiz" } });
+  });
+});
+
 describe("PATCH /api/content-items/:id", () => {
   it("renames, publishes and unpublishes, with audit entries", async () => {
     const s = await setup();

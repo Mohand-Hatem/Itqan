@@ -1,3 +1,178 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn.css";
+
+/* The design has no dark theme. shadcn's components carry `dark:` classes; this keeps them inert
+   (no `.dark` class is ever set) instead of following the OS setting. */
+@custom-variant dark (&:is(.dark *));
+
+/* Design tokens: docs/11-design.md §3 is the source. tokens.spec.ts fails if a value here drifts from it. */
+:root {
+  /* colour */
+  --sun: #FFC22E;
+  --honey: #F2A60C;
+  --sun-tint: #FFE9B0;
+  --cream: #FFF6E2;
+  --paper: #FFFDF8;
+  --ink: #1A1712;
+  --ink-2: #5A5142;
+  --ink-3: #7A6F5C;
+  --line: #EBDDBF;
+  --coral: #E9502E;
+  --coral-strong: #C93E1C;
+  --coral-tint: #FDE3DC;
+  --blue: #2B5FE3;
+  --blue-tint: #E2EAFC;
+  --mint: #3F9D7B;
+  --mint-tint: #DDF1E8;
+
+  /* type: next/font loads each family (layout.tsx) and sets the --font-* variable on <html> */
+  --f-display: var(--font-baloo), 'Baloo Bhaijaan 2', 'Readex Pro', system-ui, sans-serif;
+  --f-body: var(--font-readex), 'Readex Pro', system-ui, sans-serif;
+  --f-hand: var(--font-playpen), 'Playpen Sans Arabic', 'Readex Pro', cursive;
+
+  /* shape, depth, motion */
+  --r-panel: 32px;
+  --r-card: 18px;
+  --r-ctl: 14px;
+  --shadow: 0 14px 34px -16px rgba(122, 82, 0, .32), 0 2px 6px -2px rgba(122, 82, 0, .12);
+  --shadow-lift: 0 22px 40px -18px rgba(122, 82, 0, .42), 0 4px 10px -4px rgba(122, 82, 0, .16);
+  /* Same name as Tailwind's default --ease-out; this unlayered value wins, so `ease-out` uses our curve too. */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* Tailwind names for the tokens: bg-paper, text-ink-2, rounded-card, shadow-card, font-display, ease-brand… */
+@theme inline {
+  --color-sun: var(--sun);
+  --color-honey: var(--honey);
+  --color-sun-tint: var(--sun-tint);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-coral: var(--coral);
+  --color-coral-strong: var(--coral-strong);
+  --color-coral-tint: var(--coral-tint);
+  --color-blue: var(--blue);
+  --color-blue-tint: var(--blue-tint);
+  --color-mint: var(--mint);
+  --color-mint-tint: var(--mint-tint);
+
+  --font-display: var(--f-display);
+  --font-body: var(--f-body);
+  --font-hand: var(--f-hand);
+
+  --radius-panel: var(--r-panel);
+  --radius-card: var(--r-card);
+  --radius-ctl: var(--r-ctl);
+
+  --shadow-card: var(--shadow);
+  --shadow-raised: var(--shadow-lift);
+
+  --ease-brand: var(--ease-out);
+  --ease-bounce: var(--ease-spring);
+
+  /* shadcn's names, pointed at the tokens above (docs/11-design.md §5), never at its own colours. */
+  --font-sans: var(--f-body);
+  --font-heading: var(--f-display);
+  --color-background: var(--cream);
+  --color-foreground: var(--ink);
+  --color-card: var(--paper);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--paper);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--sun);
+  --color-primary-foreground: var(--ink);
+  --color-secondary: var(--paper);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--line);
+  --color-muted-foreground: var(--ink-2);
+  --color-accent: var(--sun-tint);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--coral-strong);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--blue);
+}
+
+/* The screens' breakpoints (docs/11-design.md §4): `desk:` is ≥981px (side nav), `max-desk:` ≤980px (drawer), and so on. */
+@theme {
+  --breakpoint-phone: 561px;
+  --breakpoint-tablet: 761px;
+  --breakpoint-desk: 981px;
+  --breakpoint-wide: 1281px;
+}
+
+/* The error board's chalk line and bobbing piece (error.html), `animate-chalk` and `animate-bob`. */
+@theme {
+  --animate-chalk: chalk 6s var(--ease-out) infinite;
+  --animate-bob: bob 2.6s ease-in-out infinite;
+  @keyframes chalk { 0% { stroke-dashoffset: 100; } 30%, 100% { stroke-dashoffset: 0; } }
+  @keyframes bob { 50% { transform: translateY(-6px) rotate(6deg); } }
+}
+
+/* quizzes.html `.chip.live`: the dot of a quiz that is open now pulses, `before:animate-live`. */
+@theme {
+  --animate-live: live 1.4s ease-in-out infinite;
+  @keyframes live { 50% { transform: scale(1.7); opacity: .4; } }
+}
+
+/* The sign-in pages (login.html, forgot-password.html): card entrance and the staff scene's motion. */
+@theme {
+  --animate-enter: enter .8s var(--ease-out) both;
+  --animate-point: point 3.6s ease-in-out infinite;
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-tick: tick 3.2s var(--ease-out) infinite;
+  --animate-blink: blink 5s infinite;
+  --animate-twinkle: twinkle 2.4s ease-in-out infinite;
+  @keyframes enter { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+  @keyframes point { 50% { transform: rotate(-5deg); } }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  @keyframes tick { 0%, 20% { stroke-dashoffset: 30; } 50%, 100% { stroke-dashoffset: 0; } }
+  @keyframes blink { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } }
+  @keyframes twinkle { 50% { transform: scale(.4) rotate(45deg); opacity: .3; } }
+}
+
+/* itqan.css `.auth-art::before`: the faint ripple rings behind the yellow art panel. */
+@utility auth-ripples {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    z-index: -1;
+    background: repeating-radial-gradient(circle at 70% 40%, transparent 0 46px, rgba(255, 255, 255, .22) 46px 48px);
+    mask-image: radial-gradient(circle at 70% 40%, #000 0 30%, transparent 62%);
+  }
+}
+
+/* Page-wide rules from the screens (itqan.css base). */
+@layer base {
+  * { border-color: var(--line); }
+  html { scrollbar-color: var(--honey) var(--cream); }
+  body {
+    font-family: var(--f-body);
+    font-size: 16px;
+    line-height: 1.65;
+    background: var(--cream);
+    color: var(--ink);
+  }
+  ::selection { background: var(--sun); color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  a { text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  h1, h2, h3 { font-family: var(--f-display); line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+}
+
+/* Every animation stops when the person asks for less motion (docs/11-design.md §8). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}

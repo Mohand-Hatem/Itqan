@@ -208,6 +208,14 @@ describe("settings", () => {
     expect(JSON.stringify(body)).not.toMatch(/defaultMaxDevices|AssetId/);
   });
 
+  it("names the academy's website: its slug on the request's root, or its primary own domain (step 7.12)", async () => {
+    const s = await setup();
+    expect((await s.asTeacher("GET", "/settings")).body).toMatchObject({ siteHost: `${s.t.slug}.localhost` });
+    await systemPrisma.tenantDomain.create({ data: { tenantId: s.t.id, host: `own-${s.t.slug}.test`, isPrimary: true } });
+    const saved = await s.asTeacher("PATCH", "/settings", { locale: "en" });
+    expect(saved.body).toMatchObject({ siteHost: `own-${s.t.slug}.test` });
+  });
+
   it("another tenant's teacher only ever sees and changes their own settings", async () => {
     const a = await setup();
     const b = await setup();

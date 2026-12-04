@@ -19,6 +19,7 @@ export class JobsScheduler {
     return Promise.all([
       this.run("grade-releases", () => this.jobs.notifyGradeReleases()),
       this.run("exam-openings", () => this.jobs.notifyExamOpenings()),
+      this.run("closed-quizzes", () => this.jobs.notifyClosedQuizzes()),
     ]);
   }
 

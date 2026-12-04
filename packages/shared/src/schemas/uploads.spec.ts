@@ -5,16 +5,20 @@ const MB = 1024 * 1024;
 const PDF = "application/pdf";
 
 describe("uploadRejection", () => {
-  it("allows each listed type up to its limit (PDF/DOCX/PPTX 100 MB, images 10 MB, MP4 5 GB)", () => {
+  it("allows each listed type up to its limit (PDF/DOCX/PPTX 100 MB, images 10 MB, MP4 4.9 GB)", () => {
     expect(UPLOAD_LIMITS[PDF]).toBe(100 * MB);
     expect(UPLOAD_LIMITS["image/png"]).toBe(10 * MB);
-    expect(UPLOAD_LIMITS["video/mp4"]).toBe(5 * 1024 * MB);
+    expect(UPLOAD_LIMITS["video/mp4"]).toBe(5017 * MB);
     for (const [mimeType, limit] of Object.entries(UPLOAD_LIMITS)) {
       expect(uploadRejection({ mimeType, size: limit, purpose: "content" })).toBeNull();
       expect(uploadRejection({ mimeType, size: limit + 1, purpose: "content" })).toBe(
         "UPLOAD_TOO_LARGE",
       );
     }
+  });
+
+  it("keeps every limit within R2's single upload (5 GiB less 5 MiB), so R2 never refuses a file we allowed", () => {
+    for (const limit of Object.values(UPLOAD_LIMITS)) expect(limit).toBeLessThanOrEqual(5 * 1024 * MB - 5 * MB);
   });
 
   it("refuses types not on the list, including SVG, GIF and HTML", () => {

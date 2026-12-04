@@ -71,3 +71,59 @@ export const examOpeningNotification = (
   },
   sendEmail: true,
 });
+
+/**
+ * Staff notifications (step 9.3): bell and SSE only, no email. Sent to every active teacher and
+ * assistant of the academy through NotificationsService.stageForStaff, so they carry no userId.
+ */
+export type StaffNotificationInput = Omit<CreateNotificationInput, "userId" | "sendEmail">;
+
+/** A student opened a device change, sign-out or general request. */
+export const deviceRequestOpenedNotification = (
+  request: {
+    id: string;
+    type: "device_change" | "sign_out_other" | "general";
+    message: string | null;
+  },
+  studentName: string,
+): StaffNotificationInput => ({
+  type: "device_request_opened",
+  title: studentName,
+  body: "A student opened a request.",
+  data: { requestId: request.id, requestType: request.type, studentName, message: request.message },
+});
+
+const EXCERPT_LENGTH = 200;
+
+/** A student asked (or replied) under a lesson. */
+export const lessonQuestionNotification = (
+  comment: { id: string; body: string },
+  lesson: { id: string; courseId: string; title: string },
+  studentName: string,
+): StaffNotificationInput => ({
+  type: "lesson_question",
+  title: lesson.title,
+  body: "A student asked a question.",
+  data: {
+    commentId: comment.id,
+    contentItemId: lesson.id,
+    courseId: lesson.courseId,
+    lessonTitle: lesson.title,
+    studentName,
+    excerpt:
+      comment.body.length > EXCERPT_LENGTH
+        ? `${comment.body.slice(0, EXCERPT_LENGTH)}…`
+        : comment.body,
+  },
+});
+
+/** A manual-release quiz closed and its grades wait for staff. */
+export const quizClosedNotification = (
+  quiz: { id: string; title: string },
+  counts: { submitted: number; enrolled: number },
+): StaffNotificationInput => ({
+  type: "quiz_closed",
+  title: quiz.title,
+  body: "The quiz closed. The grades are waiting for you to release them.",
+  data: { quizId: quiz.id, quizTitle: quiz.title, ...counts },
+});

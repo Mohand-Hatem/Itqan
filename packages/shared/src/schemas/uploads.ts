@@ -10,7 +10,8 @@ export const UPLOAD_LIMITS: Readonly<Record<string, number>> = {
   "image/jpeg": 10 * MB,
   "image/png": 10 * MB,
   "image/webp": 10 * MB,
-  "video/mp4": 5 * 1024 * MB,
+  // 4.9 GB: R2 takes at most 5 GiB less 5 MiB in one PUT, so a video we allow is never refused there.
+  "video/mp4": 5017 * MB,
 };
 
 export const UploadReasonCode = {

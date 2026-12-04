@@ -18,6 +18,8 @@ import type { AuthUser } from "@itqan/auth";
 import { AuditService } from "../audit/audit.service.js";
 import { ContentAccessService } from "../content-items/content-access.service.js";
 import { SCOPED_PRISMA } from "../database/database.module.js";
+import { lessonQuestionNotification } from "../notifications/notification-inputs.js";
+import { NotificationsService } from "../notifications/notifications.service.js";
 
 @Injectable()
 export class CommentsService {
@@ -27,6 +29,7 @@ export class CommentsService {
     @Inject(SCOPED_PRISMA) private readonly db: ScopedPrismaClient,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(ContentAccessService) private readonly contentAccess: ContentAccessService,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
   ) {}
 
   private getTenantId(): string {
@@ -50,7 +53,7 @@ export class CommentsService {
 
     const item = await this.db.contentItem.findUnique({
       where: { id: contentItemId },
-      select: { id: true, courseId: true, deletedAt: true },
+      select: { id: true, courseId: true, title: true, deletedAt: true },
     });
     if (!item || item.deletedAt !== null) {
       throw new NotFoundException("Content item not found");
@@ -69,24 +72,36 @@ export class CommentsService {
       }
     }
 
-    const row = await this.db.comment.create({
-      data: {
-        tenantId,
-        contentItemId,
-        authorMembershipId: actor.membershipId,
-        parentId: dto.parentId ?? null,
-        body: dto.body,
-      },
-      include: {
-        author: {
-          select: {
-            id: true,
-            role: true,
-            user: { select: { id: true, name: true } },
+    // Step 9.3: a student's question or reply tells the academy's staff, in the same transaction.
+    const [row, afterCommit] = await this.db.$transaction(async (tx) => {
+      const created = await tx.comment.create({
+        data: {
+          tenantId,
+          contentItemId,
+          authorMembershipId: actor.membershipId,
+          parentId: dto.parentId ?? null,
+          body: dto.body,
+        },
+        include: {
+          author: {
+            select: {
+              id: true,
+              role: true,
+              user: { select: { id: true, name: true } },
+            },
           },
         },
-      },
+      });
+      const staged =
+        actor.role === "student"
+          ? await this.notifications.stageForStaff(
+              tx,
+              lessonQuestionNotification(created, item, actor.user.name),
+            )
+          : () => {};
+      return [created, staged] as const;
     });
+    afterCommit();
 
     return {
       id: row.id,

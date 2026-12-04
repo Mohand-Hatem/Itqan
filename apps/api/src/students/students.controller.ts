@@ -12,7 +12,7 @@ import {
 } from "@nestjs/common";
 import type { AuthUser } from "@itqan/auth";
 import { getRequestContext, type Membership } from "@itqan/database";
-import { StudentCreateSchema, StudentListQuerySchema } from "@itqan/shared";
+import { StudentCreateSchema, StudentHistoryQuerySchema, StudentListQuerySchema } from "@itqan/shared";
 import { CurrentUser } from "../auth/current-user.decorator.js";
 import { CurrentMembership, Roles } from "../auth/roles.decorator.js";
 import { ProvisioningService } from "../provisioning/provisioning.service.js";
@@ -76,7 +76,22 @@ export class StudentsController {
     return this.service.list(parsed.data);
   }
 
-  @Get(":membershipId")
+  /** GET /api/students/:membershipId/history (step 6.8c): teacher and assistants. */
+  @Get(":membershipId/history")
+  history(@Param("membershipId", new ParseUUIDPipe()) membershipId: string, @Query() raw: unknown) {
+    const parsed = StudentHistoryQuerySchema.safeParse(raw);
+    if (!parsed.success) {
+      throw new BadRequestException({
+        statusCode: 400,
+        reason: "INVALID_QUERY",
+        message: "Invalid query parameters.",
+        errors: parsed.error.issues,
+      });
+    }
+    return this.service.history(membershipId, parsed.data);
+  }
+
+    @Get(":membershipId")
   getById(@Param("membershipId", new ParseUUIDPipe()) membershipId: string) {
     return this.service.getById(membershipId);
   }

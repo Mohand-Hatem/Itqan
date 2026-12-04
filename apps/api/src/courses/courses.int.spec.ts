@@ -141,6 +141,48 @@ describe("Courses API", () => {
       expect(p2Body.nextCursor).toBeNull();
     });
 
+    it("gives each course its card numbers, the total, and finds courses by name (6.2)", async () => {
+      const [t, other] = [await fx.tenant(), await fx.tenant()];
+      const teacher = await fx.staffLogin(t, "teacher");
+      const otherTeacher = await fx.staffLogin(other, "teacher");
+      const physics = (await as(t, teacher.cookie, "POST", "/courses", { title: "Physics, term 1" })).body as { id: string };
+      const review = (await as(t, teacher.cookie, "POST", "/courses", { title: "Night review" })).body as { id: string };
+      await as(other, otherTeacher.cookie, "POST", "/courses", { title: "Physics elsewhere" });
+
+      let order = 0;
+      const item = (kind: "chapter" | "lecture" | "video" | "file", extra: { publishedAt?: Date; deletedAt?: Date } = {}) =>
+        systemPrisma.contentItem.create({
+          data: { tenantId: t.id, courseId: physics.id, kind, title: kind, sortOrder: ++order, depth: 1, ...extra },
+        });
+      await item("chapter", { publishedAt: new Date() });
+      await item("lecture", { publishedAt: new Date() });
+      await item("video");
+      await item("file", { publishedAt: new Date() });
+      await item("file", { deletedAt: new Date() }); // deleted: not counted
+      const enroll = async (status: "active" | "terminated") => {
+        const { membership } = await fx.member(t.id, "student");
+        await systemPrisma.enrollment.create({
+          data: { tenantId: t.id, membershipId: membership.id, courseId: physics.id, status, source: "manual", grantedBy: teacher.user.id },
+        });
+      };
+      await enroll("active");
+      await enroll("active");
+      await enroll("terminated");
+
+      type Body = { items: { id: string; stats: Record<string, number> }[]; counts: Record<string, number> };
+      await as(t, teacher.cookie, "PATCH", `/courses/${review.id}`, { status: "published" });
+      const all = (await as(t, teacher.cookie, "GET", "/courses?limit=1&status=draft")).body as Body;
+      expect(all.counts).toEqual({ draft: 1, published: 1, archived: 0 });
+      const found = (await as(t, teacher.cookie, "GET", "/courses?q=PHYSICS")).body as Body;
+      expect(found.items.map((c) => c.id)).toEqual([physics.id]);
+      expect(found.counts).toEqual({ draft: 1, published: 0, archived: 0 });
+      const stats = { chapters: 1, lectures: 1, videos: 1, files: 1, students: 2, items: 4, published: 3 };
+      expect(found.items[0]!.stats).toEqual(stats);
+      expect(((await as(t, teacher.cookie, "GET", `/courses/${physics.id}`)).body as { stats: unknown }).stats).toEqual(stats);
+      const empty = (await as(t, teacher.cookie, "GET", `/courses/${review.id}`)).body as { stats: unknown };
+      expect(empty.stats).toEqual({ chapters: 0, lectures: 0, videos: 0, files: 0, students: 0, items: 0, published: 0 });
+    });
+
     it("students receive 403 ROLE_FORBIDDEN in step 6.1", async () => {
       const t = await fx.tenant();
       const { user } = await fx.member(t.id, "student");

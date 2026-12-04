@@ -36,6 +36,12 @@ function visible(byId: ReadonlyMap<string, Node>, id: string): boolean {
   return byId.has(id);
 }
 
+/** Ids of the rows students see: published, under published parents (rows of one course, live only). */
+export function visibleIds(rows: readonly Node[]): Set<string> {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return new Set(rows.filter((r) => visible(byId, r.id)).map((r) => r.id));
+}
+
 /** What students see of a course, and signed links to files (step 7.6, FR-C04/C05/C06). */
 @Injectable()
 export class ContentAccessService {
@@ -127,8 +133,7 @@ export class ContentAccessService {
       where: { courseId, deletedAt: null },
       select: { id: true, parentId: true, publishedAt: true },
     });
-    const byId = new Map(rows.map((r) => [r.id, r]));
-    return new Set(rows.filter((r) => visible(byId, r.id)).map((r) => r.id));
+    return visibleIds(rows);
   }
 
   /** Enrollment checks from step 6.7 (404/403 reasons), then: drafts are closed to students. */

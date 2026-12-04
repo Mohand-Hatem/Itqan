@@ -48,27 +48,28 @@ Rows marked 10S.x are added, changed or removed in Phase 10S. Every route that c
 | Method | Path | Who | Purpose |
 |---|---|---|---|
 | GET | `/public/settings` | P | (Informational content only; there is no public course route, FR-T10.) `{ name, branding: { logoUrl, faviconUrl, primaryColor, secondaryColor }, hero: { title, subtitle, imageUrl }, pages, contact, social, locale, timezone }`. No device limit, no asset ids |
-| GET/PATCH | `/settings` | T | Full tenant settings (`TenantSettingsSchema` in `packages/shared`) plus `urls`. PATCH takes `name` and any part (`branding`, `hero`, `pages`, `contact`, `social`, `locale`, `timezone`, `defaultMaxDevices`); a part sent replaces that whole part. Page HTML is cleaned with `sanitize-html` on save. Images must be ready public images of the tenant (400 `ASSET_NOT_USABLE`). Audit `tenant.settings_update` |
+| GET/PATCH | `/settings` | T | Full tenant settings (`TenantSettingsSchema` in `packages/shared`) plus `urls` and `siteHost` (7.12: the academy's website, its primary own domain or `<slug>.<root>` from the request's host, the same rule as invitation links). PATCH takes `name` and any part (`branding`, `hero`, `pages`, `contact`, `social`, `locale`, `timezone`, `defaultMaxDevices`); a part sent replaces that whole part. Page HTML is cleaned with `sanitize-html` on save. Images must be ready public images of the tenant (400 `ASSET_NOT_USABLE`). Audit `tenant.settings_update` |
 
 ## People
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET | `/students` | T, A | Search and filter |
+| GET | `/students` | T, A | Search and filter: `q` (name, email, phone), `status` (`all`, `active`, `suspended`, `attention` = an open device change request), `courseId`, `cursor`, `limit`. Items: `{ membershipId, userId, name, email, phone, status, maxDevices, createdAt, enrolledCoursesCount, emailVerified, activeDevices, deviceRequest, lastSeenAt }` (`enrolledCoursesCount`: active courses only); also `nextCursor` and `counts: { all, attention }` for the academy (step 6.8b). |
 | POST | `/students` | T, A | (10R.4) Create a student account directly. Body `{ name, email, password (8+), phone?, courseIds?, requirePasswordChange? (default true) }`. 201 `{ userId, membershipId, enrollmentIds, status: "active", emailVerified: false, mustChangePassword }` (`isMinor` and `guardianConsent` removed in 10S.5). No email is sent. 409 `USE_INVITATION` (the email already has an account) or `MEMBERSHIP_ALREADY_EXISTS`; 404 `COURSE_NOT_FOUND`. Audited, never with the password. |
-| GET | `/students/:membershipId` | T, A | Profile, enrollments, devices, sessions, grades |
+| GET | `/students/:membershipId` | T, A | Profile, enrollments, devices (with `userAgent`, `lastSeenAt`, `revokedAt`), the open `deviceRequest` (or null), sessions and grades. From step 6.8c each enrollment has `progress: { done, total, lastOpenedAt, next: { title, videoPositionSec } \| null }` (the files and videos the student can see; `next` is the latest opened item not finished) and `code: { batchId, batchName, serialNumber } \| null` (for code enrollments). `grades`: the latest 50 attempts, `{ attemptId, quizId, quizTitle, courseTitle, attemptNo, deviceId, startedAt, submittedAt, deadlineAt (with extra time), score, maxScore, released, releaseAt, live }`; staff see the score before release, `released` says whether the student does. |
+| GET | `/students/:membershipId/history` | T, A | (6.8c) Audit entries about this student (the membership, user, enrollments, devices, requests, attempts, redeemed codes and invitations), newest first. Leaves out quiz starts and submits and sign-ins. `?cursor=&limit=` (1–100, default 20). Items `{ id, action, createdAt, actor: { name } \| null, course, device: { userAgent }, code: { batchName, serialNumber }, quiz }` (each `{…}` or null); `nextCursor`. 404 `STUDENT_NOT_FOUND` for another academy. |
 | PATCH | `/students/:membershipId` | T, A | Body `{ status?: "active" \| "suspended", maxDevices?: 1–10 }` (step 5.9). Suspending ends the student's sessions on this tenant only. `maxDevices` is teacher and SA only (FR-D02; assistants get 403 `ROLE_FORBIDDEN`) and never revokes devices. 200 `{ membershipId, status, maxDevices }`; 404 for staff memberships and other tenants. Audited. |
 | POST | `/students/:membershipId/enrollments` | T, A | Add course |
 | DELETE | `/enrollments/:id` | T | Terminate (admins: `/admin/tenants/:id/enrollments/:enrollmentId`, 10S.16) |
 | GET | `/courses/:id/access` | S | Whether the caller has an active enrollment in the course (step 6.7) |
 | POST | `/devices/:id/revoke` | T, A | Revoke a device of a student of this tenant: `revoked`, its sessions end (step 5.9). 200 `{ id, status: "revoked" }`, also when already revoked; 404 otherwise. Audited. |
 | POST | `/students/:membershipId/force-signout` | T, A | End all the student's sessions on every tenant; devices stay (step 5.9). By membership, not user id, so it only reaches this tenant's students. 200 `{ membershipId, sessionsEnded }`. Audited. |
-| GET/POST | `/assistants` | T | List / add an assistant (step 6.10a). From 10R.4: a new account only, created directly (password 12+, unverified, must change password); an email that already has an account gets 409 `USE_INVITATION` (invite them with `role: "assistant"` instead). |
+| GET/POST | `/assistants` | T | List / add an assistant (step 6.10a). From 10R.4: a new account only, created directly (password 12+, unverified, must change password); an email that already has an account gets 409 `USE_INVITATION` (invite them with `role: "assistant"` instead). From 6.10b each row also has `status`, `mustChangePassword` and `lastSignInAt` (the latest sign-in recorded for this academy, or null), and the list returns `teachers` (the academy's teachers, same fields, read-only) with every page. |
 | DELETE | `/assistants/:id` | T | Remove an assistant. Their sessions on this tenant end. Their staff sessions (which carry no tenant) end only if this was their last active staff role and they are not a super admin, so one tenant cannot sign out another tenant's staff (step 10.3). Access to this tenant ends at once either way. Audited. |
 
 ## Access
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET/POST | `/invitations` | T, A | List / create. From 10R.6 the body takes `role` (default `student`): the teacher may invite `assistant` or `student`, the assistant only `student` (403 `ROLE_FORBIDDEN` otherwise); `courseIds` only for students. One email is sent. |
+| GET/POST | `/invitations` | T, A | List / create. The list gives each invitation its `role` and `courses` (`{ id, title }`, 6.4). From 10R.6 the body takes `role` (default `student`): the teacher may invite `assistant` or `student`, the assistant only `student` (403 `ROLE_FORBIDDEN` otherwise); `courseIds` only for students. One email is sent. |
 | POST | `/invitations/:id/resend` · `/revoke` | T, A | |
 | GET | `/invitations/check?token=` | P | Validate (does not consume). From 10R.6 also returns `role`. |
 | POST | `/invitations/accept` | any signed in | Existing account accepts with a session whose email matches. From 10R.6 the email becomes verified, the membership gets the invited role, and a first staff role forces a password change. 409 `MEMBERSHIP_ALREADY_EXISTS` for a staff invitation to a member. |
@@ -83,9 +84,9 @@ Rows marked 10S.x are added, changed or removed in Phase 10S. Every route that c
 ## Content
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET/POST | `/courses` | T, A | Students get their courses in Phase 7 |
-| GET/PATCH/DELETE | `/courses/:id` | T, A (delete: T) | |
-| GET | `/courses/:id/tree` | T, A, S | Tree. Staff (7.4): live tree, `?deleted=true` lists restorable items. Students (7.6): enrolled, course not a draft; published items under published parents only, `[{id, kind, title, mimeType, children}]` |
+| GET/POST | `/courses` | T, A | Students get their courses in Phase 7. `GET` (6.2): `?status=&q=&cursor=&limit=`; `{ items, nextCursor, counts: { draft, published, archived } }` (counts ignore `status`, follow `q`), each course with `stats: { chapters, lectures, videos, files, items, published, students }` (live items; active enrollments) |
+| GET/PATCH/DELETE | `/courses/:id` | T, A (delete: T) | `GET` has the same `stats` (6.2) |
+| GET | `/courses/:id/tree` | T, A, S | Tree. Staff (7.4): live tree, `?deleted=true` lists restorable items. Each staff node also carries `asset` (`{name, type, size, status, downloadPolicy}`) and `quiz` (`{title}`), or null (7.5), so the editor needs no extra calls. Students (7.6): enrolled, course not a draft; published items under published parents only, `[{id, kind, title, mimeType, children}]` |
 | POST | `/content-items` | T, A | Create node `{courseId, parentId?, kind, title, assetId?}` |
 | PATCH | `/content-items/:id` | T, A | Rename, move, reorder, publish `{title?, parentId?, position?, published?, assetId?}`. 409 `TREE_CYCLE` / `TREE_TOO_DEEP` |
 | DELETE / POST `…/restore` | `/content-items/:id` | T, A | Soft delete of the branch / restore it (409 `PARENT_DELETED`). Details: [designs/phase-7.4](designs/phase-7.4-content-tree-api.md) |
@@ -104,10 +105,12 @@ Rows marked 10S.x are added, changed or removed in Phase 10S. Every route that c
 | GET/POST | `/question-banks` | T, A | |
 | GET/POST | `/question-banks/:id/questions` | T, A | |
 | PATCH/DELETE | `/questions/:id` | T, A | |
-| GET/POST | `/quizzes` | T, A (S: available) | |
+| GET/POST | `/quizzes` | T, A (S: available) | (8.11) Each listed quiz has `attempts: { enrolled, submitted, live }` (students enrolled, students who submitted, attempts running now) |
+| GET | `/quizzes/:id` | T, A | Settings, targets, and each picked question with its text, type, marks, difficulty and choices (`removed` once deleted from its bank). The list (`GET /quizzes`) gives question ids only |
 | PATCH | `/quizzes/:id` | T, A | Settings, targets, questions |
 | POST | `/quizzes/:id/release-grades` | T, A | Manual release |
-| GET | `/quizzes/:id/results` | T, A | All attempts |
+| GET | `/quizzes/:id/results` | T, A | (8.11) Every attempt, newest first: `{ attemptId, membershipId, student: { name, email }, attemptNo, state, startedAt, deadlineAt (with extra time), submittedAt, score, maxScore, passed, otherDevices }`. `state` is `live`, `submitted` or `auto` (handed in when the time ran out); staff see scores before any release; `otherDevices` (the student's other active devices) only on a running attempt. Attempts past their time and grace are handed in first. Also `enrolled`, `submitted` and `passed` (students), `live`, `average` (submitted attempts) and `maxScore`. 404 `QUIZ_NOT_FOUND`. |
+| POST | `/quizzes/:id/open-review` | T, A | (8.11) The review time becomes now; audited (`quiz.open_review`). Returns the quiz. |
 | POST | `/quizzes/:id/attempts` | S | Start |
 | GET | `/attempts/:id` | S (own), T, A | Questions (no answers) or review |
 | PUT | `/attempts/:id/answers` | S | Autosave |
@@ -117,9 +120,10 @@ Rows marked 10S.x are added, changed or removed in Phase 10S. Every route that c
 ## Communication and ops
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET | `/notifications` | any | List; `PATCH /notifications/read` marks read |
+| GET | `/notifications` | any | List, newest first: `?unreadOnly=&limit=` (default 20, max 100) `&cursor=`; `{ items: [{ id, type, title, body, data, readAt, createdAt }], unreadCount, nextCursor }`. `PATCH /notifications/read` `{ ids? }` marks those, or all, read. The UI writes the text from `type` and `data`; `title` and `body` are a plain fallback. Staff types (9.3, bell and SSE only, no email), sent to every active teacher and assistant of the academy: `device_request_opened` `{ requestId, requestType: device_change\|sign_out_other\|general, studentName, message }`, `lesson_question` `{ commentId, contentItemId, courseId, lessonTitle, studentName, excerpt }` (a student's question or reply, 200 characters), `quiz_closed` `{ quizId, quizTitle, submitted, enrolled }` (a manual-release quiz closed with grades waiting, from the every-minute job) |
 | GET/POST | `/announcements` | T, A (S: read) | |
-| GET/POST | `/support-requests` | S (own), T, A | Staff `GET` (step 5.8a): `?status=&type=&cursor=&limit=` (default 20, max 100), newest first; `{ items: [{ id, type, status, message, createdAt, decidedAt, student: { membershipId, name, email }, pendingDevice: { id, userAgent, createdAt } \| null }], nextCursor }`. Student list and `POST` (general requests) come with 9.8a. |
+| GET/POST | `/support-requests` | S (own), T, A | Staff `GET` (step 5.8a): `?status=&type=&cursor=&limit=` (default 20, max 100), newest first; `{ items: [{ id, type, status, message, createdAt, decidedAt, student: { membershipId, name, email }, pendingDevice: { id, userAgent, createdAt } \| null }], nextCursor }`. Student list and `POST` (general requests) come with 9.8a. Step 5.8b adds `status=done` (approved, rejected or closed), `q` (part of the student's name or email, staff only), `response` and `decidedBy: { name } \| null` on every item; an open `device_change` adds `maxDevices` and `replaces: [{ userAgent, lastSeenAt }]` (the devices approving revokes), an open `sign_out_other` adds `sessions: [{ userAgent, createdAt }]` (the unexpired sessions approving ends). |
+| GET | `/support-requests/open-count` | T, A | (5.8b) `{ count }` of the academy's open requests: the requests page's Open tab and the side nav badge. |
 | POST | `/support-requests/:id/approve` · `/reject` | T, A | Device and sign-out requests (admins: `/admin/tenants/:id/support-requests/...`, 10S.16) ([05 §5–6](05-auth-devices.md)). Approve `device_change`: revokes the least recently used active devices, just enough to make room, ends their sessions, activates the pending device. Approve `sign_out_other`: ends all the student's sessions; devices stay. Reject: a `device_change`'s pending device is revoked. 200 `{ id, status }`; 404 not in this tenant; 409 `REQUEST_NOT_OPEN` (already decided) or `REQUEST_STALE` (pending device gone). Audited. |
 | GET | `/audit-logs` | T | Filter by actor, action, date (admins: `/admin/tenants/:id/audit-logs`, 10S.16) |
 | GET | `/analytics/overview` | T, A | Dashboard numbers |

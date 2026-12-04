@@ -181,6 +181,41 @@ describe("Assistant Management API (Integration — Step 6.10a)", () => {
       expect(ids).toContain((a2.body as { id: string }).id);
     });
 
+    it("gives each assistant's state, password flag and last sign-in here, and the academy's teachers (step 6.10b)", async () => {
+      const t = await fx.tenant();
+      const other = await fx.tenant();
+      const teacher = await fx.staffLogin(t, "teacher");
+      await fx.staffLogin(other, "teacher");
+
+      const added = await as(t, teacher.cookie, "POST", "/assistants", {
+        name: "New Assistant",
+        email: `new-${randomUUID().slice(0, 8)}@example.com`,
+        temporaryPassword: "TempPassword123!",
+      });
+      const newId = (added.body as { id: string }).id;
+      const old = await fx.member(t.id, "assistant");
+      await systemPrisma.membership.update({ where: { id: old.membership.id }, data: { status: "suspended" } });
+      const signIn = (tenantId: string, minutesAgo: number) =>
+        systemPrisma.auditLog.create({
+          data: { tenantId, action: "auth.sign_in.success", targetType: "user", targetId: old.user.id, createdAt: new Date(Date.now() - minutesAgo * 60_000) },
+        });
+      const last = await signIn(t.id, 30);
+      await signIn(t.id, 300);
+      await signIn(other.id, 1); // another academy's record stays there
+
+      const res = await as(t, teacher.cookie, "GET", "/assistants");
+      expect(res.status).toBe(200);
+      type Row = { id: string; role: string; status: string; mustChangePassword: boolean; lastSignInAt: string | null };
+      const body = res.body as { items: Row[]; teachers: Array<Row & { userId: string }> };
+      expect(body.items.find((i) => i.id === newId)).toMatchObject({ status: "active", mustChangePassword: true, lastSignInAt: null });
+      expect(body.items.find((i) => i.id === old.membership.id)).toMatchObject({
+        status: "suspended",
+        mustChangePassword: false,
+        lastSignInAt: last.createdAt.toISOString(),
+      });
+      expect(body.teachers.map((m) => [m.userId, m.role])).toEqual([[teacher.user.id, "teacher"]]);
+    });
+
     it("supports cursor pagination", async () => {
       const t = await fx.tenant();
       const teacher = await fx.staffLogin(t, "teacher");

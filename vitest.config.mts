@@ -5,6 +5,8 @@ import { defineConfig } from "vitest/config";
 config({ quiet: true });
 
 export default defineConfig({
+  // apps/web's `@/` import alias (its tsconfig paths), for web specs that render components.
+  resolve: { alias: [{ find: /^@\//, replacement: `${import.meta.dirname}/apps/web/src/` }] },
   test: {
     globals: true,
     environment: "node",

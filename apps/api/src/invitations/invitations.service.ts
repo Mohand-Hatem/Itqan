@@ -219,6 +219,7 @@ export class InvitationsService {
         select: {
           id: true,
           email: true,
+          role: true,
           courseIds: true,
           expiresAt: true,
           redeemedAt: true,
@@ -239,8 +240,16 @@ export class InvitationsService {
       });
 
     const page = rows.slice(0, query.limit);
+    // 6.4: the Invitations tab shows course names; a deleted course drops out.
+    const titles = await this.db.course.findMany({
+      where: { id: { in: [...new Set(page.flatMap((r) => r.courseIds))] }, deletedAt: null },
+      select: { id: true, title: true },
+    });
     return {
-      items: page,
+      items: page.map((r) => ({
+        ...r,
+        courses: titles.filter((c) => r.courseIds.includes(c.id)),
+      })),
       nextCursor: rows.length > query.limit ? page.at(-1)!.id : null,
     };
   }

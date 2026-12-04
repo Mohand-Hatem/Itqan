@@ -72,6 +72,12 @@ export class SupportRequestsController {
     return this.service.list(parsed.data);
   }
 
+  @Get("open-count")
+  @Roles("teacher", "assistant")
+  openCount() {
+    return this.service.openCount();
+  }
+
   @Post(":id/approve")
   @Roles("teacher", "assistant")
   @HttpCode(200)

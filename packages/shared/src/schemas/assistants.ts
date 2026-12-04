@@ -16,8 +16,19 @@ export const AssistantListItemSchema = z.object({
   role: z.literal("assistant"),
   createdAt: z.string().datetime(),
   existingUserLinked: z.boolean().optional(),
+  // Step 6.10b: what the Staff tab shows.
+  status: z.enum(["active", "suspended"]),
+  mustChangePassword: z.boolean(),
+  /** The latest sign-in recorded for this academy, or null. */
+  lastSignInAt: z.string().datetime().nullable(),
 });
 export type AssistantListItem = z.infer<typeof AssistantListItemSchema>;
+
+/** The academy's teachers, shown read-only above the assistants (step 6.10b). */
+export const StaffTeacherSchema = AssistantListItemSchema.omit({ role: true, existingUserLinked: true }).extend({
+  role: z.literal("teacher"),
+});
+export type StaffTeacher = z.infer<typeof StaffTeacherSchema>;
 
 export const AssistantListQuerySchema = z.object({
   cursor: z.string().uuid().optional(),
@@ -28,6 +39,7 @@ export type AssistantListQuery = z.infer<typeof AssistantListQuerySchema>;
 export const AssistantListResponseSchema = z.object({
   items: z.array(AssistantListItemSchema),
   nextCursor: z.string().uuid().nullable(),
+  teachers: z.array(StaffTeacherSchema),
 });
 export type AssistantListResponse = z.infer<typeof AssistantListResponseSchema>;
 

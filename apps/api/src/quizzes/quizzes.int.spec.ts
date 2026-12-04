@@ -314,6 +314,41 @@ describe("Quizzes API (Step 8.3)", () => {
     expect(item.quizId).toBe(quizId);
   });
 
+  it("GET /quizzes/:id gives the builder each picked question's details (step 8.4)", async () => {
+    const s = await setup();
+    const q1 = await s.createQuestion("Question 1");
+    const q2 = await s.createQuestion("Question 2");
+    const created = await s.asTeacher("POST", "/quizzes", {
+      courseId: s.courseId,
+      title: "Builder quiz",
+      durationMin: 30,
+      passMark: 50,
+      questionIds: [q2, q1],
+      opensAt: new Date(Date.now() + 3600_000).toISOString(),
+    });
+    const quizId = (created.body as { id: string }).id;
+    // A question removed from its bank later stays in the quiz, marked as removed.
+    expect((await s.asTeacher("DELETE", `/questions/${q1}`)).status).toBe(200);
+
+    const res = await s.asAssistant("GET", `/quizzes/${quizId}`);
+    expect(res.status).toBe(200);
+    type Detail = { questionId: string; question: { text: string; type: string; marks: number; difficulty: string; removed: boolean; options: { text: string; isCorrect: boolean }[] } };
+    const questions = (res.body as { questions: Detail[] }).questions;
+    expect(questions.map((q) => [q.questionId, q.question.text, q.question.removed])).toEqual([
+      [q2, "Question 2", false],
+      [q1, "Question 1", true],
+    ]);
+    expect(questions[0]?.question).toMatchObject({ type: "single", marks: 2, difficulty: "medium" });
+    expect(questions[0]?.question.options).toEqual([
+      { id: expect.any(String), text: "Option A", isCorrect: true },
+      { id: expect.any(String), text: "Option B", isCorrect: false },
+    ]);
+
+    // The list stays light: ids only.
+    const list = await s.asTeacher("GET", `/quizzes?courseId=${s.courseId}`);
+    expect((list.body as { questions: object[] }[])[0]?.questions[0]).not.toHaveProperty("question");
+  });
+
   it("enforces RBAC and multi-tenant isolation", async () => {
     const s1 = await setup();
     const s2 = await setup();

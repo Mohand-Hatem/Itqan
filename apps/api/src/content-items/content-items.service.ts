@@ -277,6 +277,18 @@ export class ContentItemsService {
     const items = await this.db.contentItem.findMany({
       where: { courseId },
       orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+      include: {
+        asset: {
+          select: {
+            originalName: true,
+            mimeType: true,
+            fileSize: true,
+            status: true,
+            downloadPolicy: true,
+          },
+        },
+        quiz: { select: { title: true } },
+      },
     });
     const byId = new Map(items.map((i) => [i.id, i]));
 
@@ -290,7 +302,22 @@ export class ContentItemsService {
     }
 
     const nodes = new Map<string, ContentTreeNode>();
-    for (const i of items) if (!i.deletedAt) nodes.set(i.id, { ...toResponse(i), children: [] });
+    for (const i of items) {
+      if (i.deletedAt) continue;
+      const a = i.asset;
+      nodes.set(i.id, {
+        ...toResponse(i),
+        asset: a && {
+          name: a.originalName,
+          type: a.mimeType,
+          size: Number(a.fileSize),
+          status: a.status,
+          downloadPolicy: a.downloadPolicy,
+        },
+        quiz: i.quiz && { title: i.quiz.title },
+        children: [],
+      });
+    }
     const roots: ContentTreeNode[] = [];
     for (const node of nodes.values()) {
       if (node.parentId) nodes.get(node.parentId)?.children.push(node);

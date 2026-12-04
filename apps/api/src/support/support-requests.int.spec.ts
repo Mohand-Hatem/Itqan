@@ -338,6 +338,95 @@ describe("GET /api/support-requests", () => {
     expect(signOuts.items.map((i) => i.id)).toEqual([second.id]);
     expect((await list(t, teacher.cookie, "?limit=500")).status).toBe(400);
   });
+
+  it("'done' lists every decided request; q finds a student by name or email (5.8b)", async () => {
+    const t = await fx.tenant();
+    const teacher = await staff(t);
+    const a = await fx.member(t.id);
+    const b = await fx.member(t.id);
+    await systemPrisma.user.update({ where: { id: a.user.id }, data: { name: "Mariam Khaled" } });
+    const make = (membershipId: string, status: "open" | "approved" | "rejected" | "closed") =>
+      systemPrisma.supportRequest.create({
+        data: { tenantId: t.id, membershipId, type: "general", status },
+      });
+    const open = await make(a.membership.id, "open");
+    const ids = [await make(a.membership.id, "approved"), await make(b.membership.id, "rejected"), await make(b.membership.id, "closed")]
+      .map((r) => r.id)
+      .reverse();
+
+    const done = (await list(t, teacher.cookie, "?status=done")).body as ListBody;
+    expect(done.items.map((i) => i.id)).toEqual(ids);
+    const byName = (await list(t, teacher.cookie, "?q=mariam")).body as ListBody;
+    expect(byName.items.map((i) => i.id)).toEqual([ids[2], open.id]);
+    const byEmail = (await list(t, teacher.cookie, `?q=${b.user.email.slice(0, 8).toUpperCase()}`)).body as ListBody;
+    expect(byEmail.items.map((i) => i.id)).toEqual([ids[0], ids[1]]);
+  });
+
+  it("an open device change shows the devices it replaces and the limit; a decided one shows who (5.8b)", async () => {
+    const t = await fx.tenant();
+    const teacher = await staff(t);
+    const r = await deviceRequest(t, { maxDevices: 2 });
+    const devices = await systemPrisma.device.findMany({
+      where: { userId: r.user.id, status: "active" },
+      orderBy: { createdAt: "asc" },
+    });
+    const seen = new Date(Date.now() - 86_400_000);
+    await systemPrisma.device.update({ where: { id: devices[1]!.id }, data: { lastSeenAt: seen } });
+    await systemPrisma.device.update({ where: { id: devices[0]!.id }, data: { lastSeenAt: new Date() } });
+
+    type Item = ListBody["items"][number] & {
+      maxDevices?: number;
+      replaces?: { userAgent: string | null; lastSeenAt: string | null }[];
+      decidedBy: { name: string } | null;
+    };
+    const item = () =>
+      list(t, teacher.cookie).then((res) => (res.body as { items: Item[] }).items.find((i) => i.id === r.requestId)!);
+    const before = await item();
+    expect(before.maxDevices).toBe(2);
+    expect(before.replaces).toEqual([{ userAgent: null, lastSeenAt: seen.toISOString() }]);
+    expect(before.decidedBy).toBeNull();
+
+    expect((await decide(t, teacher.cookie, r.requestId, "approve")).status).toBe(200);
+    const after = await item();
+    expect(after.decidedBy).toEqual({ name: teacher.user.name });
+    expect(after.replaces).toBeUndefined();
+    expect(after.maxDevices).toBeUndefined();
+  });
+
+  it("an open sign-out request shows the sessions approving would end (5.8b)", async () => {
+    const t = await fx.tenant();
+    const teacher = await staff(t);
+    const { user } = await fx.member(t.id, "student", { maxDevices: 2 });
+    const { device } = await fx.device(user.id);
+    await fx.session(user.id, device.id, t.id);
+    await fx.session(user.id, device.id, t.id, -1000); // expired: not shown
+    const req = await systemPrisma.supportRequest.create({
+      data: { tenantId: t.id, membershipId: (await systemPrisma.membership.findFirstOrThrow({ where: { userId: user.id } })).id, type: "sign_out_other" },
+    });
+    const items = ((await list(t, teacher.cookie)).body as { items: (ListBody["items"][number] & { sessions?: unknown[] })[] }).items;
+    expect(items.find((i) => i.id === req.id)?.sessions).toEqual([{ userAgent: null, createdAt: expect.any(String) }]);
+  });
+});
+
+describe("GET /api/support-requests/open-count (5.8b)", () => {
+  it("counts this academy's open requests for staff only", async () => {
+    const [a, b] = [await fx.tenant(), await fx.tenant()];
+    const teacherA = await staff(a);
+    const assistantA = await staff(a, "assistant");
+    await deviceRequest(a);
+    await deviceRequest(a);
+    await deviceRequest(b);
+    const { membership } = await fx.member(a.id);
+    await systemPrisma.supportRequest.create({
+      data: { tenantId: a.id, membershipId: membership.id, type: "general", status: "closed" },
+    });
+    const count = (cookie: string) => http.send(host(a), "GET", "/api/support-requests/open-count", undefined, { cookie });
+    expect((await count(teacherA.cookie)).body).toEqual({ count: 2 });
+    expect((await count(assistantA.cookie)).body).toEqual({ count: 2 });
+    const student = await fx.member(a.id);
+    const signedIn = await fx.studentLogin(a, student.user.email);
+    expect((await count(signedIn.cookies)).status).toBe(403);
+  });
 });
 
 describe("support requests: tenant isolation", () => {

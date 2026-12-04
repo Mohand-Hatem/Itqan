@@ -177,6 +177,23 @@ export class NotificationsService {
     };
   }
 
+  /**
+   * Step 9.3: stage one notification for every active teacher and assistant of the academy in
+   * context (the scoped client adds tenant_id). Suspended staff and students get nothing.
+   */
+  async stageForStaff(
+    tx: NotificationWriter & {
+      membership: { findMany: (args: object) => Promise<{ userId: string }[]> };
+    },
+    note: Omit<CreateNotificationInput, "userId" | "sendEmail">,
+  ): Promise<() => void> {
+    const staff = await tx.membership.findMany({
+      where: { role: { in: ["teacher", "assistant"] }, status: "active" },
+      select: { userId: true },
+    });
+    return this.stage(tx, staff.map((m) => ({ ...note, userId: m.userId })));
+  }
+
   /** Same as stage() for callers with no transaction of their own. */
   async notify(inputs: CreateNotificationInput[]): Promise<void> {
     const afterCommit = await this.stage(this.db, inputs);

@@ -19,7 +19,7 @@ Everything below is committed, so a fresh clone gets it. You only approve, sign 
 | `better-auth` | Better Auth docs and examples | None |
 | `next-devtools` | Next.js runtime errors, routes, docs | None |
 | `shadcn` | Browse and add shadcn/ui components | None |
-| `tanstack` | TanStack docs (Query, Table, …) via the official `@tanstack/cli mcp` | None |
+| (no MCP) TanStack | TanStack docs (Query, Table, …) through the official CLI: `npx @tanstack/cli search-docs "<query>" --library query` and `npx @tanstack/cli doc <library> <path>`. The CLI dropped its `mcp` command, so the `tanstack` MCP entry was removed (2026-12-03) | None |
 | `nestjs-observe` | Errors, traces and releases from NestJS Observe | NestJS Observe account (OAuth); useful only once the API reports to it |
 | `cloudflare` | Cloudflare API (Code Mode: `search` + `execute`): create R2 buckets, set CORS, DNS later. Step 7.1 | Your Cloudflare account (OAuth) |
 
@@ -64,7 +64,7 @@ Everything below is committed, so a fresh clone gets it. You only approve, sign 
 | Item | How to use |
 |---|---|
 | [voltagent/awesome-design-md](https://github.com/voltagent/awesome-design-md) | Not a skill. A collection of brand `DESIGN.md` files; at the design gate we may copy one as a starting point for ours. |
-| TanStack AI MCP docs page | For apps built with TanStack AI. Replaced by the `tanstack` docs MCP above. |
+| TanStack AI MCP docs page, `@tanstack/ai-mcp` | For apps built with TanStack AI (an MCP client library, not a docs server). Use the TanStack CLI above. |
 
 Add a new skill, plugin or MCP only with a one-line reason in this file.
 

@@ -30,7 +30,10 @@ import {
 import { AuditService } from "../audit/audit.service.js";
 import { AUTH_INSTANCE } from "../auth/session.guard.js";
 import { SCOPED_PRISMA } from "../database/database.module.js";
-import { deviceRequestDecidedNotification } from "../notifications/notification-inputs.js";
+import {
+  deviceRequestDecidedNotification,
+  deviceRequestOpenedNotification,
+} from "../notifications/notification-inputs.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import { SseService } from "../notifications/sse.service.js";
 
@@ -45,6 +48,24 @@ type Credentials = { email: string; password: string };
 type PresentedDevice = ReturnType<typeof readDeviceCookie>;
 type LockingTx = Pick<ScopedPrismaClient, "$queryRaw" | "user" | "device">;
 type DecisionTx = Pick<ScopedPrismaClient, "$queryRaw" | "supportRequest">;
+
+/** Status, type and cursor filters shared by the staff and student lists. */
+const listFilter = (query: SupportRequestListQuery) => ({
+  ...(query.status === "done"
+    ? { status: { not: "open" as const } }
+    : query.status
+      ? { status: query.status }
+      : {}),
+  ...(query.type ? { type: query.type } : {}),
+  ...(query.cursor ? { id: { lt: query.cursor } } : {}),
+});
+
+/**
+ * docs/05 §5: approving a device change revokes just enough active devices to make room, least
+ * recently used first. `active` must be in that order. The list shows the same devices (5.8b).
+ */
+export const devicesToReplace = <T>(active: T[], maxDevices: number) =>
+  active.slice(0, Math.max(0, active.length - maxDevices + 1));
 
 const conflict = (reason: string, message: string) =>
   new ConflictException({ statusCode: 409, reason, message });
@@ -61,13 +82,27 @@ export class SupportRequestsService {
     private readonly notificationsService?: NotificationsService,
   ) {}
 
-  /** Staff list (step 5.8a): newest first; uuidv7 ids sort by creation time. */
+  /**
+   * Staff list (steps 5.8a, 5.8b): newest first; uuidv7 ids sort by creation time. Each open request
+   * also says what deciding it would touch: the devices a device change replaces (and the limit),
+   * or the sessions a sign-out ends.
+   */
   async list(query: SupportRequestListQuery) {
     const rows = await this.db.supportRequest.findMany({
       where: {
-        ...(query.status ? { status: query.status } : {}),
-        ...(query.type ? { type: query.type } : {}),
-        ...(query.cursor ? { id: { lt: query.cursor } } : {}),
+        ...listFilter(query),
+        ...(query.q
+          ? {
+              membership: {
+                user: {
+                  OR: [
+                    { name: { contains: query.q, mode: "insensitive" as const } },
+                    { email: { contains: query.q, mode: "insensitive" as const } },
+                  ],
+                },
+              },
+            }
+          : {}),
       },
       orderBy: { id: "desc" },
       take: query.limit + 1,
@@ -79,18 +114,51 @@ export class SupportRequestsService {
         response: true,
         createdAt: true,
         decidedAt: true,
-        membership: { select: { id: true, user: { select: { name: true, email: true } } } },
+        decidedBy: { select: { name: true } },
+        membership: {
+          select: { id: true, user: { select: { id: true, name: true, email: true, maxDevices: true } } },
+        },
         pendingDevice: { select: { id: true, userAgent: true, createdAt: true } },
       },
     });
     const page = rows.slice(0, query.limit);
+    const open = page.filter((r) => r.status === "open");
+    const userIds = (type: string) => [...new Set(open.filter((r) => r.type === type).map((r) => r.membership.user.id))];
+    const [devices, sessions] = await Promise.all([
+      this.db.device.findMany({
+        where: { userId: { in: userIds("device_change") }, status: "active" },
+        orderBy: [{ lastSeenAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
+        select: { userId: true, userAgent: true, lastSeenAt: true },
+      }),
+      this.db.session.findMany({
+        where: { userId: { in: userIds("sign_out_other") }, expiresAt: { gt: new Date() } },
+        orderBy: { createdAt: "desc" },
+        select: { userId: true, userAgent: true, createdAt: true },
+      }),
+    ]);
+    const ofUser = <T extends { userId: string }>(all: T[], userId: string) =>
+      all.filter((x) => x.userId === userId).map(({ userId: _, ...rest }) => rest);
+
     return {
-      items: page.map(({ membership, ...row }) => ({
-        ...row,
-        student: { membershipId: membership.id, ...membership.user },
-      })),
+      items: page.map(({ membership, ...row }) => {
+        const { id: userId, maxDevices, ...user } = membership.user;
+        const isOpen = row.status === "open";
+        return {
+          ...row,
+          student: { membershipId: membership.id, ...user },
+          ...(isOpen && row.type === "device_change"
+            ? { maxDevices, replaces: devicesToReplace(ofUser(devices, userId), maxDevices) }
+            : {}),
+          ...(isOpen && row.type === "sign_out_other" ? { sessions: ofUser(sessions, userId) } : {}),
+        };
+      }),
       nextCursor: rows.length > query.limit ? page.at(-1)!.id : null,
     };
+  }
+
+  /** The requests page's "Open" count and the side nav badge (5.8b). */
+  async openCount() {
+    return { count: await this.db.supportRequest.count({ where: { status: "open" } }) };
   }
 
   /** Student self-service list (step 9.8a): only own requests. */
@@ -98,9 +166,7 @@ export class SupportRequestsService {
     const rows = await this.db.supportRequest.findMany({
       where: {
         membership: { userId },
-        ...(query.status ? { status: query.status } : {}),
-        ...(query.type ? { type: query.type } : {}),
-        ...(query.cursor ? { id: { lt: query.cursor } } : {}),
+        ...listFilter(query),
       },
       orderBy: { id: "desc" },
       take: query.limit + 1,
@@ -138,22 +204,26 @@ export class SupportRequestsService {
       });
     }
 
-    const created = await this.db.supportRequest.create({
-      data: {
-        tenantId: context.tenantId,
-        membershipId: membership.id,
-        type: "general",
-        status: "open",
-        message: body.message,
-      },
-      select: {
-        id: true,
-        type: true,
-        status: true,
-        message: true,
-        createdAt: true,
-      },
+    const [created, afterCommit] = await this.db.$transaction(async (tx) => {
+      const row = await tx.supportRequest.create({
+        data: {
+          tenantId: context.tenantId,
+          membershipId: membership.id,
+          type: "general",
+          status: "open",
+          message: body.message,
+        },
+        select: {
+          id: true,
+          type: true,
+          status: true,
+          message: true,
+          createdAt: true,
+        },
+      });
+      return [row, await this.stageOpened(tx, { ...row, type: "general" }, user.name)] as const;
     });
+    afterCommit();
 
     await this.audit.record({
       action: "support_request.create",
@@ -265,9 +335,7 @@ export class SupportRequestsService {
           orderBy: [{ lastSeenAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
           select: { id: true },
         });
-        revokedDeviceIds = active
-          .slice(0, Math.max(0, active.length - maxDevices + 1))
-          .map((d) => d.id);
+        revokedDeviceIds = devicesToReplace(active, maxDevices).map((d) => d.id);
         if (revokedDeviceIds.length > 0) {
           await tx.device.updateMany({
             where: { id: { in: revokedDeviceIds } },
@@ -357,6 +425,23 @@ export class SupportRequestsService {
     });
   }
 
+  /** Step 9.3: every active staff member is told (bell, SSE) when a student opens a request. */
+  private async stageOpened(
+    tx: Parameters<NotificationsService["stageForStaff"]>[0],
+    request: {
+      id: string;
+      type: "device_change" | "sign_out_other" | "general";
+      message: string | null;
+    },
+    studentName: string,
+  ): Promise<() => void> {
+    if (!this.notificationsService) return () => {};
+    return this.notificationsService.stageForStaff(
+      tx,
+      deviceRequestOpenedNotification(request, studentName),
+    );
+  }
+
   /** FR-N03: the student is told (bell, SSE, email) when a device request is decided. */
   private async stageDecision(
     tx: Parameters<NotificationsService["stage"]>[0],
@@ -379,10 +464,11 @@ export class SupportRequestsService {
     body: DeviceRequestBody,
     origin: { cookieHeader?: string; userAgent?: string },
   ): Promise<DeviceRequestResult> {
-    const { tenantId, userId, membershipId } = await this.authenticateStudent(body);
+    const { tenantId, userId, membershipId, name } = await this.authenticateStudent(body);
     const presented = readDeviceCookie(origin.cookieHeader);
 
-    return this.db.$transaction(async (tx) => {
+    let afterCommit = () => {};
+    const result = await this.db.$transaction(async (tx) => {
       const { maxDevices, devices, thisBrowser } = await this.lockAndLoadDevices(
         tx,
         userId,
@@ -433,12 +519,16 @@ export class SupportRequestsService {
         },
         select: { id: true },
       });
+      const message = body.message || null;
+      afterCommit = await this.stageOpened(tx, { id: request.id, type: "device_change", message }, name);
       return {
         requestId: request.id,
         status: "open" as const,
         deviceCookie: formatDeviceCookie(device.id, secret),
       };
     });
+    afterCommit();
+    return result;
   }
 
   /**
@@ -449,10 +539,11 @@ export class SupportRequestsService {
     body: SignOutRequestBody,
     origin: { cookieHeader?: string },
   ): Promise<SupportRequestResult> {
-    const { tenantId, userId, membershipId } = await this.authenticateStudent(body);
+    const { tenantId, userId, membershipId, name } = await this.authenticateStudent(body);
     const presented = readDeviceCookie(origin.cookieHeader);
 
-    return this.db.$transaction(async (tx) => {
+    let afterCommit = () => {};
+    const result = await this.db.$transaction(async (tx) => {
       const { maxDevices, devices, thisBrowser } = await this.lockAndLoadDevices(
         tx,
         userId,
@@ -497,8 +588,12 @@ export class SupportRequestsService {
         data: { tenantId, membershipId, type: "sign_out_other", message: body.message || null },
         select: { id: true },
       });
+      const message = body.message || null;
+      afterCommit = await this.stageOpened(tx, { id: request.id, type: "sign_out_other", message }, name);
       return { requestId: request.id, status: "open" as const };
     });
+    afterCommit();
+    return result;
   }
 
   /**
@@ -556,7 +651,12 @@ export class SupportRequestsService {
         message: access.message,
       });
     }
-    return { tenantId: context.tenantId, userId: user.id, membershipId: access.membershipId };
+    return {
+      tenantId: context.tenantId,
+      userId: user.id,
+      membershipId: access.membershipId,
+      name: user.name,
+    };
   }
 
   /** Takes the same user-row lock as login (step 5.3), then loads the devices that count. */

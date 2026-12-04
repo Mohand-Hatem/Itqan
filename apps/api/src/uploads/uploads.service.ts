@@ -22,7 +22,7 @@ import { type BucketName, StorageService, tenantKey } from "../storage/storage.s
 const bucketOf = (asset: Pick<MediaAsset, "purpose">): BucketName =>
   asset.purpose === "public" ? "public" : "private";
 
-// fileSize is a bigint in Postgres; JSON has no bigint. 5 GB fits a JS number exactly.
+// fileSize is a bigint in Postgres; JSON has no bigint. The 4.9 GB limit fits a JS number exactly.
 const toResponse = (a: MediaAsset): MediaAssetResponse => ({
   id: a.id,
   purpose: a.purpose,

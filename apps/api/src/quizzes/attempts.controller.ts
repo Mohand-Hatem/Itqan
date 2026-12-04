@@ -24,6 +24,7 @@ import {
   type AttemptResponseDto,
   type AttemptReviewResponseDto,
   type AttemptSubmitResponseDto,
+  type QuizResultsResponse,
   type SavedAttemptAnswerDto,
 } from "@itqan/shared";
 import { CurrentSession, CurrentUser } from "../auth/current-user.decorator.js";
@@ -46,6 +47,12 @@ export class AttemptsController {
     const result = await this.service.startOrResume(quizId, user, session, membership);
     res.status(result.resumed ? 200 : 201);
     return result.dto;
+  }
+
+  @Get("quizzes/:id/results")
+  @Roles("teacher", "assistant")
+  results(@Param("id", new ParseUUIDPipe()) quizId: string): Promise<QuizResultsResponse> {
+    return this.service.results(quizId);
   }
 
   @Get("attempts/:id")

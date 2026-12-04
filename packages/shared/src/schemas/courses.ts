@@ -29,6 +29,8 @@ export type CoursePatchInput = z.infer<typeof CoursePatchSchema>;
 
 export const CourseQuerySchema = z.object({
   status: CourseStatusSchema.optional(),
+  /** Part of the course name (6.2). */
+  q: z.string().trim().min(1).max(200).optional(),
   cursor: z.string().uuid("Invalid cursor").optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });

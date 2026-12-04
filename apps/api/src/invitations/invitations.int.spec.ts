@@ -189,6 +189,8 @@ describe("Invitations API (Integration)", () => {
         expect(item.token).toBeUndefined();
         expect(item.tokenHash).toBeUndefined();
       }
+      // 6.4: the Invitations tab shows the role and the course names.
+      expect(itemsAll[0]).toMatchObject({ role: "student", courses: [{ id: course.id, title: "Tafsir" }] });
 
       // Filter by status=revoked
       const listRevoked = await as(t, teacher.cookie, "GET", "/invitations?status=revoked");

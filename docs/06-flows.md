@@ -82,7 +82,7 @@ On terminate: SSE `enrollment_terminated`, the student loses access at once, pro
 
 A daily job deletes assets stuck in `pending` for more than 24 hours.
 
-Allowed types and size limits (`UPLOAD_LIMITS` in `packages/shared`): PDF/DOCX/PPTX 100 MB, JPEG/PNG/WebP 10 MB, MP4 5 GB (single presigned PUT). No SVG or GIF. `purpose: "public"` (logos, thumbnails) accepts images only and uses the public bucket; `"content"` uses the private bucket.
+Allowed types and size limits (`UPLOAD_LIMITS` in `packages/shared`): PDF/DOCX/PPTX 100 MB, JPEG/PNG/WebP 10 MB, MP4 4.9 GB (single presigned PUT; R2 takes at most 5 GiB less 5 MiB in one PUT). No SVG or GIF. `purpose: "public"` (logos, thumbnails) accepts images only and uses the public bucket; `"content"` uses the private bucket.
 
 ## 5. Viewing content
 

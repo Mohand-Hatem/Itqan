@@ -50,7 +50,7 @@ Work follows `tasks/todo.md`: **Phase → Step**. One step at a time. **Phase 3 
 | Motion and interaction details | Emil's skills (`emil-design-eng`, `animate`, `review-animations`) |
 | Security review (end of each phase) | `security-audit`, `security-and-hardening` |
 | Docs and UI copy wording | `humanizer` plugin; `egm` to review docs in `docs/` |
-| Library questions | `better-auth`, `next-devtools`, `shadcn`, `tanstack` MCPs before memory |
+| Library questions | `better-auth`, `next-devtools`, `shadcn` MCPs, and TanStack docs through `npx @tanstack/cli search-docs` / `doc`, before memory |
 | Checking a flow in the browser | `playwright` MCP |
 | Database work | `neon` MCP on dev branches only; schema changes via Prisma migrations |
 | Understanding the codebase | `graphify` |

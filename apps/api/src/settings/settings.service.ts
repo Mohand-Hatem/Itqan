@@ -9,11 +9,12 @@ import {
   type TenantSettingsResponse,
 } from "@itqan/shared";
 import { AuditService } from "../audit/audit.service.js";
+import { joinHostFor, primaryDomainOf } from "../invitations/join-link.js";
 import { SCOPED_PRISMA } from "../database/database.module.js";
 import { StorageService } from "../storage/storage.service.js";
 import { cleanPageHtml } from "./page-html.js";
 
-type Db = Pick<ScopedPrismaClient, "tenant" | "mediaAsset">;
+type Db = Pick<ScopedPrismaClient, "tenant" | "mediaAsset" | "tenantDomain">;
 
 const assetIdsOf = (s: TenantSettings) =>
   [s.branding.logoAssetId, s.branding.faviconAssetId, s.hero.imageAssetId].filter(
@@ -29,9 +30,9 @@ export class SettingsService {
     @Inject(StorageService) private readonly storage: StorageService,
   ) {}
 
-  async get(): Promise<TenantSettingsResponse> {
+  async get(requestHost: string): Promise<TenantSettingsResponse> {
     const { name, settings } = await this.load(this.db);
-    return this.full(name, settings);
+    return this.full(name, settings, requestHost);
   }
 
   async getPublic(): Promise<PublicSettingsResponse> {
@@ -55,7 +56,7 @@ export class SettingsService {
     };
   }
 
-  async update(patch: TenantSettingsPatch, actorUserId: string): Promise<TenantSettingsResponse> {
+  async update(patch: TenantSettingsPatch, actorUserId: string, requestHost: string): Promise<TenantSettingsResponse> {
     const tenantId = this.tenantId();
     const { name: newName, ...parts } = patch;
     if (parts.pages) {
@@ -89,7 +90,7 @@ export class SettingsService {
       );
       return { name: row.name, settings: next };
     });
-    return this.full(result.name, result.settings);
+    return this.full(result.name, result.settings, requestHost);
   }
 
   private tenantId() {
@@ -112,8 +113,12 @@ export class SettingsService {
     return { name: row.name, settings: readTenantSettings(row.settings) };
   }
 
-  private async full(name: string, settings: TenantSettings): Promise<TenantSettingsResponse> {
-    return { name, ...settings, urls: await this.urls(settings) };
+  private async full(name: string, settings: TenantSettings, requestHost: string): Promise<TenantSettingsResponse> {
+    const tenantId = this.tenantId();
+    const { slug } = await this.db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { slug: true } });
+    // Where students find the site: the same rule as their invitation links (10S.9, 10S.10).
+    const siteHost = joinHostFor(requestHost, slug, "student", await primaryDomainOf(this.db, tenantId));
+    return { name, ...settings, siteHost, urls: await this.urls(settings) };
   }
 
   /** Newly chosen images must be this tenant's ready public images (the bucket holds only images). */

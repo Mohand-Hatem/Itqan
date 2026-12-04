@@ -273,6 +273,45 @@ describe("notifyExamOpenings (every minute)", () => {
   });
 });
 
+describe("notifyClosedQuizzes (every minute, step 9.3)", () => {
+  it("tells the academy's active staff once when a manual-release quiz closes with grades waiting", async () => {
+    const closed = await quizSetup({ gradeRelease: "manual", closesAt: ago(60_000) });
+    const teacher = await fx.member(closed.t.id, "teacher");
+    const assistant = await fx.member(closed.t.id, "assistant");
+    const paused = await fx.member(closed.t.id, "assistant");
+    await systemPrisma.membership.update({ where: { id: paused.membership.id }, data: { status: "suspended" } });
+    await submittedAttempt(closed.t.id, closed.quiz.id, closed.enrolled.user.id, closed.enrolled.membership.id);
+
+    const released = await quizSetup({ gradeRelease: "manual", closesAt: ago(60_000) });
+    await systemPrisma.quiz.update({ where: { id: released.quiz.id }, data: { gradesReleasedAt: ago(30_000) } });
+    const releasedTeacher = await fx.member(released.t.id, "teacher");
+    const onClose = await quizSetup({ gradeRelease: "on_close", closesAt: ago(60_000) });
+    const onCloseTeacher = await fx.member(onClose.t.id, "teacher");
+    const open = await quizSetup({ gradeRelease: "manual" });
+    const openTeacher = await fx.member(open.t.id, "teacher");
+    const old = await quizSetup({ gradeRelease: "manual", closesAt: ago(2 * DAY) });
+    const oldTeacher = await fx.member(old.t.id, "teacher");
+
+    await jobs.notifyClosedQuizzes();
+    await jobs.notifyClosedQuizzes();
+
+    for (const staff of [teacher, assistant]) {
+      const notes = await notesOf(staff.user.id, "quiz_closed");
+      expect(notes).toHaveLength(1);
+      expect(notes[0]).toMatchObject({
+        tenantId: closed.t.id,
+        data: { quizId: closed.quiz.id, quizTitle: closed.quiz.title, submitted: 1, enrolled: 1 },
+      });
+    }
+    // Paused staff, students, and staff of quizzes that are open, released, auto-released or long closed: nothing.
+    expect(await notesOf(paused.user.id, "quiz_closed")).toHaveLength(0);
+    expect(await notesOf(closed.enrolled.user.id, "quiz_closed")).toHaveLength(0);
+    for (const other of [releasedTeacher, onCloseTeacher, openTeacher, oldTeacher]) {
+      expect(await notesOf(other.user.id, "quiz_closed")).toHaveLength(0);
+    }
+  });
+});
+
 describe("failStalePendingUploads (hourly)", () => {
   it("fails pending uploads older than 24 h and deletes their R2 object; fresh and ready ones stay", async () => {
     const t = await fx.tenant();

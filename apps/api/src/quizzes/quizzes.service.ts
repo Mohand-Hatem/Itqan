@@ -7,6 +7,8 @@ import {
 } from "@nestjs/common";
 import {
   getRequestContext,
+  type Question,
+  type QuestionOption,
   type Quiz,
   type QuizQuestion,
   type QuizTarget,
@@ -16,6 +18,7 @@ import {
   QuizReasonCode,
   type QuizCreateInput,
   type QuizListQuery,
+  type QuizQuestionDetail,
   type QuizReleaseGradesResponseDto,
   type QuizResponse,
   type QuizUpdateInput,
@@ -34,8 +37,19 @@ function fail(status: number, reason: string, message: string): never {
 
 type QuizWithRelations = Quiz & {
   targets: QuizTarget[];
-  quizQuestions: QuizQuestion[];
+  quizQuestions: (QuizQuestion & { question?: QuestionWithOptions })[];
 };
+type QuestionWithOptions = Question & { options: QuestionOption[] };
+
+const detailOf = (q: QuestionWithOptions): QuizQuestionDetail => ({
+  type: q.type,
+  text: q.text,
+  marks: q.marks,
+  difficulty: q.difficulty,
+  explanation: q.explanation,
+  removed: q.deletedAt !== null,
+  options: q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect })),
+});
 
 const toResponse = (quiz: QuizWithRelations): QuizResponse => ({
   id: quiz.id,
@@ -71,6 +85,7 @@ const toResponse = (quiz: QuizWithRelations): QuizResponse => ({
     id: q.id,
     questionId: q.questionId,
     sortOrder: q.sortOrder,
+    ...(q.question && { question: detailOf(q.question) }),
   })),
 });
 
@@ -529,7 +544,11 @@ export class QuizzesService {
       where: { id, deletedAt: null },
       include: {
         targets: true,
-        quizQuestions: { orderBy: { sortOrder: "asc" } },
+        // The builder (step 8.4) shows each picked question; staff only, so the answers may go too.
+        quizQuestions: {
+          orderBy: { sortOrder: "asc" },
+          include: { question: { include: { options: { orderBy: { sortOrder: "asc" } } } } },
+        },
       },
     });
     if (!quiz) {
@@ -553,7 +572,59 @@ export class QuizzesService {
       },
     });
 
-    return quizzes.map((q) => toResponse(q as QuizWithRelations));
+    if (quizzes.length === 0) return [];
+
+    // Step 8.11: the list's Attempts column and "N taking it now".
+    const ids = quizzes.map((q) => q.id);
+    const courseIds = [...new Set(quizzes.map((q) => q.courseId))];
+    const [enrolled, submitted, open] = await Promise.all([
+      this.db.enrollment.groupBy({
+        by: ["courseId"],
+        where: { courseId: { in: courseIds }, status: "active", membership: { status: "active", role: "student" } },
+        _count: { _all: true },
+      }),
+      this.db.attempt.groupBy({
+        by: ["quizId", "membershipId"],
+        where: { quizId: { in: ids }, submittedAt: { not: null } },
+      }),
+      this.db.attempt.findMany({
+        where: { quizId: { in: ids }, submittedAt: null },
+        select: { quizId: true, deadlineAt: true, extraTimeSec: true },
+      }),
+    ]);
+    const now = Date.now();
+    return quizzes.map((q) => ({
+      ...toResponse(q as QuizWithRelations),
+      attempts: {
+        enrolled: enrolled.find((e) => e.courseId === q.courseId)?._count._all ?? 0,
+        submitted: submitted.filter((a) => a.quizId === q.id).length,
+        // Running until the deadline with extra time; grace is not counted.
+        live: open.filter((a) => a.quizId === q.id && a.deadlineAt.getTime() + a.extraTimeSec * 1000 > now).length,
+      },
+    }));
+  }
+
+  /** "Open the review now" (step 8.11): the review time becomes now. */
+  async openReview(id: string, actorUserId: string): Promise<QuizResponse> {
+    const existing = await this.db.quiz.findFirst({ where: { id, deletedAt: null } });
+    if (!existing) {
+      throw fail(404, QuizReasonCode.QUIZ_NOT_FOUND, "Quiz not found");
+    }
+    const now = new Date();
+    await this.db.$transaction(async (tx) => {
+      await tx.quiz.update({ where: { id }, data: { reviewReleaseAt: now } });
+      await this.audit.record(
+        {
+          action: "quiz.open_review",
+          targetType: "quiz",
+          targetId: id,
+          actorUserId,
+          meta: { courseId: existing.courseId, title: existing.title, reviewReleaseAt: now.toISOString() },
+        },
+        tx,
+      );
+    });
+    return this.getById(id);
   }
 
   async releaseGrades(id: string, actorUserId: string): Promise<QuizReleaseGradesResponseDto> {

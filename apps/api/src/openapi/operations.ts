@@ -87,6 +87,7 @@ import {
   SignOutRequestBodySchema,
   StudentAccessPatchSchema,
   StudentCreateSchema,
+  StudentHistoryQuerySchema,
   StudentListQuerySchema,
   SupportRequestListQuerySchema,
   TenantSettingsPatchSchema,
@@ -397,7 +398,9 @@ export const operations: Record<string, OperationDoc> = {
   AssistantsController_list: {
     id: "listAssistants",
     tag: "Staff Management",
-    summary: "List this academy's assistants",
+    summary: "List this academy's assistants and teachers",
+    description:
+      "Assistants are paged; `teachers` (read-only rows) comes with every page. Each row has `status`, `mustChangePassword` and `lastSignInAt` (the latest sign-in recorded for this academy).",
     query: AssistantListQuerySchema,
     response: AssistantListResponseSchema,
   },
@@ -441,12 +444,25 @@ export const operations: Record<string, OperationDoc> = {
     id: "listStudents",
     tag: "Student Management",
     summary: "Search and filter this academy's students",
+    description:
+      "`enrolledCoursesCount` counts active courses only. Each item also says `emailVerified`, `activeDevices`, `deviceRequest` (an open device change request) and `lastSeenAt` (the student's latest device sign-in). `status=attention` lists students with an open device request. `counts` gives `all` and `attention` for the academy, whatever the filter.",
     query: StudentListQuerySchema,
   },
   StudentsController_getById: {
     id: "getStudent",
     tag: "Student Management",
     summary: "Get a student's profile, courses, devices and sessions",
+    description:
+      "Devices carry `userAgent`, `lastSeenAt` and `revokedAt`. `deviceRequest` is the open device change request (`id`, `message`, `createdAt`, `pendingDevice.userAgent`) or null. Each course has `progress` (`done` and `total` of the files and videos the student can see, `lastOpenedAt`, `next: { title, videoPositionSec }` or null) and `code` (`batchId`, `batchName`, `serialNumber`) when it came from an access code. `grades` lists the student's attempts, newest first (at most 50): quiz and course titles, score and max score (staff always see them), `released` (the student sees the grade), `releaseAt` (on-close quizzes), `deadlineAt` with extra time, `deviceId` and `live` (running now).",
+    errors: { 404: ["STUDENT_NOT_FOUND"] },
+  },
+  StudentsController_history: {
+    id: "getStudentHistory",
+    tag: "Student Management",
+    summary: "A student's history: audit entries about this student, newest first",
+    description:
+      "Entries whose target is the student's membership, account, enrollments, devices, requests, attempts, redeemed codes or accepted invitations, in this academy only. The student's own `attempt.start` and `attempt.submit` are left out. Each item: `{ id, action, createdAt, actor: { name } | null, course, device, code, quiz }` (each subject null when it does not apply). Paged with `cursor` and `limit` (default 20, max 100). Teacher and assistants (step 6.8c).",
+    query: StudentHistoryQuerySchema,
     errors: { 404: ["STUDENT_NOT_FOUND"] },
   },
   StudentsAccessController_update: {
@@ -488,6 +504,7 @@ export const operations: Record<string, OperationDoc> = {
     id: "listInvitations",
     tag: "Invitations & Joining",
     summary: "List this academy's invitations",
+    description: "Newest first. Each item has its role and its courses as `{ id, title }` (6.4); never the token.",
     query: InvitationListQuerySchema,
   },
   InvitationsController_check: {
@@ -671,12 +688,16 @@ export const operations: Record<string, OperationDoc> = {
     id: "listCourses",
     tag: "Courses & Content",
     summary: "List this academy's courses",
+    description:
+      "Newest first, with `counts` per status (for the same `q`, part of the name). Each course has `stats`: live " +
+      "chapters, lectures, videos, files, all items, published items, and active enrollments (`students`).",
     query: CourseQuerySchema,
   },
   CoursesController_getById: {
     id: "getCourse",
     tag: "Courses & Content",
     summary: "Get one course",
+    description: "With the same `stats` as the list.",
     errors: { 404: ["COURSE_NOT_FOUND"] },
   },
   CoursesController_update: {
@@ -699,6 +720,7 @@ export const operations: Record<string, OperationDoc> = {
     summary: "Get a course's content tree",
     rules: [
       "Staff: the live tree; `?deleted=true` lists restorable items.",
+      "Staff tree nodes carry `asset` (name, type, size, status, downloadPolicy) and `quiz` (title), or null.",
       "Students: enrolled, course published; published items under published parents only.",
     ],
     query: ContentTreeQuerySchema,
@@ -822,8 +844,17 @@ export const operations: Record<string, OperationDoc> = {
     id: "listSupportRequests",
     tag: "Devices & Device Requests",
     summary: "List support requests",
-    description: "Staff see this academy's requests; a student sees their own.",
+    description:
+      "Staff see this academy's requests; a student sees their own. `status=done` is any decided request; `q` (staff) " +
+      "matches the student's name or email. An open device change also lists the devices approving would revoke " +
+      "(`replaces`, with `maxDevices`); an open sign-out lists the sessions approving would end (`sessions`).",
     query: SupportRequestListQuerySchema,
+  },
+  SupportRequestsController_openCount: {
+    id: "countOpenSupportRequests",
+    tag: "Devices & Device Requests",
+    summary: "Count this academy's open requests",
+    description: "`{ count }`, for the requests page and the side nav badge. Staff only.",
   },
   SupportRequestsController_approve: {
     id: "approveSupportRequest",
@@ -929,12 +960,16 @@ export const operations: Record<string, OperationDoc> = {
     id: "listQuizzes",
     tag: "Assessments & Attempts",
     summary: "List quizzes",
+    description:
+      "Each quiz has `attempts: { enrolled, submitted, live }`: students enrolled in the course, students with a submitted attempt, and attempts running now.",
     query: QuizListQuerySchema,
   },
   QuizzesController_getById: {
     id: "getQuiz",
     tag: "Assessments & Attempts",
     summary: "Get a quiz with its settings and questions",
+    description:
+      "Staff only. Each picked question comes with its text, type, marks, difficulty, explanation and choices (with the correct ones), and `removed: true` once it was deleted from its bank. The list gives question ids only.",
     errors: { 404: ["QUIZ_NOT_FOUND"] },
   },
   QuizzesController_update: {
@@ -970,6 +1005,22 @@ export const operations: Record<string, OperationDoc> = {
     summary: "Release a quiz's grades now",
     body: null,
     response: QuizReleaseGradesResponseSchema,
+    errors: { 404: ["QUIZ_NOT_FOUND"] },
+  },
+  QuizzesController_openReview: {
+    id: "openQuizReview",
+    tag: "Assessments & Attempts",
+    summary: "Open a quiz's review now",
+    description: "Sets the review time to now, so students who submitted can see the review their review mode allows. Written to the audit log.",
+    body: null,
+    errors: { 404: ["QUIZ_NOT_FOUND"] },
+  },
+  AttemptsController_results: {
+    id: "getQuizResults",
+    tag: "Assessments & Attempts",
+    summary: "Get a quiz's attempts and numbers (staff)",
+    description:
+      "Every attempt, newest first, with the student, its state (`live`, `submitted`, `auto` for handed in when the time ran out), the deadline with extra time, and the score, which staff see before any release. A running attempt lists the student's other active devices for the move action. Attempts whose time and grace ran out are handed in first. Also `enrolled`, `submitted` and `passed` (students), `live`, `average` and `maxScore`.",
     errors: { 404: ["QUIZ_NOT_FOUND"] },
   },
   AttemptsController_startOrResume: {
@@ -1098,6 +1149,8 @@ export const operations: Record<string, OperationDoc> = {
     id: "listNotifications",
     tag: "Notifications & Announcements",
     summary: "List my notifications",
+    description:
+      "Newest first, with the unread count. The UI writes the text from `type` and `data`. Staff get `device_request_opened`, `lesson_question` and `quiz_closed` (step 9.3); see docs/07-api.md for their data.",
     query: ListNotificationsQuerySchema,
     response: ListNotificationsResponseSchema,
   },
@@ -1144,6 +1197,7 @@ export const operations: Record<string, OperationDoc> = {
     id: "getSettings",
     tag: "Academy Settings & Insights",
     summary: "Get the academy's full settings",
+    description: "Also `siteHost`: the academy's website (its primary own domain, else `<slug>.<root>`).",
   },
   SettingsController_update: {
     id: "updateSettings",

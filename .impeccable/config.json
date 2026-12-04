@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-11-10T06:09:22.239Z",
+        "reason": "Claude: screens/test-2/DESIGN.md pins Plus Jakarta Sans as the only typeface"
+      },
+      {
+        "rule": "marketing-buzzword",
+        "value": "*",
+        "files": [
+          "screens/test-2/code.html"
+        ],
+        "createdAt": "2026-11-10T06:09:22.809Z",
+        "reason": "Claude: 'Empower your educators' is the owner's own headline from the supplied code.html"
+      }
+    ]
+  }
+}
