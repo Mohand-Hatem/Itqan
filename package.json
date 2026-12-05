@@ -27,7 +27,9 @@
     "db:promote:dev": "npm run promote -w @itqan/database -- dev",
     "r2:check": "tsx apps/api/src/storage/r2-check.ts",
     "headers:check": "node scripts/check-headers.mjs",
-    "openapi:export": "npm run build -w @itqan/shared && npm run build -w @itqan/database && npm run build -w @itqan/auth && npm run build -w @itqan/api && node apps/api/dist/openapi/export.js"
+    "openapi:export": "npm run build -w @itqan/shared && npm run build -w @itqan/database && npm run build -w @itqan/auth && npm run build -w @itqan/api && node apps/api/dist/openapi/export.js",
+    "postman:export": "tsx scripts/generate-postman-collection.ts",
+    "user:seed": "tsx --env-file-if-exists=.env scripts/seed-users.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

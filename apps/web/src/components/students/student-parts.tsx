@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Check, Monitor, Plus, Smartphone, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useShellData } from "@/components/shell/shell-context";
@@ -89,21 +90,39 @@ export function deviceIcon(userAgent: string | null) {
   return os === "Android" || os === "iPhone" || os === "iPad" ? Smartphone : Monitor;
 }
 
-/** "Access code · since 2 Sep". */
+/** "Access code · since 2 Sep" — links to `/codes/[batchId]` when the student joined by code. */
 export function useEnrollmentNote() {
   const t = useTranslations("students.courses");
   const format = useFormatter();
-  // "Access code (September trial, no. 17)" when we know the code (step 6.8c).
+  // "Access code (September trial, no. 17)" when we know the code (step 6.8c), linked to `/codes/[batchId]` (step 6.6b).
   const source = (e: Enrollment) =>
     e.code
       ? e.code.batchName
         ? t("source.codeFrom", { batch: e.code.batchName, n: e.code.serialNumber })
         : t("source.codeNo", { n: e.code.serialNumber })
       : t(`source.${e.source}`);
-  return (e: Enrollment) =>
-    e.status === "active"
-      ? t("since", { source: source(e), date: format.dateTime(new Date(e.enrolledAt), { day: "numeric", month: "short" }) })
-      : t("endedOn", { date: format.dateTime(new Date(e.terminatedAt ?? e.enrolledAt), { day: "numeric", month: "short", year: "numeric" }) });
+  return (e: Enrollment): React.ReactNode => {
+    if (e.status !== "active") {
+      return t("endedOn", { date: format.dateTime(new Date(e.terminatedAt ?? e.enrolledAt), { day: "numeric", month: "short", year: "numeric" }) });
+    }
+    const date = format.dateTime(new Date(e.enrolledAt), { day: "numeric", month: "short" });
+    if (e.code) {
+      const batchId = e.code.batchId;
+      return t.rich("sinceCode", {
+        source: source(e),
+        date,
+        link: (chunk) => (
+          <Link
+            href={`/codes/${batchId}`}
+            className="rounded underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue"
+          >
+            <bdi>{chunk}</bdi>
+          </Link>
+        ),
+      });
+    }
+    return t("since", { source: source(e), date });
+  };
 }
 
 /** dash.css `.stepper`: the student's device limit, 1 to 10 (teacher only). */

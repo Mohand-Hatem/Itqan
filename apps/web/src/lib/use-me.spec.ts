@@ -11,8 +11,8 @@ import { signInPath } from "./sign-in";
 import { fetchMe, useMe } from "./use-me";
 
 const shell: ShellData = {
-  academy: { name: "أكاديمية النور", logoUrl: null },
-  person: { name: "منى علي", email: "mona@example.com", role: "assistant" },
+  academy: { name: "أكاديمية النور", slug: "a", logoUrl: null },
+  person: { id: "00000000-0000-4000-8000-000000000003", name: "منى علي", email: "mona@example.com", role: "assistant" },
   permissions: computePermissions(false, "assistant"),
 };
 

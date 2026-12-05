@@ -572,6 +572,7 @@
       "endFor": "End access to {course}",
       "endHint": "Ending access keeps the history and grades.",
       "since": "{source} · since {date}",
+      "sinceCode": "<link>{source}</link> · since {date}",
       "source": {
         "invitation": "Invitation",
         "code": "Access code",
@@ -853,12 +854,17 @@
       "notReady": "It can be published once the file upload is done.",
       "file": "File",
       "ready": "Ready",
+      "reviewVideo": "Watch and check before publishing",
+      "reviewVideoPublished": "Open video review",
+      "reviewFile": "Open and check before publishing",
+      "reviewFilePublished": "Open file review",
       "policy": "What students can do",
       "policyLabel": "File permission",
       "viewOnly": "View only",
       "downloadable": "Downloadable",
       "viewOnlyHint": "Opens inside the platform only, with no download button.",
       "downloadableHint": "The student can save a copy to the device.",
+      "downloadOnlyHint": "Word and PowerPoint files are always downloaded, since browsers can’t show them.",
       "linkedQuiz": "Linked quiz",
       "openQuizzes": "Open it on the Quizzes page",
       "inside": "Inside",
@@ -1477,6 +1483,903 @@
       "readAll": "Mark all as read",
       "seeAll": "See all notifications",
       "nothing": "No notifications yet."
+    },
+    "sections": {
+      "label": "Sections",
+      "inbox": "Notifications",
+      "log": "Activity log",
+      "assistantNote": "The activity log is for the teacher. You see your own notifications here."
+    },
+    "log": {
+      "title": "Activity log",
+      "subtitle": "Every staff action in your academy, newest first",
+      "immutabilityNote": "Entries cannot be edited or deleted, and never hold passwords, codes or tokens.",
+      "loading": "Loading activity log",
+      "loadErrorTitle": "Couldn’t load the activity log",
+      "loadErrorBody": "Check your connection and try again.",
+      "retry": "Try again",
+      "showOlder": "Show older entries",
+      "filters": {
+        "whoLabel": "Who:",
+        "whoAria": "Filter by person",
+        "everyone": "Everyone",
+        "signin": "Sign-in attempts",
+        "aboutLabel": "About:",
+        "aboutAria": "Filter by kind",
+        "about": {
+          "all": "Everything",
+          "content": "Courses and content",
+          "quiz": "Quizzes",
+          "people": "Students and devices",
+          "access": "Codes and invitations",
+          "settings": "Settings"
+        },
+        "from": "From",
+        "to": "To",
+        "clearDates": "Clear dates",
+        "resetAll": "Clear filters"
+      },
+      "cols": {
+        "when": "When",
+        "who": "Who",
+        "what": "What happened",
+        "details": "Details"
+      },
+      "actor": {
+        "signin": "Sign-in",
+        "system": "System"
+      },
+      "detail": {
+        "actorEmail": "Email",
+        "target": "Target",
+        "ipBrowser": "IP and browser",
+        "info": "Details",
+        "none": "No extra details recorded."
+      },
+      "empty": {
+        "title": "No activity yet",
+        "body": "Staff actions, student changes and sign-in attempts will show here as they happen.",
+        "noMatchTitle": "No matching entries",
+        "noMatchBody": "Try changing the person, category or date range."
+      },
+      "actions": {
+        "announcement_create": "Sent an announcement",
+        "assistant_create": "Added an assistant",
+        "assistant_delete": "Removed an assistant",
+        "attempt_extend_time": "Extended a student’s exam time",
+        "attempt_move_device": "Moved an exam attempt to another device",
+        "attempt_start": "Started a quiz attempt",
+        "attempt_submit": "Submitted a quiz attempt",
+        "auth_sign_in_success": "Signed in",
+        "auth_sign_in_failure": "Failed sign-in attempt",
+        "code_redeem": "Redeemed an access code",
+        "code_register": "Registered with an access code",
+        "code_batch_create": "Created an access code batch",
+        "code_batch_revoke": "Revoked an access code batch",
+        "comment_delete": "Deleted a lesson question or reply",
+        "comment_hide": "Hid a student’s question",
+        "comment_unhide": "Showed a hidden question again",
+        "content_create": "Added course content",
+        "content_delete": "Deleted course content",
+        "content_move": "Moved or reordered course content",
+        "content_publish": "Changed content visibility",
+        "content_restore": "Restored deleted course content",
+        "content_update": "Updated course content",
+        "course_create": "Created a course",
+        "course_delete": "Deleted a course",
+        "course_publish": "Changed course status",
+        "course_update": "Updated a course",
+        "device_revoke": "Revoked a student’s device",
+        "enrollment_grant": "Added a student to a course",
+        "enrollment_terminate": "Ended a student’s course access",
+        "invitation_accept": "Accepted an invitation",
+        "invitation_create": "Sent an invitation",
+        "invitation_redeem": "Joined from an invitation",
+        "invitation_resend": "Resent an invitation",
+        "invitation_revoke": "Revoked an invitation",
+        "media_update": "Updated a file’s download permission",
+        "media_upload": "Uploaded a video or file",
+        "member_create": "Created a member account",
+        "member_delete": "Removed a member",
+        "member_update": "Updated a member",
+        "question_create": "Added a bank question",
+        "question_delete": "Deleted a bank question",
+        "question_update": "Updated a bank question",
+        "question_bank_create": "Created a question bank",
+        "question_bank_delete": "Deleted a question bank",
+        "question_bank_update": "Updated a question bank",
+        "quiz_create": "Created a quiz",
+        "quiz_delete": "Deleted a quiz",
+        "quiz_open_review": "Opened quiz answer review",
+        "quiz_publish": "Published a quiz",
+        "quiz_release_grades": "Released quiz grades",
+        "quiz_unpublish": "Unpublished a quiz",
+        "quiz_update": "Updated a quiz",
+        "settings_update": "Changed the academy settings",
+        "student_force_signout": "Signed a student out everywhere",
+        "student_max_devices": "Changed a student’s device limit",
+        "student_reactivate": "Reactivated a student account",
+        "student_suspend": "Suspended a student account",
+        "support_request_approve": "Approved a student request",
+        "support_request_close": "Closed a support request",
+        "support_request_create": "Opened a support request",
+        "support_request_reject": "Rejected a student request",
+        "tenant_settings_update": "Changed the academy settings",
+        "user_password_reset_by_admin": "Reset a user’s password",
+        "other": "Academy action"
+      }
+    }
+  },
+  "announcements": {
+    "heading": "Tell your students something",
+    "subtitle": "A change of time, a reminder before a quiz, a new chapter: it reaches them as a notification",
+    "compose": {
+      "title": "New announcement",
+      "audienceLabel": "Who gets it",
+      "audienceGroup": "Audience",
+      "wholeAcademy": "The whole academy",
+      "wholeAcademySub": "Every active student · {count, number}",
+      "wholeAcademySubLoading": "Every active student",
+      "oneCourse": "One course",
+      "oneCourseSub": "Only its enrolled students",
+      "noCourses": "No courses yet. Add a course first or send to the whole academy.",
+      "coursesError": "Couldn’t load the courses.",
+      "retryCourses": "Try again",
+      "courseStudents": "{count, plural, =0 {No students yet} one {# student} other {# students}}",
+      "courseDraftEmpty": "Draft · no students yet",
+      "titleLabel": "Title",
+      "titleCount": "{count, number} / {max, number}",
+      "titlePlaceholder": "e.g. The magnetism test moves to Sunday",
+      "titleError": "Write a short title.",
+      "bodyLabel": "Message",
+      "bodyCount": "{count, plural, one {# character} other {# characters}}",
+      "bodyPlaceholder": "Write what the student needs to know, the key part first.",
+      "bodyHint": "The notification shows the first 120 characters; the full text opens inside the app.",
+      "bodyError": "Write the message.",
+      "courseError": "Pick a course that has enrolled students.",
+      "finalNotice": "It goes out at once and cannot be edited or deleted afterwards. Read it in the preview first.",
+      "sendTo": "{count, plural, one {Send to # student} other {Send to # students}}",
+      "confirmText": "{count, plural, one {“{title}” goes to # student now and cannot be edited afterwards.} other {“{title}” goes to # students now and cannot be edited afterwards.}}",
+      "confirmYes": "Yes, send it",
+      "confirmNo": "Go back and edit",
+      "sendError": "Couldn’t send the announcement. Try again.",
+      "sentToast": "{count, plural, =0 {Announcement sent (no active students yet)} one {The announcement reached # student} other {The announcement reached # students}}"
+    },
+    "preview": {
+      "heading": "What students will get",
+      "now": "now",
+      "titlePlaceholder": "Your title shows here",
+      "bodyPlaceholder": "And the first lines of your message here.",
+      "noteNormal": "This is how it shows on a student’s phone.",
+      "noteCut": "Longer than 120 characters: cut in the notification, shown in full in the app."
+    },
+    "history": {
+      "heading": "Sent before",
+      "filterLabel": "Filter",
+      "filterAll": "All",
+      "filterAcademy": "Whole academy",
+      "filterCourse": "One course",
+      "wholeAcademyChip": "Whole academy",
+      "reached": "{count, plural, one {Reached # student} other {Reached # students}}",
+      "noMatch": "Nothing matches.",
+      "showOlder": "Show older",
+      "emptyTitle": "Nothing sent yet",
+      "emptyBody": "Your first announcement will show here with how many students it reached.",
+      "loadErrorTitle": "Couldn’t load the announcements",
+      "retry": "Try again"
+    }
+  },
+  "questions": {
+    "heading": "Questions under the lectures",
+    "subtitle": "Your reply shows under the lecture for every student in the course",
+    "searchLabel": "Search questions",
+    "searchPlaceholder": "A word or a student’s name",
+    "loading": "Loading questions",
+    "loadErrorTitle": "Couldn’t load the questions",
+    "loadErrorBody": "Check your connection and try again.",
+    "retry": "Try again",
+    "noMatch": "No questions match.",
+    "showOlder": "Show older",
+    "threadAria": "Question from {name}",
+    "empty": {
+      "title": "No questions yet",
+      "body": "When a student asks something under a lecture, it shows here so you can answer once for everyone."
+    },
+    "filter": {
+      "showLabel": "Show",
+      "open": "No reply yet",
+      "answered": "Answered",
+      "hidden": "Hidden",
+      "all": "All",
+      "courseLabel": "Course:",
+      "courseAllShort": "All",
+      "courseAll": "All courses",
+      "courseAria": "Filter by course"
+    },
+    "status": {
+      "open": "No reply yet",
+      "answered": "Answered",
+      "hidden": "Hidden"
+    },
+    "roles": {
+      "teacher": "Teacher",
+      "assistant": "Assistant"
+    },
+    "hiddenNoteBy": "{name} hid it {when}. Students cannot see it; staff still can.",
+    "hiddenNote": "Hidden {when}. Students cannot see it; staff still can.",
+    "actions": {
+      "reply": "Reply",
+      "hide": "Hide from students",
+      "unhide": "Show it again",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "confirmDelete": {
+      "body": "The question and all its replies leave the lecture.",
+      "yes": "Delete",
+      "no": "Keep it"
+    },
+    "compose": {
+      "label": "Your reply",
+      "placeholder": "Answer once; every student in the course will see it",
+      "error": "Write your reply first.",
+      "submit": "Post reply",
+      "cancel": "Cancel",
+      "hint": "The student is notified."
+    },
+    "edit": {
+      "label": "Edit your reply",
+      "save": "Save"
+    },
+    "toast": {
+      "replied": "Reply posted; the student was notified",
+      "edited": "Reply updated",
+      "hidden": "Hidden from students",
+      "shown": "Students can see it again",
+      "deleted": "Question and replies deleted",
+      "replyDeleted": "Reply deleted",
+      "failed": "That didn’t go through. Try again."
+    }
+  },
+  "overview": {
+    "heading": "Overview",
+    "subtitle": "Totals so far · activity counts the last 7 days",
+    "kpiAria": "Academy numbers",
+    "loadErrorTitle": "Couldn’t load the overview numbers",
+    "loadErrorBody": "Check your connection and try again.",
+    "retry": "Try again",
+    "kpi": {
+      "students": "Students",
+      "studentsFoot": "{count, number} active in the last 7 days",
+      "studentsEmpty": "No students yet",
+      "courses": "Courses",
+      "coursesFoot": "{count, plural, one {# published lecture or file} other {# published lectures and files}}",
+      "coursesEmpty": "Nothing published yet",
+      "attempts": "Quiz attempts",
+      "attemptsFoot": "Across all quizzes so far",
+      "attemptsEmpty": "No attempts yet",
+      "averageGrade": "Average grade",
+      "averageGradeFoot": "Submitted attempts only",
+      "averageGradeEmpty": "Shows after the first submitted attempt"
+    },
+    "courses": {
+      "title": "Courses",
+      "filterLabel": "Status:",
+      "filterAria": "Filter by status",
+      "loading": "Loading courses",
+      "loadError": "Couldn’t load the courses.",
+      "retry": "Try again",
+      "noMatch": "No courses with this status.",
+      "emptyTitle": "No courses yet",
+      "emptyBody": "Start with one course, then add its chapters, lectures and files.",
+      "emptyAction": "Create the first course",
+      "publishedAria": "{published, number} of {total, number}",
+      "cols": {
+        "course": "Course",
+        "students": "Students",
+        "published": "Published content",
+        "lastEdit": "Last edit",
+        "status": "Status"
+      },
+      "status": {
+        "all": "All",
+        "published": "Published",
+        "draft": "Draft",
+        "archived": "Archived"
+      }
+    },
+    "activity": {
+      "title": "Student activity",
+      "subtitle": "Opened a lecture, a quiz or signed in, last 7 days",
+      "gaugeAria": "{pct} of students are active",
+      "activeCaption": "of your students are active",
+      "addFirstStudent": "Add your first student",
+      "allStudents": "All students",
+      "active": "Active",
+      "absent": "Not seen in 7 days"
+    },
+    "requests": {
+      "title": "Requests waiting for you",
+      "openBadge": "{count, number} open",
+      "loading": "Loading requests",
+      "loadError": "Couldn’t load the requests.",
+      "retry": "Try again",
+      "tabsAria": "Request type",
+      "tabs": {
+        "all": "All",
+        "device_change": "Device change",
+        "sign_out_other": "Sign out other device"
+      },
+      "rule": "Approving a device change removes the old device and ends its sessions, then approves the new one.",
+      "quote": "“{text}”",
+      "noMessage": "No message",
+      "approve": "Approve",
+      "reject": "Reject",
+      "decided": {
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "tabEmpty": "No open requests of this type.",
+      "allRequestsLink": "All requests, including messages",
+      "emptyTitle": "No open requests",
+      "emptyBody": "When a student asks to change a device or sign out elsewhere, the request shows up here.",
+      "toast": {
+        "approved": "Request approved",
+        "rejected": "Request rejected",
+        "taken": "Someone on the staff already handled this request.",
+        "stale": "This request changed. Open Requests to see the details.",
+        "failed": "That didn’t go through. Try again."
+      }
+    },
+    "quizzes": {
+      "title": "Quiz participation",
+      "subtitle": "Attempts on the last 6 quizzes",
+      "loading": "Loading quizzes",
+      "loadError": "Couldn’t load the quizzes.",
+      "retry": "Try again",
+      "columnAria": "{title}: {count, plural, one {# attempt} other {# attempts}}",
+      "legend": "{step, plural, one {One dot = # attempt} other {One dot = # attempts}}",
+      "emptyTitle": "No quizzes yet",
+      "emptyBody": "Publish a quiz and its attempts will be counted here.",
+      "emptyAction": "Build a quiz"
+    }
+  },
+  "createStudent": {
+    "formAria": "Create a student account",
+    "crumbs": {
+      "aria": "Breadcrumb",
+      "accounts": "Accounts",
+      "current": "New student"
+    },
+    "conflict": {
+      "useInvitationTitle": "This email already has an Itqan account",
+      "useInvitationBody": "You cannot set a password for an existing account. Send an invitation instead; the student accepts it with their own password.",
+      "inviteInstead": "Send an invitation instead",
+      "alreadyMemberTitle": "This student is already in your academy",
+      "alreadyMemberBody": "Find their profile under Accounts to add courses or manage their devices.",
+      "openStudents": "Open Accounts",
+      "emailNotAvailableTitle": "This email cannot be used here",
+      "emailNotAvailableBody": "Each email can belong to one academy. Ask the student for a different email.",
+      "generic": "That didn’t go through. Try again."
+    },
+    "sec1": {
+      "title": "Who is the student",
+      "subtitle": "The email is their sign-in name",
+      "nameLabel": "Full name",
+      "namePlaceholder": "e.g. Youssef Ahmed Ali",
+      "nameError": "Write the student’s full name (at least 2 characters).",
+      "emailLabel": "Email",
+      "emailError": "Write a valid email.",
+      "phoneLabel": "Mobile",
+      "optional": "Optional"
+    },
+    "sec2": {
+      "title": "First password",
+      "subtitle": "No email is sent. Hand the email and password to the student yourself.",
+      "passwordLabel": "Password",
+      "showPass": "Show password",
+      "hidePass": "Hide password",
+      "generate": "Make one for me",
+      "passwordHint": "8 characters or more.",
+      "passwordError": "Use at least 8 characters.",
+      "mustChangeTitle": "Change it at first sign-in",
+      "mustChangeSub": "Recommended: only the student will know the new one",
+      "mustChangeAria": "Change password at first sign-in"
+    },
+    "sec3": {
+      "title": "Courses to open",
+      "subtitle": "Optional. You can add courses later from the profile.",
+      "loadError": "Couldn’t load the courses.",
+      "retry": "Try again",
+      "noCourses": "No courses yet. You can enroll the student later after creating a course.",
+      "draftHint": "Draft: they see it once you publish it",
+      "publishedMeta": "{count, plural, =0 {Published · no students yet} one {Published · # student} other {Published · # students}}",
+      "status": {
+        "published": "Published",
+        "draft": "Draft"
+      }
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "submit": "Create the account"
+    },
+    "summary": {
+      "title": "What will be created",
+      "placeholderInitial": "?",
+      "placeholderName": "Student name",
+      "passMustChange": "First password · <b>changed at first sign-in</b>",
+      "passKeep": "A password the student keeps",
+      "noCourses": "No courses for now",
+      "afterTitle": "Right after you create it",
+      "afterActive": "The account is active and can sign in at once.",
+      "afterUnverified": "Its email stays unconfirmed until the student confirms it.",
+      "afterDevice": "The first sign-in registers their device; the one-device rule applies.",
+      "afterAudit": "It is written to the activity log, without the password."
+    },
+    "done": {
+      "title": "Account created",
+      "subtitle": "Hand these details to the student. The password is shown here only once; it is not stored anywhere you can read it again.",
+      "email": "Sign-in email",
+      "password": "Password",
+      "site": "Site",
+      "copy": "Copy",
+      "openProfile": "Open the student’s profile",
+      "addAnother": "Add another student"
+    },
+    "toast": {
+      "copied": "Copied"
+    }
+  },
+  "codes": {
+    "title": "Access codes",
+    "lead": "Each code opens one course for one student, once. Sell them printed with your booklets.",
+    "generate": "Generate codes",
+    "unnamed": "Unnamed batch",
+    "more": "Show older",
+    "loadError": {
+      "title": "Could not load the access codes.",
+      "retry": "Try again"
+    },
+    "empty": {
+      "title": "No access codes yet",
+      "body": "Generate a batch of single-use codes for any course, download the CSV once to print with your booklets, and track every code here."
+    },
+    "table": {
+      "label": "Access code batches",
+      "batch": "Batch",
+      "course": "Course",
+      "used": "Used",
+      "created": "Created",
+      "status": "Status",
+      "actions": "Actions",
+      "usedRatio": "{used} / {total}"
+    },
+    "status": {
+      "onSale": "On sale",
+      "allUsed": "All used",
+      "revoked": "Unused revoked"
+    },
+    "actions": {
+      "revokeUnused": "Revoke unused",
+      "revokeUnusedFor": "Revoke unused codes in {batch}"
+    },
+    "form": {
+      "label": "New code batch",
+      "course": "Course",
+      "noCourses": "Make a course first before generating access codes.",
+      "courseError": "Pick a course.",
+      "count": "How many codes",
+      "countHint": "Up to 500 in one batch",
+      "countError": "Enter a number from 1 to 500.",
+      "name": "Batch name",
+      "namePlaceholder": "e.g. November booklet",
+      "warning": "The codes download once as a CSV file and are never emailed or shown again. Keep the file safe; a lost file means revoking the unused codes.",
+      "cancel": "Cancel",
+      "submit": "Generate and download CSV"
+    },
+    "toast": {
+      "created": "{count, plural, one {CSV downloaded · # code created} other {CSV downloaded · # codes created}}",
+      "revoked": "{count, plural, =0 {Batch revoked} one {Revoked # unused code} other {Revoked # unused codes}}",
+      "alreadyRevoked": "This batch was already revoked.",
+      "failed": "That didn’t go through. Try again."
+    },
+    "revokeDialog": {
+      "title": "{count, plural, one {Revoke {formatted} unused code?} other {Revoke {formatted} unused codes?}}",
+      "srSummary": "Revoking disables {unused} unused codes while {used} redeemed students keep their course.",
+      "stopUnused": "The unused codes stop working at once — including any printed in booklets.",
+      "keepUsed": "{count, plural, =0 {No students have redeemed a code from this batch yet.} one {The {formatted} student who already used a code keeps their course.} other {The {formatted} students who already used a code keep their course.}}",
+      "cannotUndo": "This cannot be undone. If you still need codes, make a new batch.",
+      "keep": "Keep them",
+      "confirm": "Revoke unused codes"
+    },
+    "detail": {
+      "crumbs": "Breadcrumb",
+      "accounts": "Accounts",
+      "statusRevoked": "Unused codes revoked",
+      "metaBy": "<s>{course}</s> · {count, plural, one {# code} other {# codes}} · made on {date} by <s>{creator}</s>",
+      "meta": "<s>{course}</s> · {count, plural, one {# code} other {# codes}} · made on {date}",
+      "revokeBtn": "{count, plural, one {Revoke {formatted} unused code} other {Revoke {formatted} unused codes}}",
+      "statsLabel": "Batch summary",
+      "stat": {
+        "used": "Used",
+        "pctOfBatch": "{pct} of the batch",
+        "barLabel": "{used} used, {free} not used, {revoked} revoked",
+        "unused": "Not used",
+        "stillRedeemable": "Can still be redeemed",
+        "noneLeft": "None left",
+        "revoked": "Revoked",
+        "revokedOn": "Revoked on {date}",
+        "noneRevoked": "None revoked",
+        "total": "Total",
+        "limitNote": "Up to 500 a batch"
+      },
+      "csvNote": "The codes file downloaded once, on {date}, and can’t be downloaded again: only the first 4 characters of each code are kept readable. Lost the file? Revoke the unused codes and make a new batch.",
+      "assistantNote": "You can see every code’s status. Only the teacher can make or revoke codes.",
+      "revokedNoteBy": "Revoked on {date} by <s>{actor}</s>. The unused codes stop working; the students who used a code keep their course.",
+      "revokedNote": "Revoked on {date}. The unused codes stop working; the students who used a code keep their course.",
+      "everyCode": "Every code",
+      "filter": {
+        "label": "Status",
+        "all": "All",
+        "redeemed": "Used",
+        "unredeemed": "Not used",
+        "revoked": "Revoked"
+      },
+      "searchLabel": "Find a code",
+      "searchPlaceholder": "Serial, first 4 characters, or student",
+      "table": {
+        "no": "No.",
+        "code": "Code",
+        "status": "Status",
+        "usedBy": "Used by",
+        "usedOn": "Used on"
+      },
+      "codeStatus": {
+        "redeemed": "Used",
+        "unredeemed": "Not used",
+        "revoked": "Revoked"
+      },
+      "noMatchTitle": "No matching codes",
+      "noMatchBody": "Try a serial number, the first 4 characters of a code, or a student’s name or email.",
+      "noFilterTitle": "No codes in this view",
+      "noFilterBody": "None of the codes in this batch have this status.",
+      "showing": "Showing {shown} of {total}",
+      "showMore": "Show 50 more"
+    }
+  },
+  "guide": {
+    "intro": {
+      "title": "From an empty academy to released grades",
+      "lead": "Six steps the teacher and assistants repeat all year. Each step says who does it, what to do, the rule behind it, and which screen to open."
+    },
+    "roles": {
+      "label": "Roles",
+      "teacher": "Teacher",
+      "teacherOnly": "Teacher only",
+      "assistant": "Assistant",
+      "both": "Both"
+    },
+    "cycle": {
+      "label": "The cycle",
+      "teacherOnce": "Teacher · once",
+      "loop": "Steps 2 to 6 repeat with every new chapter, until the term ends."
+    },
+    "sample": {
+      "academy": "Physics with Mr. Karim",
+      "teacherInitial": "K",
+      "assistantInitial": "N",
+      "assistantName": "Nour Adel",
+      "studentOmarInitial": "O",
+      "studentOmar": "Omar Hassan",
+      "studentYoussefInitial": "Y",
+      "studentYoussef": "Youssef Ahmed",
+      "studentMariamInitial": "M",
+      "studentMariam": "Mariam Khaled"
+    },
+    "steps": {
+      "s1": {
+        "title": "Set up the academy",
+        "lead": "Done once, before the first student signs up. Students see this on your website and in every email.",
+        "t1": "Add the academy name, logo and two colours.",
+        "t2": "Write the home page headline and the About pages.",
+        "t3": "Choose how many devices each new student gets (1 to 5).",
+        "t4": "Add your assistants. They change their first password at the first sign-in.",
+        "ctaSettings": "Open academy settings",
+        "ctaAssistant": "Add an assistant",
+        "preview": {
+          "cap": "What a student sees",
+          "hero": "Physics gets easier, step by step",
+          "assistantSub": "Assistant · must change password",
+          "newChip": "New"
+        }
+      },
+      "s2": {
+        "title": "Build the course",
+        "lead": "A course is a tree: chapters, then lectures or folders, then the videos, files and quiz links inside them.",
+        "t1": "Create the course. It starts as a draft that students cannot see.",
+        "t2": "Add chapters and lectures, up to 5 levels deep.",
+        "t3": "Upload MP4 videos (up to 5 GB) and PDF, Word or slides (up to 100 MB). Mark each file view only or downloadable.",
+        "t4": "Publish the items, then the course.",
+        "rule": "A student sees an item only when it and everything above it are published. One hidden chapter hides all of its lectures.",
+        "cta": "Open courses",
+        "preview": {
+          "cap": "The content tree",
+          "ch1": "Chapter 1: Current and Ohm’s law",
+          "lec1": "Lecture 1: Current and voltage",
+          "vid": "Lecture video",
+          "vidSub": "Video · 52:14",
+          "pdf": "Lecture summary",
+          "viewOnly": "View only",
+          "folder": "Extra problems",
+          "folderSub": "Not published: hidden with what is inside"
+        }
+      },
+      "s3": {
+        "title": "Prepare the quizzes",
+        "lead": "Questions live in banks. A quiz picks from them, by hand or at random.",
+        "t1": "Write questions in a bank: global banks serve every course, course banks stay with one course.",
+        "t2": "Build the quiz for the whole course, or only for the chapters and lectures you tick.",
+        "t3": "Set the window, duration, attempts and pass mark.",
+        "t4": "Decide when students see their grade and the review.",
+        "rule": "Correct answers never reach a student before the review opens. Each attempt freezes its questions, so later bank edits never change past grades.",
+        "cta": "Open quizzes",
+        "preview": {
+          "cap": "A quiz, set up",
+          "quizTitle": "Magnetism test",
+          "quizSub": "Term 2 · Chapter 1 only",
+          "scheduled": "Scheduled",
+          "c1": "25 questions by hand",
+          "c2": "40 minutes",
+          "c3": "1 attempt",
+          "c4": "Pass 50%",
+          "c5": "Grade after everyone submits",
+          "c6": "Full review next morning"
+        }
+      },
+      "s4": {
+        "title": "Bring the students in",
+        "lead": "Pick the way that fits how the student paid. Each one ends with the student active in the course.",
+        "t1": "Access codes: generate a batch, print it with the booklets. Each code opens one course once.",
+        "t2": "Invitation: send an email link; the student picks their own password.",
+        "t3": "Create directly: you set a first password and hand it over. No email is sent.",
+        "ctaNew": "New student",
+        "ctaCodes": "Codes and invitations",
+        "preview": {
+          "cap": "Three ways in",
+          "wayCode": "Code",
+          "wayCodeSub": "Sold with the booklet",
+          "wayInvite": "Invitation",
+          "wayInviteSub": "Email link",
+          "wayDirect": "Direct",
+          "wayDirectSub": "You set the password",
+          "activeSub": "Joined with an access code · Term 1",
+          "activeChip": "Active"
+        }
+      },
+      "s5": {
+        "title": "Follow up every day",
+        "lead": "Most days start at the bell. A few minutes there keeps every student able to study.",
+        "t1": "Device requests: each student studies on one device. Approve a change after a quick check; it removes the old device.",
+        "t2": "Students’ questions under lectures: answer them, or hide a comment that breaks the rules.",
+        "t3": "Glance at the overview: who has been away for 7 days, and the average grade.",
+        "ctaNotifications": "Open notifications",
+        "ctaOverview": "Open overview",
+        "preview": {
+          "cap": "Waiting for you",
+          "req1": "Device change · “my phone broke”",
+          "req2": "Sign out of the school laptop",
+          "approve": "Approve",
+          "qTitle": "New question on Lecture 2",
+          "qBody": "Omar: why does resistance rise with heat?"
+        }
+      },
+      "s6": {
+        "title": "Exam day and grades",
+        "lead": "Keep the live results open while the quiz runs. The server clock decides, and answers save on their own.",
+        "t1": "A student lost time to a power cut? Give only them 5 or 10 more minutes.",
+        "t2": "Device broke mid-exam? Move the attempt to another approved device of theirs.",
+        "t3": "When the quiz is set to “when I release it”, release the grades yourself, then open the review.",
+        "rule": "Every action in steps 1 to 6 goes into the activity log, which the teacher can read at any time.",
+        "ctaResults": "Open live results",
+        "ctaLog": "Activity log",
+        "preview": {
+          "cap": "Live, during the quiz",
+          "inProgress": "In progress",
+          "timeLeft": "01:35",
+          "help": "Help",
+          "submitted": "Submitted",
+          "score": "9 / 10",
+          "examTitle": "Full exam: term 1",
+          "examSub": "201 of 214 submitted",
+          "release": "Release grades"
+        }
+      }
+    },
+    "closing": {
+      "assistantTitle": "An assistant can",
+      "assistant1": "Steps 2 to 6: courses, quizzes, students, requests and exam day",
+      "assistant2": "Invite and create students, add them to courses and reply to their questions",
+      "teacherTitle": "Only the teacher can",
+      "teacher1": "Academy settings, assistants and access codes",
+      "teacher2": "Delete a course, end a student’s access, read the activity log"
+    }
+  },
+  "review": {
+    "crumbs": {
+      "label": "Breadcrumb",
+      "courses": "Courses",
+      "fileReview": "File review",
+      "videoReview": "Video review"
+    },
+    "status": {
+      "checked": "Uploaded and checked",
+      "unpublished": "Not published yet",
+      "published": "Published",
+      "pending": "Still uploading",
+      "failed": "Check failed"
+    },
+    "banner": {
+      "publishedFileTitle": "Published: enrolled students can open it now",
+      "publishedFileBodyIn": "It shows inside {parent}. You can hide it again, or change who can download it, at any time.",
+      "publishedFileBody": "It shows in the course. You can hide it again, or change who can download it, at any time.",
+      "publishedVideoTitle": "Published: enrolled students can watch it now",
+      "publishedVideoBodyIn": "It shows inside {parent}. You can hide it again from the course content at any time.",
+      "publishedVideoBody": "It shows in the course. You can hide it again from the course content at any time.",
+      "failedTitle": "This upload could not be checked",
+      "failedFileBody": "The stored file did not match the size or type that was declared, so it was removed. Nothing reached students. Upload the file again.",
+      "failedVideoBody": "The stored file did not match the size or type that was declared, so it was removed. Nothing reached students. Upload the video again.",
+      "backToCourse": "Back to the course"
+    },
+    "pending": {
+      "title": "Waiting for upload check",
+      "body": "The preview opens once the upload finishes and the server checks the file’s size and type."
+    },
+    "loadError": {
+      "title": "Could not load the preview link.",
+      "retry": "Try again"
+    },
+    "missing": {
+      "title": "Item not available for review",
+      "body": "This item may have been deleted or does not hold a file or video."
+    },
+    "checklist": {
+      "title": "Before you publish"
+    },
+    "publish": {
+      "label": "Publishing",
+      "fileButton": "Publish the file",
+      "videoButton": "Publish the video",
+      "hintFour": "Tick all four checks to publish.",
+      "hintFive": "Tick all five checks to publish.",
+      "thisFile": "This file",
+      "thisVideo": "This video",
+      "pathTop": "Students see it as soon as it is published.",
+      "pathParentsReady": "Students see it once it and everything above it are published; everything above it already is.",
+      "pathParentsHidden": "Students see it only once it and everything above it are published; publish the items above it too."
+    },
+    "facts": {
+      "title": "The file",
+      "name": "Name",
+      "type": "Type",
+      "length": "Length",
+      "size": "Size",
+      "pages": "Pages",
+      "dims": "Dimensions",
+      "uploadedBy": "Uploaded by",
+      "studentsCan": "Students can",
+      "openAndSave": "Open it and save a copy",
+      "openInlineOnly": "Open it inside the platform only",
+      "watchOnly": "Watch only, no download",
+      "openLink": "Open link",
+      "watchLink": "Watch link",
+      "signed5m": "Signed, valid 5 minutes",
+      "signed4h": "Signed, valid 4 hours",
+      "watermark": "Watermark",
+      "watermarkVideosOnly": "No, videos only"
+    },
+    "replace": {
+      "button": "Replace the file",
+      "uploading": "Uploading replacement… {pct}",
+      "cancel": "Cancel replacement",
+      "done": "File replaced",
+      "wrongVideo": "Pick an MP4 video file.",
+      "wrongFile": "Pick a PDF, Word, PowerPoint, or image file.",
+      "tooLargeVideo": "Videos can be up to 5 GB.",
+      "tooLargeFile": "Files can be up to 100 MB.",
+      "typeNotAllowed": "This file type is not supported.",
+      "empty": "This file is empty.",
+      "mismatch": "The uploaded file did not match its size or type. Try again.",
+      "stopped": "The upload stopped before finishing. Try again.",
+      "failed": "Could not replace the file. Try again."
+    },
+    "file": {
+      "heading": "Check the file before students see it",
+      "viewerLabel": "The file as a student sees it",
+      "pagesLabel": "Pages",
+      "pageAria": "Page {n}",
+      "previewLabel": "Preview",
+      "prevPage": "Previous page",
+      "nextPage": "Next page",
+      "pageInputLabel": "Page",
+      "pageOf": "of {total}",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "fit": "Fit",
+      "openNewTab": "Open in a new tab",
+      "loadingPreview": "Loading preview…",
+      "loadingPdf": "Rendering PDF…",
+      "pdfFallbackTitle": "Could not show this PDF inline",
+      "pdfFallbackBody": "Open it in a new browser tab to review it before publishing.",
+      "noView": {
+        "slidesTitle": "Browsers can’t show PowerPoint files",
+        "docTitle": "Browsers can’t show Word files",
+        "body": "So there is no preview here, and students won’t get one either: they download the file and open it on their device. Download it yourself and check it the same way.",
+        "downloadBtn": "Download to check",
+        "linkNote": "The download link works for 5 minutes. Click again for a new one.",
+        "tipTitle": "Want students to read it inside the platform?",
+        "tipSlides": "Save it as a PDF from PowerPoint and upload that instead. A PDF opens in place, and you can block downloading.",
+        "tipDoc": "Save it as a PDF from Word and upload that instead. A PDF opens in place, and you can block downloading."
+      },
+      "check": {
+        "opens": "It opens fully, nothing is missing",
+        "downloaded": "You downloaded it and it opens",
+        "pagesNote": "{count, plural, one {It has {formatted} page} other {It has {formatted} pages}}",
+        "readable": "The text is readable on a phone screen",
+        "zoom150": "Zoom to 150%",
+        "rightFile": "It is the right file for this lecture",
+        "policy": "Downloading is set the way you want",
+        "checkPolicy": "Check it"
+      },
+      "policy": {
+        "title": "What students can do",
+        "ariaLabel": "File permission",
+        "viewOnly": "View only",
+        "downloadable": "Downloadable",
+        "viewOnlyNote": "Opens inside the platform only, with no download button.",
+        "downloadableNote": "Students open it inside the platform and can save a copy to their device.",
+        "lockedNote": "Word and PowerPoint files are always downloaded, since browsers can’t show them. To block downloading, upload a PDF instead.",
+        "sharedNote": "This setting belongs to the file, so it changes everywhere the file is used: {formatted} places in this course."
+      }
+    },
+    "video": {
+      "heading": "Check the video before students see it",
+      "playerLabel": "Player",
+      "loadingPlayer": "Loading video…",
+      "playBig": "Play video",
+      "play": "Play",
+      "pause": "Pause",
+      "back10": "Back 10 seconds",
+      "forward10": "Forward 10 seconds",
+      "seekLabel": "Playback position",
+      "speed": "Speed",
+      "watermarkToggle": "Show the watermark as a student sees it",
+      "fullscreen": "Full screen",
+      "framesCaption": "Timestamps across the video: click one to jump there",
+      "jumpTo": "Jump to {time}",
+      "jumpStep": {
+        "0": "Start",
+        "1": "Quarter",
+        "2": "Middle",
+        "3": "Three quarters",
+        "4": "Last minute"
+      },
+      "check": {
+        "starts": "It starts and plays from the first second",
+        "sound": "The sound is clear and loud enough",
+        "sharp": "The board is sharp and readable",
+        "lastMinute": "The last minute is there (the upload was not cut)",
+        "jumpLastMinute": "Jump to the last minute",
+        "watermark": "The watermark does not cover the explanation",
+        "showWatermark": "Show the watermark"
+      }
+    },
+    "toast": {
+      "publishedFile": "File published",
+      "publishedVideo": "Video published",
+      "policySaved": "Saved",
+      "policySavedShared": "Saved · updated in all {count} places that use this file",
+      "freshLink": "Opened a fresh link, valid 5 minutes",
+      "linkFailed": "Could not get a link. Try again."
     }
   }
 }

@@ -73,6 +73,22 @@
             }
           },
           {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "content",
+                "quiz",
+                "people",
+                "access",
+                "settings",
+                "auth"
+              ]
+            }
+          },
+          {
             "name": "from",
             "in": "query",
             "required": false,
@@ -170,6 +186,15 @@
                               "email"
                             ],
                             "additionalProperties": false
+                          },
+                          "actorRole": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "teacher",
+                              "assistant",
+                              "student"
+                            ]
                           }
                         },
                         "required": [
@@ -181,7 +206,8 @@
                           "ip",
                           "userAgent",
                           "createdAt",
-                          "actor"
+                          "actor",
+                          "actorRole"
                         ],
                         "additionalProperties": false
                       }
@@ -213,7 +239,7 @@
           "Academy Settings & Insights"
         ],
         "summary": "List audit log entries",
-        "description": "Filter by actor, action and date. The super admin also sees platform entries.\n\n**Who:** teacher of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "description": "Filter by actor, action, category (content, quiz, people, access, settings, auth) and date. Returns each actor's academy role for avatars.\n\n**Who:** teacher of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
         "security": [
           {
             "cookie": []
@@ -2406,6 +2432,15 @@
             }
           },
           {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
             "name": "cursor",
             "in": "query",
             "required": false,
@@ -2445,7 +2480,7 @@
           "Access Codes"
         ],
         "summary": "List a batch's codes (prefix and status only)",
-        "description": "**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "description": "Returns the batch summary, status counts, totalFiltered, and paginated codes. Supports status filter and `q` search (serial number, 4-char prefix, or student name/email).\n\n**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
         "security": [
           {
             "cookie": []
@@ -5115,6 +5150,22 @@
             }
           },
           {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "content",
+                "quiz",
+                "people",
+                "access",
+                "settings",
+                "auth"
+              ]
+            }
+          },
+          {
             "name": "from",
             "in": "query",
             "required": false,
@@ -5212,6 +5263,15 @@
                               "email"
                             ],
                             "additionalProperties": false
+                          },
+                          "actorRole": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "teacher",
+                              "assistant",
+                              "student"
+                            ]
                           }
                         },
                         "required": [
@@ -5223,7 +5283,8 @@
                           "ip",
                           "userAgent",
                           "createdAt",
-                          "actor"
+                          "actor",
+                          "actorRole"
                         ],
                         "additionalProperties": false
                       }
@@ -5809,7 +5870,7 @@
           "Courses & Content"
         ],
         "summary": "Get a course's content tree",
-        "description": "**Rules:**\n- Staff: the live tree; `?deleted=true` lists restorable items.\n- Staff tree nodes carry `asset` (name, type, size, status, downloadPolicy) and `quiz` (title), or null.\n- Students: enrolled, course published; published items under published parents only.\n\n**Who:** teacher, assistant, student of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "description": "**Rules:**\n- Staff: the live tree; `?deleted=true` lists restorable items.\n- Staff tree nodes carry `asset` (name, type, size, status, downloadPolicy, uploadedAt, uploadedBy) and `quiz` (title), or null.\n- Students: enrolled, course published; published items under published parents only.\n\n**Who:** teacher, assistant, student of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
         "security": [
           {
             "cookie": []
@@ -9023,9 +9084,22 @@
                     "authorName": {
                       "type": "string"
                     },
+                    "authorRole": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "teacher",
+                        "assistant"
+                      ]
+                    },
                     "courseTitle": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "recipientCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
                     },
                     "createdAt": {},
                     "updatedAt": {}
@@ -9119,6 +9193,19 @@
             }
           },
           {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "academy",
+                "course"
+              ]
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -9184,9 +9271,22 @@
                           "authorName": {
                             "type": "string"
                           },
+                          "authorRole": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "teacher",
+                              "assistant"
+                            ]
+                          },
                           "courseTitle": {
                             "nullable": true,
                             "type": "string"
+                          },
+                          "recipientCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           },
                           "createdAt": {},
                           "updatedAt": {}
@@ -9209,6 +9309,11 @@
                       "type": "string",
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "activeStudentCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -9231,7 +9336,7 @@
           "Notifications & Announcements"
         ],
         "summary": "List announcements",
-        "description": "Students see the academy-wide ones and those of their courses.\n\n**Who:** any signed-in member of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "description": "Students see the academy-wide ones and those of their courses. Supports `scope=all|academy|course` (9.6b); staff responses include `recipientCount` per item, `authorRole`, and `activeStudentCount`.\n\n**Who:** any signed-in member of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
         "security": [
           {
             "cookie": []
@@ -9552,6 +9657,337 @@
         ],
         "summary": "List the questions on a content item",
         "description": "**Who:** any signed-in member of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/comments": {
+      "get": {
+        "operationId": "listStaffQuestions",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "open",
+              "type": "string",
+              "enum": [
+                "open",
+                "answered",
+                "hidden",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "courseId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "contentItemId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "courseId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "courseTitle": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "answered",
+                              "hidden"
+                            ]
+                          },
+                          "hiddenAt": {
+                            "nullable": true
+                          },
+                          "hiddenBy": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "createdAt": {},
+                          "updatedAt": {},
+                          "author": {
+                            "type": "object",
+                            "properties": {
+                              "membershipId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "userId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "role": {
+                                "type": "string",
+                                "enum": [
+                                  "teacher",
+                                  "assistant",
+                                  "student"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "membershipId",
+                              "userId",
+                              "name",
+                              "role"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "replies": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "body": {
+                                  "type": "string"
+                                },
+                                "hiddenAt": {
+                                  "nullable": true
+                                },
+                                "createdAt": {},
+                                "updatedAt": {},
+                                "author": {
+                                  "type": "object",
+                                  "properties": {
+                                    "membershipId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "userId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "role": {
+                                      "type": "string",
+                                      "enum": [
+                                        "teacher",
+                                        "assistant",
+                                        "student"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "membershipId",
+                                    "userId",
+                                    "name",
+                                    "role"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "body",
+                                "hiddenAt",
+                                "createdAt",
+                                "updatedAt",
+                                "author"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "contentItemId",
+                          "courseId",
+                          "courseTitle",
+                          "path",
+                          "body",
+                          "status",
+                          "hiddenAt",
+                          "hiddenBy",
+                          "createdAt",
+                          "updatedAt",
+                          "author",
+                          "replies"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "openCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "hasAny": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor",
+                    "openCount",
+                    "hasAny"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`"
+          }
+        },
+        "tags": [
+          "Progress & Lesson Q&A"
+        ],
+        "summary": "List students' lesson questions across the academy (staff inbox)",
+        "description": "Newest first, with breadcrumb paths, active replies, hider attribution from audit logs, open count, and filter by status (open, answered, hidden, all), course, or search query.\n\n**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/comments/open-count": {
+      "get": {
+        "operationId": "openQuestionsCount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`"
+          }
+        },
+        "tags": [
+          "Progress & Lesson Q&A"
+        ],
+        "summary": "Count unanswered, unhidden lesson questions across the academy",
+        "description": "**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
         "security": [
           {
             "cookie": []

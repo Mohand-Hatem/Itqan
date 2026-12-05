@@ -346,6 +346,88 @@ describe("Access Code Batches API (Integration)", () => {
       expect(asstCodes.status).toBe(200);
     });
 
+    it("returns batch summary, totalFiltered, redeemedBy.membershipId, and filters by ?q= (step 6.6 staff UI)", async () => {
+      const t = await fx.tenant();
+      const teacher = await fx.staffLogin(t, "teacher");
+      const course = await systemPrisma.course.create({
+        data: { tenantId: t.id, title: "Physics Term 1" },
+      });
+      const createRes = await as(t, teacher.cookie, "POST", "/code-batches", {
+        courseId: course.id,
+        count: 3,
+        name: "November booklet",
+      });
+      const created = createRes.body as {
+        batch: { id: string };
+        codes: Array<{ serial: number; code: string }>;
+      };
+      const batchId = created.batch.id;
+      const prefix2 = created.codes[1]!.code.slice(0, 4);
+
+      const { user: studentUser, membership: studentMem } = await fx.member(t.id, "student");
+      await systemPrisma.accessCode.update({
+        where: { tenantId_batchId_serialNumber: { tenantId: t.id, batchId, serialNumber: 1 } },
+        data: { redeemedAt: new Date(), redeemedBy: studentUser.id },
+      });
+      await systemPrisma.accessCodeBatch.update({
+        where: { id: batchId },
+        data: { redeemedCount: 1 },
+      });
+
+      const full = await as(t, teacher.cookie, "GET", `/code-batches/${batchId}/codes`);
+      expect(full.status).toBe(200);
+      const body = full.body as {
+        totalFiltered: number;
+        batch: {
+          name: string;
+          courseTitle: string;
+          redeemedCount: number;
+          unredeemedCount: number;
+          revokedCount: number;
+          createdBy: { name: string } | null;
+        };
+        items: Array<{ serial: number; redeemedBy: { membershipId: string | null } | null }>;
+      };
+      expect(body.totalFiltered).toBe(3);
+      expect(body.batch.name).toBe("November booklet");
+      expect(body.batch.courseTitle).toBe("Physics Term 1");
+      expect(body.batch.redeemedCount).toBe(1);
+      expect(body.batch.unredeemedCount).toBe(2);
+      expect(body.batch.revokedCount).toBe(0);
+      expect(body.batch.createdBy?.name).toBeTruthy();
+      expect(body.items[0]?.redeemedBy?.membershipId).toBe(studentMem.id);
+
+      // Search by Arabic-Indic serial digit ١
+      const bySerial = await as(
+        t,
+        teacher.cookie,
+        "GET",
+        `/code-batches/${batchId}/codes?q=${encodeURIComponent("١")}`,
+      );
+      expect(bySerial.status).toBe(200);
+      expect((bySerial.body as { items: Array<{ serial: number }> }).items.map((i) => i.serial)).toContain(1);
+
+      // Search by 4-char prefix
+      const byPrefix = await as(
+        t,
+        teacher.cookie,
+        "GET",
+        `/code-batches/${batchId}/codes?q=${encodeURIComponent(prefix2.toLowerCase())}`,
+      );
+      expect(byPrefix.status).toBe(200);
+      expect((byPrefix.body as { items: Array<{ serial: number }> }).items.map((i) => i.serial)).toContain(2);
+
+      // Search by student email
+      const byEmail = await as(
+        t,
+        teacher.cookie,
+        "GET",
+        `/code-batches/${batchId}/codes?q=${encodeURIComponent(studentUser.email)}`,
+      );
+      expect(byEmail.status).toBe(200);
+      expect((byEmail.body as { totalFiltered: number }).totalFiltered).toBe(1);
+    });
+
     it("filters codes by status=unredeemed / redeemed", async () => {
       const t = await fx.tenant();
       const teacher = await fx.staffLogin(t, "teacher");

@@ -6,6 +6,7 @@ import { ChevronLeft, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { ShellData } from "@/lib/shell-data";
+import { useOpenQuestionsCount } from "@/lib/lesson-questions";
 import { useLiveEvents } from "@/lib/live";
 import { useLatestNotes } from "@/lib/notifications";
 import { useOpenCount } from "@/lib/requests";
@@ -27,6 +28,7 @@ export function Shell({
   counts: given = {},
   initialCollapsed,
   initialOpenRequests,
+  initialOpenQuestions,
   children,
 }: {
   data: ShellData;
@@ -34,6 +36,8 @@ export function Shell({
   initialCollapsed: boolean;
   /** The layout's server answer for the Requests badge; then live (useOpenCount, 5.8b). */
   initialOpenRequests?: number;
+  /** The layout's server answer for the Questions badge; then live (useOpenQuestionsCount, 9.7b). */
+  initialOpenQuestions?: number;
   children: React.ReactNode;
 }) {
   const t = useTranslations("shell");
@@ -41,6 +45,7 @@ export function Shell({
   const counts: ShellCounts = {
     ...given,
     requests: useOpenCount(initialOpenRequests),
+    questions: useOpenQuestionsCount(initialOpenQuestions),
     unread: useLatestNotes().data?.unreadCount,
   };
   useLiveEvents(); // one SSE stream per tab: new notifications, revoked device or session (9.3)
@@ -79,7 +84,7 @@ export function Shell({
         <aside
           id="side"
           aria-label={t("mainMenu")}
-          className="sticky top-0 z-30 hidden h-dvh min-w-0 flex-col gap-[22px] bg-ink px-4 pt-[22px] pb-[18px] text-paper desk:flex"
+          className="sticky top-0 z-30 hidden h-dvh min-w-0 flex-col bg-ink text-paper desk:flex"
         >
           <button
             type="button"
@@ -95,7 +100,9 @@ export function Shell({
               className={cn("size-4 transition-transform duration-320 ease-brand", collapsed ? "ltr:-scale-x-100" : "rtl:-scale-x-100")}
             />
           </button>
-          <SideContent data={data} counts={counts} />
+          <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-x-hidden overflow-y-auto px-4 pt-[22px] pb-[18px] [scrollbar-color:rgba(255,253,248,.22)_transparent] [scrollbar-width:thin]">
+            <SideContent data={data} counts={counts} />
+          </div>
         </aside>
 
         <main id="main" tabIndex={-1} className="min-w-0 px-[clamp(16px,2.4vw,36px)] pb-24 outline-none">

@@ -52,7 +52,8 @@ export type ContentChange =
   | { kind: "move"; id: string; parentId: string | null; position: number }
   | { kind: "delete"; id: string }
   | { kind: "restore"; id: string }
-  | { kind: "policy"; assetId: string; downloadPolicy: "view_only" | "downloadable" };
+  | { kind: "policy"; assetId: string; downloadPolicy: "view_only" | "downloadable" }
+  | { kind: "replaceAsset"; id: string; assetId: string };
 
 export function contentRequest(c: ContentChange): [path: string, body: unknown, method: Method] {
   switch (c.kind) {
@@ -72,6 +73,8 @@ export function contentRequest(c: ContentChange): [path: string, body: unknown, 
       return [`/content-items/${c.id}/restore`, undefined, "POST"];
     case "policy":
       return [`/uploads/${c.assetId}`, { downloadPolicy: c.downloadPolicy }, "PATCH"];
+    case "replaceAsset":
+      return [`/content-items/${c.id}`, { assetId: c.assetId }, "PATCH"];
   }
 }
 
@@ -105,6 +108,20 @@ export function useContentChange(courseId: string) {
 // ---------- pure tree helpers ----------
 
 export const isContainer = (node: Pick<TreeNode, "kind">) => isContainerKind(node.kind);
+
+/** How many live items in this course point to the same uploaded file (`assetId`). */
+export function countAssetUses(tree: readonly TreeNode[], assetId: string | null): number {
+  if (!assetId) return 0;
+  let count = 0;
+  const walk = (list: readonly TreeNode[]) => {
+    for (const n of list) {
+      if (n.assetId === assetId) count++;
+      walk(n.children);
+    }
+  };
+  walk(tree);
+  return count;
+}
 
 /** The node and the containers above it, top first. */
 export function findNode(tree: readonly TreeNode[], id: string): { node: TreeNode; parents: TreeNode[] } | null {

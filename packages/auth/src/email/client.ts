@@ -123,6 +123,7 @@ export async function sendEmail(options: {
   );
 
   if (error) {
+    console.error(`[Resend Error] Failed to send email to ${target.to}:`, error.message);
     return { error: error.message };
   }
 

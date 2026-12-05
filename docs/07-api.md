@@ -77,7 +77,7 @@ Rows marked 10S.x are added, changed or removed in Phase 10S. Every route that c
 | POST | `/register` | P | Register with invitation. From 10R.6 staff invitations need a 12+ password; from 10S.5 the body has no minor or guardian fields. |
 | POST | `/register-with-code` | P | Register with code. From 10R.3 the account is `pending` until the email is verified; from 10S.5 the body has no minor or guardian fields. |
 | POST | `/code-batches` | T | Generate codes, returns CSV once. Codes are never emailed. |
-| GET | `/code-batches` · `/:id/codes` | T, A | Status (redeemed / not) |
+| GET | `/code-batches` · `/:id/codes` | T, A | Batches and per-code status (`status`, `q` search by serial/prefix/student, batch summary & counts, `redeemedBy.membershipId`) |
 | POST | `/code-batches/:id/revoke` | T | Revoke unredeemed |
 | POST | `/codes/redeem` | S | Existing student redeems a code of their own academy. |
 
@@ -96,8 +96,10 @@ Rows marked 10S.x are added, changed or removed in Phase 10S. Every route that c
 | GET | `/content-items/:id/access` | S, T, A | Signed view/download URLs + video watermark ([designs/phase-7.6](designs/phase-7.6-content-access-api.md)). Students: 403 `ENROLLMENT_REQUIRED` / `ENROLLMENT_TERMINATED` / `COURSE_NOT_PUBLISHED`; 404 for hidden items. Staff may preview unpublished items |
 | PUT | `/progress/:itemId` | S | `{ completed?, videoPositionSec? }` (0–86400, videos only). Same checks as `…/access`; completing twice keeps the first time. 400 `NOT_A_VIDEO` / `NOT_TRACKABLE` (folders, chapters, lectures) |
 | GET | `/courses/:id/progress` | S | `{ items: [{ itemId, completed, completedAt, videoPositionSec, updatedAt }], resume: { itemId, videoPositionSec } \| null }`: own progress on visible items; `resume` = latest item not completed |
-| GET/POST | `/content-items/:id/comments` | S, T, A | Q&A |
-| PATCH/DELETE | `/comments/:id` | author, T, A | Edit / hide / delete |
+| GET/POST | `/content-items/:id/comments` | S, T, A | Lesson Q&A (student post notifies staff `lesson_question`; staff reply notifies student `lesson_reply`, in-app + SSE) |
+| GET | `/comments` | T, A | Staff Q&A inbox across all lessons (`status=open\|answered\|hidden\|all`, `courseId`, `q`, `cursor`, `limit`); returns threads with breadcrumb `path`, active `replies`, `hiddenBy`, `openCount`, `hasAny` |
+| GET | `/comments/open-count` | T, A | `{ count }` of unanswered, unhidden top-level questions (side-nav badge) |
+| PATCH/DELETE | `/comments/:id` | author, T, A | Edit body (author) / hide or unhide (staff, audited) / soft-delete (with replies) |
 
 ## Exams
 | Method | Path | Who | Purpose |
@@ -121,9 +123,9 @@ Rows marked 10S.x are added, changed or removed in Phase 10S. Every route that c
 | Method | Path | Who | Purpose |
 |---|---|---|---|
 | GET | `/notifications` | any | List, newest first: `?unreadOnly=&limit=` (default 20, max 100) `&cursor=`; `{ items: [{ id, type, title, body, data, readAt, createdAt }], unreadCount, nextCursor }`. `PATCH /notifications/read` `{ ids? }` marks those, or all, read. The UI writes the text from `type` and `data`; `title` and `body` are a plain fallback. Staff types (9.3, bell and SSE only, no email), sent to every active teacher and assistant of the academy: `device_request_opened` `{ requestId, requestType: device_change\|sign_out_other\|general, studentName, message }`, `lesson_question` `{ commentId, contentItemId, courseId, lessonTitle, studentName, excerpt }` (a student's question or reply, 200 characters), `quiz_closed` `{ quizId, quizTitle, submitted, enrolled }` (a manual-release quiz closed with grades waiting, from the every-minute job) |
-| GET/POST | `/announcements` | T, A (S: read) | |
+| GET/POST | `/announcements` | T, A (S: read) | `GET` `?courseId=&scope=all\|academy\|course&limit=&cursor=`, newest first; `{ items: [{ id, tenantId, courseId, title, body, publishedAt, createdBy, authorName, authorRole, courseTitle, recipientCount?, createdAt, updatedAt }], nextCursor, activeStudentCount? }`. Step 9.6b adds `scope`, `authorRole`, and (for staff only) `recipientCount` and `activeStudentCount`. `POST` `{ title, body, courseId? }` sends notifications to active students (whole academy or enrolled in the course), writes an audit row, and returns the created item with `recipientCount` and `authorRole`. |
 | GET/POST | `/support-requests` | S (own), T, A | Staff `GET` (step 5.8a): `?status=&type=&cursor=&limit=` (default 20, max 100), newest first; `{ items: [{ id, type, status, message, createdAt, decidedAt, student: { membershipId, name, email }, pendingDevice: { id, userAgent, createdAt } \| null }], nextCursor }`. Student list and `POST` (general requests) come with 9.8a. Step 5.8b adds `status=done` (approved, rejected or closed), `q` (part of the student's name or email, staff only), `response` and `decidedBy: { name } \| null` on every item; an open `device_change` adds `maxDevices` and `replaces: [{ userAgent, lastSeenAt }]` (the devices approving revokes), an open `sign_out_other` adds `sessions: [{ userAgent, createdAt }]` (the unexpired sessions approving ends). |
 | GET | `/support-requests/open-count` | T, A | (5.8b) `{ count }` of the academy's open requests: the requests page's Open tab and the side nav badge. |
 | POST | `/support-requests/:id/approve` · `/reject` | T, A | Device and sign-out requests (admins: `/admin/tenants/:id/support-requests/...`, 10S.16) ([05 §5–6](05-auth-devices.md)). Approve `device_change`: revokes the least recently used active devices, just enough to make room, ends their sessions, activates the pending device. Approve `sign_out_other`: ends all the student's sessions; devices stay. Reject: a `device_change`'s pending device is revoked. 200 `{ id, status }`; 404 not in this tenant; 409 `REQUEST_NOT_OPEN` (already decided) or `REQUEST_STALE` (pending device gone). Audited. |
-| GET | `/audit-logs` | T | Filter by actor, action, date (admins: `/admin/tenants/:id/audit-logs`, 10S.16) |
+| GET | `/audit-logs` | T | Filter by `actorUserId`, `action`, `category` (`content\|quiz\|people\|access\|settings\|auth`), `from`, `to`, `cursor`; returns `actorRole` too (admins: `/admin/tenants/:id/audit-logs`, 10S.16) |
 | GET | `/analytics/overview` | T, A | Dashboard numbers |

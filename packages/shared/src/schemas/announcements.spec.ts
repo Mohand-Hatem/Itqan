@@ -73,10 +73,16 @@ describe("Announcements Schemas (Shared)", () => {
       expect(res.limit).toBe(50);
       expect(res.cursor).toBe("018f2d5c-3f41-7b00-8000-000000000002");
     });
+    it("accepts valid scope filter and rejects invalid scope", () => {
+      expect(ListAnnouncementsQuerySchema.parse({ scope: "academy" }).scope).toBe("academy");
+      expect(ListAnnouncementsQuerySchema.parse({ scope: "course" }).scope).toBe("course");
+      expect(ListAnnouncementsQuerySchema.parse({ scope: "all" }).scope).toBe("all");
+      expect(ListAnnouncementsQuerySchema.safeParse({ scope: "other" }).success).toBe(false);
+    });
   });
 
   describe("ListAnnouncementsResponseSchema", () => {
-    it("validates response structure with items and nullable cursor", () => {
+    it("validates response structure with items, reach counts, authorRole, activeStudentCount and nullable cursor", () => {
       const res = ListAnnouncementsResponseSchema.safeParse({
         items: [
           {
@@ -87,10 +93,13 @@ describe("Announcements Schemas (Shared)", () => {
             body: "Welcome to our academy",
             publishedAt: new Date().toISOString(),
             createdBy: "018f2d5c-3f41-7b00-8000-000000000005",
+            authorRole: "teacher",
+            recipientCount: 12,
             createdAt: new Date().toISOString(),
           },
         ],
         nextCursor: null,
+        activeStudentCount: 12,
       });
 
       expect(res.success).toBe(true);

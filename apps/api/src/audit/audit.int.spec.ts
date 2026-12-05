@@ -114,4 +114,51 @@ describe("AuditService (integration)", () => {
       "immutable",
     );
   });
+
+  it("filters by category prefixes and returns each actor's tenant role (step 9.10b)", async () => {
+    const teacher = await raw.user.create({
+      data: { email: `actor-t-${randomUUID()}@example.com`, name: "Teacher One" },
+    });
+    const assistant = await raw.user.create({
+      data: { email: `actor-a-${randomUUID()}@example.com`, name: "Assistant One" },
+    });
+    await raw.membership.createMany({
+      data: [
+        { tenantId: a.id, userId: teacher.id, role: "teacher", status: "active" },
+        { tenantId: a.id, userId: assistant.id, role: "assistant", status: "active" },
+      ],
+    });
+
+    const cRow = await inTenant(a, () =>
+      audit.record({ action: "course.publish", actorUserId: teacher.id }),
+    );
+    const qRow = await inTenant(a, () =>
+      audit.record({ action: "quiz.publish", actorUserId: assistant.id }),
+    );
+    const sRow = await inTenant(a, () =>
+      audit.record({ action: "tenant.settings_update", actorUserId: teacher.id }),
+    );
+    const aRow = await inTenant(a, () =>
+      audit.record({ action: "auth.sign_in.failure" }),
+    );
+
+    const contentRes = await inTenant(a, () => audit.list({ category: "content", limit: 50 }));
+    expect(contentRes.items.some((i) => i.id === cRow.id && i.actorRole === "teacher")).toBe(true);
+    expect(contentRes.items.some((i) => i.id === qRow.id)).toBe(false);
+
+    const quizRes = await inTenant(a, () => audit.list({ category: "quiz", limit: 50 }));
+    expect(quizRes.items.some((i) => i.id === qRow.id && i.actorRole === "assistant")).toBe(true);
+    expect(quizRes.items.some((i) => i.id === cRow.id)).toBe(false);
+
+    const settingsRes = await inTenant(a, () => audit.list({ category: "settings", limit: 50 }));
+    expect(settingsRes.items.some((i) => i.id === sRow.id)).toBe(true);
+    expect(settingsRes.items.some((i) => i.id === aRow.id)).toBe(false);
+
+    const authRes = await inTenant(a, () => audit.list({ category: "auth", limit: 50 }));
+    const foundAuth = authRes.items.find((i) => i.id === aRow.id);
+    expect(foundAuth).toBeDefined();
+    expect(foundAuth?.actor).toBeNull();
+    expect(foundAuth?.actorRole).toBeNull();
+    expect(authRes.items.some((i) => i.id === cRow.id)).toBe(false);
+  });
 });

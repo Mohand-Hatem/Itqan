@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { changeRequest, clock, percentOf, releasedAverage, studentsPath } from "./students";
+import {
+  academySiteHost,
+  changeRequest,
+  clock,
+  generateStudentPassword,
+  passwordStrength,
+  percentOf,
+  releasedAverage,
+  studentsPath,
+} from "./students";
 
 describe("students (step 6.8b)", () => {
   it("builds the list path from the filter, the search and the cursor", () => {
@@ -41,5 +50,17 @@ describe("students (step 6.8b)", () => {
     expect(releasedAverage([{ score: 5, maxScore: 10, released: false }])).toBeNull();
     expect(clock(760)).toBe("12:40");
     expect(clock(3725)).toBe("1:02:05");
+  });
+
+  it("generates readable passwords, scores strength, and derives academy site host (step 10R.4)", () => {
+    const pw = generateStudentPassword();
+    expect(pw).toMatch(/^[A-Za-z]+-[A-Za-z]+-\d{2}$/);
+    expect(pw.length).toBeGreaterThanOrEqual(8);
+    expect(passwordStrength("")).toBe(0);
+    expect(passwordStrength("short")).toBe(1);
+    expect(passwordStrength("Student123")).toBe(2);
+    expect(passwordStrength("Tesla-Faraday-48")).toBe(3);
+    expect(academySiteHost("phys", "dashboard.itqan.example")).toBe("phys.itqan.example");
+    expect(academySiteHost("phys", "dashboard.localhost:8080")).toBe("phys.localhost:8080");
   });
 });

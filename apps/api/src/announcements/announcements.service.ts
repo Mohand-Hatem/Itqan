@@ -158,6 +158,9 @@ export class AnnouncementsService {
       }
     }
 
+    const authorRole =
+      actor.role === "teacher" || actor.role === "assistant" ? actor.role : null;
+
     return {
       id: row.id,
       tenantId: row.tenantId,
@@ -167,7 +170,9 @@ export class AnnouncementsService {
       publishedAt: row.publishedAt,
       createdBy: row.createdBy,
       authorName,
+      authorRole,
       courseTitle,
+      recipientCount: targetStudentUserIds.length,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };
@@ -205,10 +210,13 @@ export class AnnouncementsService {
           throw new ForbiddenException("You are not enrolled in this course");
         }
 
-        where = {
-          courseId: query.courseId,
-          course: { deletedAt: null },
-        };
+        where =
+          query.scope === "academy"
+            ? { id: { in: [] } }
+            : {
+                courseId: query.courseId,
+                course: { deletedAt: null },
+              };
       } else {
         // Default student feed: tenant-wide announcements + announcements for enrolled active courses
         const enrollments = await this.db.enrollment.findMany({
@@ -221,17 +229,34 @@ export class AnnouncementsService {
         });
         const enrolledCourseIds = enrollments.map((e) => e.courseId);
 
-        where = {
-          OR: [
-            { courseId: null },
-            { courseId: { in: enrolledCourseIds }, course: { deletedAt: null } },
-          ],
-        };
+        if (query.scope === "academy") {
+          where = { courseId: null };
+        } else if (query.scope === "course") {
+          where = { courseId: { in: enrolledCourseIds }, course: { deletedAt: null } };
+        } else {
+          where = {
+            OR: [
+              { courseId: null },
+              { courseId: { in: enrolledCourseIds }, course: { deletedAt: null } },
+            ],
+          };
+        }
       }
     } else {
       // Staff (teacher/assistant)
+      const conditions: Record<string, unknown>[] = [];
       if (query.courseId) {
-        where = { courseId: query.courseId };
+        conditions.push({ courseId: query.courseId });
+      }
+      if (query.scope === "academy") {
+        conditions.push({ courseId: null });
+      } else if (query.scope === "course") {
+        conditions.push({ courseId: { not: null } });
+      }
+      if (conditions.length === 1) {
+        where = conditions[0];
+      } else if (conditions.length > 1) {
+        where = { AND: conditions };
       }
     }
 
@@ -256,20 +281,67 @@ export class AnnouncementsService {
       }
     }
 
-    const items = await this.db.announcement.findMany({
-      where,
-      orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-      take: limit + 1,
-      include: {
-        author: { select: { name: true } },
-        course: { select: { title: true } },
-      },
-    });
+    const isStaff = actor.role !== "student";
+    const [items, activeStudentCount] = await Promise.all([
+      this.db.announcement.findMany({
+        where,
+        orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+        take: limit + 1,
+        include: {
+          author: { select: { name: true } },
+          course: { select: { title: true } },
+        },
+      }),
+      isStaff
+        ? this.db.membership.count({
+            where: { tenantId, role: "student", status: "active" },
+          })
+        : Promise.resolve(undefined),
+    ]);
 
     let nextCursor: string | null = null;
     if (items.length > limit) {
-      const nextItem = items.pop()!;
-      nextCursor = nextItem.id;
+      items.pop();
+      nextCursor = items[items.length - 1]!.id;
+    }
+
+    // Batch-load author staff roles and (for staff) historical recipient counts from audit logs.
+    const authorIds = Array.from(new Set(items.map((a) => a.createdBy)));
+    const itemIds = items.map((a) => a.id);
+    const [authorMemberships, auditRows] = await Promise.all([
+      authorIds.length > 0
+        ? this.db.membership.findMany({
+            where: { tenantId, userId: { in: authorIds } },
+            select: { userId: true, role: true },
+          })
+        : Promise.resolve([]),
+      isStaff && itemIds.length > 0
+        ? this.db.auditLog.findMany({
+            where: {
+              tenantId,
+              action: "announcement.create",
+              targetType: "announcement",
+              targetId: { in: itemIds },
+            },
+            select: { targetId: true, meta: true },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const roleByUserId = new Map<string, "teacher" | "assistant">();
+    for (const m of authorMemberships) {
+      if (m.role === "teacher" || m.role === "assistant") {
+        roleByUserId.set(m.userId, m.role);
+      }
+    }
+
+    const reachByAnnouncementId = new Map<string, number>();
+    for (const row of auditRows) {
+      if (!row.targetId) continue;
+      const meta = row.meta as Record<string, unknown> | null;
+      if (meta && typeof meta["recipientCount"] === "number") {
+        reachByAnnouncementId.set(row.targetId, meta["recipientCount"]);
+      }
     }
 
     return {
@@ -282,11 +354,14 @@ export class AnnouncementsService {
         publishedAt: a.publishedAt,
         createdBy: a.createdBy,
         authorName: a.author.name,
+        authorRole: roleByUserId.get(a.createdBy) ?? null,
         courseTitle: a.course?.title ?? null,
+        ...(isStaff ? { recipientCount: reachByAnnouncementId.get(a.id) ?? 0 } : {}),
         createdAt: a.createdAt,
         updatedAt: a.updatedAt,
       })),
       nextCursor,
+      ...(isStaff ? { activeStudentCount } : {}),
     };
   }
 }

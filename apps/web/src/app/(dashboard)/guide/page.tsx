@@ -1,8 +1,9 @@
+import { GuidePageView } from "@/components/guide/guide-page";
 import { pageTitle } from "@/components/shell/page-title";
 
-// Filled by its own step (docs/11-design.md §13); the shell gives it its title.
+// guide.html (docs/11-design.md §13, 11.2 part 1).
 export const generateMetadata = pageTitle("/guide");
 
 export default function GuidePage() {
-  return null;
+  return <GuidePageView />;
 }

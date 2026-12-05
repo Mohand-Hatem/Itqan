@@ -92,6 +92,10 @@ describe("POST /api/content-items", () => {
     expect(tree.map((n) => n.title)).toEqual(["Unit 1", "Unit 2"]);
     const lectureNode = tree[0]!.children[0]!.children[0]!;
     expect(lectureNode.children.map((n) => n.title)).toEqual(["Notes", "Recording"]);
+    expect(lectureNode.children[0]!.asset).toMatchObject({
+      uploadedBy: { name: s.teacher.user.name },
+    });
+    expect(typeof lectureNode.children[0]!.asset?.uploadedAt).toBe("string");
 
     const audit = await systemPrisma.auditLog.findFirst({ where: { targetId: folder.id } });
     expect(audit).toMatchObject({ action: "content.create", actorUserId: s.teacher.user.id });

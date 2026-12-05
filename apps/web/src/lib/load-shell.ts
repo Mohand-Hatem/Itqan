@@ -21,6 +21,13 @@ export const loadOpenRequests = async () => {
   return res?.status === 200 ? (res.body as { count: number }).count : undefined;
 };
 
+/** Unanswered lesson questions for the side nav badge (9.7b); undefined when the API doesn't answer. */
+export const loadOpenQuestions = async () => {
+  const h = await headers();
+  const res = await getFromApi("/comments/open-count", { host: h.get("host"), cookie: h.get("cookie") }).catch(() => null);
+  return res?.status === 200 ? (res.body as { count: number }).count : undefined;
+};
+
 /** Where to send someone the shell cannot show: /login with the reason (step 4.5). */
 export const signInPathNow = async () => {
   const { me, cookie } = await loadMe();

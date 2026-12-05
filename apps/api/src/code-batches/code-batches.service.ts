@@ -182,6 +182,11 @@ export class CodeBatchesService {
   async listCodes(batchId: string, query: CodeBatchCodesQueryInput) {
     const batch = await this.db.accessCodeBatch.findUnique({
       where: { id: batchId },
+      include: {
+        course: { select: { title: true } },
+        createdByUser: { select: { name: true } },
+        revokedByUser: { select: { name: true } },
+      },
     });
     if (!batch) {
       throw new NotFoundException({
@@ -200,34 +205,93 @@ export class CodeBatchesService {
       statusFilter = { revokedAt: { not: null } };
     }
 
-    const rows = await this.db.accessCode
-      .findMany({
-        where: {
-          batchId,
-          ...statusFilter,
-        },
-        cursor: query.cursor ? { id: query.cursor } : undefined,
-        skip: query.cursor ? 1 : 0,
-        orderBy: [{ serialNumber: "asc" }, { id: "asc" }],
-        take: query.limit + 1,
-        include: {
-          redeemedByUser: { select: { id: true, email: true, name: true } },
-        },
-      })
-      .catch((err) => {
-        if (err && typeof err === "object" && "code" in err && err.code === "P2025") {
-          throw new BadRequestException({
-            statusCode: 400,
-            reason: "INVALID_CURSOR",
-            message: "Cursor record not found.",
-          });
+    const rawQ = query.q?.trim() ?? "";
+    const normQ = rawQ.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let qFilter: Record<string, any> = {};
+    if (rawQ) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const or: any[] = [
+        { codePrefix: { startsWith: normQ.toUpperCase(), mode: "insensitive" } },
+        { redeemedByUser: { name: { contains: rawQ, mode: "insensitive" } } },
+        { redeemedByUser: { email: { contains: rawQ, mode: "insensitive" } } },
+      ];
+      if (/^\d+$/.test(normQ)) {
+        const serial = Number(normQ);
+        if (Number.isSafeInteger(serial) && serial > 0 && serial <= 2_147_483_647) {
+          or.push({ serialNumber: serial });
         }
-        throw err;
-      });
+      }
+      qFilter = { OR: or };
+    }
+
+    const where = {
+      batchId,
+      ...statusFilter,
+      ...qFilter,
+    };
+
+    const [rows, totalFiltered, redeemedCount, unredeemedCount, revokedCount] = await Promise.all([
+      this.db.accessCode
+        .findMany({
+          where,
+          cursor: query.cursor ? { id: query.cursor } : undefined,
+          skip: query.cursor ? 1 : 0,
+          orderBy: [{ serialNumber: "asc" }, { id: "asc" }],
+          take: query.limit + 1,
+          include: {
+            redeemedByUser: { select: { id: true, email: true, name: true } },
+          },
+        })
+        .catch((err) => {
+          if (err && typeof err === "object" && "code" in err && err.code === "P2025") {
+            throw new BadRequestException({
+              statusCode: 400,
+              reason: "INVALID_CURSOR",
+              message: "Cursor record not found.",
+            });
+          }
+          throw err;
+        }),
+      this.db.accessCode.count({ where }),
+      this.db.accessCode.count({ where: { batchId, redeemedAt: { not: null } } }),
+      this.db.accessCode.count({ where: { batchId, redeemedAt: null, revokedAt: null } }),
+      this.db.accessCode.count({ where: { batchId, revokedAt: { not: null } } }),
+    ]);
 
     const page = rows.slice(0, query.limit);
+    const redeemedUserIds = Array.from(
+      new Set(
+        page.map((c) => c.redeemedByUser?.id).filter((uid): uid is string => Boolean(uid)),
+      ),
+    );
+    const membershipByUserId = new Map<string, string>();
+    if (redeemedUserIds.length > 0) {
+      const mems = await this.db.membership.findMany({
+        where: { userId: { in: redeemedUserIds } },
+        select: { id: true, userId: true },
+      });
+      for (const m of mems) membershipByUserId.set(m.userId, m.id);
+    }
+
     return {
       batchId,
+      batch: {
+        id: batch.id,
+        name: batch.name,
+        courseId: batch.courseId,
+        courseTitle: batch.course.title,
+        codeCount: batch.codeCount,
+        redeemedCount,
+        unredeemedCount,
+        revokedCount,
+        isRevoked: Boolean(batch.revokedAt),
+        createdAt: batch.createdAt,
+        createdBy: batch.createdByUser ? { name: batch.createdByUser.name } : null,
+        revokedAt: batch.revokedAt,
+        revokedBy: batch.revokedByUser ? { name: batch.revokedByUser.name } : null,
+      },
+      totalFiltered,
       items: page.map((c) => ({
         id: c.id,
         serial: c.serialNumber,
@@ -237,6 +301,7 @@ export class CodeBatchesService {
         redeemedBy: c.redeemedByUser
           ? {
               id: c.redeemedByUser.id,
+              membershipId: membershipByUserId.get(c.redeemedByUser.id) ?? null,
               email: c.redeemedByUser.email,
               name: c.redeemedByUser.name,
             }

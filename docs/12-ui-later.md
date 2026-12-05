@@ -54,14 +54,14 @@ Built in Phase 11, in this order. "API from" is the Track A step the page uses.
 | 5.10b | Student devices page | 5.10a |
 | 6.2 | Course list and course form. Built (2026-12-03): `/courses`, and the header of `/courses/[id]`. | 6.1 |
 | 6.4 | `/join` page: register or accept, including accept with password for an account that cannot sign in yet (10R.6). Staff invitations open on the dashboard, student invitations on the teacher site. Shows the one-academy refusal (10S.3). Staff side built (2026-12-03): the dashboard `/join` and the Invitations tab of `/accounts`; the student side waits for the sites app (11.2 part 3). | 6.3, 10R.6, 10S.3 |
-| 6.6b | Register-with-code and redeem pages | 6.6a |
+| 6.6b | Access codes (staff side) + register-with-code and redeem pages (student side). Staff side built (2026-12-05): Access codes tab on `/accounts?tab=codes` (teacher-only batch generator with one-time CSV download, batches table with usage meter and revoke confirm dialog), `/codes/[id]` batch detail (4-stat summary, contextual notices, status tabs, serial/prefix/student search, student profile links, assistant read-only view), and joining-code links from `/students/[id]` to `/codes/[batchId]`. The student side (register with code & redeem in account) waits for the sites app (11.2 part 3). | 6.5, 6.6a |
 | 6.8b | Students list and detail. Built (2026-12-03): the Students tab of `/accounts` and `/students/[id]`. | 6.8a |
 | 6.8c | Student page: quiz results with rescue buttons, progress, History, the joining code. Built (2026-12-03). | 6.8b |
 | 6.10b | Assistant management page. Built (2026-12-03): the Staff tab of `/accounts`. | 6.10a |
 | 6.11b | Super admin tenant list and create tenant | 6.11a |
 | 6.12b | Super admin pause, suspend, soft delete | 6.12a |
 | 7.3 | Upload component with progress. Built (2026-12-03): the drop zone, upload rows in the tree, the upload side panel, and "Video" and "File" in "Add" on `/courses/[id]`. | 7.1, 7.2 |
-| — | Not planned yet: the review pages (`file-review.html`, `video-review.html`) and, with them, "Replace file" and the review links in the course tree's side panel. They need a step. | 7.6 |
+| 7.6 (staff) | File and video review pages (`file-review.html`, `video-review.html`), "Replace the file", and review links in the course tree's side panel. Built (2026-12-05) at `/courses/[id]/items/[itemId]` (pdfjs-dist PDF viewer, image viewer, DOCX/PPTX download-only card, custom `<video>` player with moving watermark, publish checklists, in-place file replacement, and `uploadedBy`/`uploadedAt` on `GET /courses/:id/tree`). | 7.6 |
 | 7.5 | Tree editor with drag and drop. Built (2026-12-03): the tree, "Add" (chapter, lecture, folder, quiz link), the side panel, "Move to…" and Deleted items on `/courses/[id]`. Video and file in "Add" and the drop zone came with 7.3. | 7.4 |
 | 7.7 | Student course page (tree and viewer) | 7.6 |
 | 7.8 | PDF viewer and download policy | 7.6 |
@@ -76,13 +76,13 @@ Built in Phase 11, in this order. "API from" is the Track A step the page uses.
 | 8.11 | Results pages for students and staff. Staff side built (2026-12-04): `/quizzes/[id]/results` (numbers, release panel, attempts with Help) and the list's Attempts column. The student side (their results and review) waits for the sites app (11.2 part 3). | 8.10 |
 | 9.3 | Bell and notifications page. Staff side built (2026-12-04): the bell menu, `/notifications` (inbox, live over SSE) and the staff notifications (requests, lesson questions, closed quizzes). The student bell waits for the sites app (11.2 part 3). | 9.1, 9.2 |
 | 9.4 | FCM web push and service worker | 9.1 |
-| 9.6b | Announcements | 9.6a |
-| 9.7b | Lesson Q&A | 9.7a |
+| 9.6b | Announcements. Staff side built (2026-12-05): `/announcements` (whole academy or one course composer, live 120-character phone preview, inline confirmation, paginated sent history with `All / Whole academy / One course` filter, reach counts and author avatars). The student side (reading announcements on teacher sites) waits for the sites app (11.2 part 3). | 9.6a |
+| 9.7b | Lesson Q&A. Staff side built (2026-12-05): `/questions` inbox across all courses and lessons (`No reply yet / Answered / Hidden / All`, course filter, search, breadcrumb to `/courses/[id]`, threaded replies with inline edit for own replies, hide/unhide with hider attribution from audit logs, inline delete confirmation, live side-nav badge and SSE refresh on `lesson_question`). The student side (asking and reading Q&A under lessons) waits for the sites app (11.2 part 3). | 9.7a |
 | 9.8b | Support requests. The staff side is built with 5.8b (2026-12-03); the student side (open a request, see the answer) waits for the sites app (11.2 part 3). | 9.8a |
-| 9.9b | Analytics overview | 9.9a |
-| 9.10b | Audit log page with filters | 9.10a |
+| 9.9b | Analytics overview. Built (2026-12-05): `/` home page with the 4 KPI cards (`GET /analytics/overview`), Courses table with status filter (`GET /courses`), RTL/LTR 7-day Student activity gauge, inline open device/sign-out requests with Approve/Reject (`GET /support-requests?status=open`), and last-6-quizzes participation dot chart with dynamic clean scale (`GET /quizzes`). | 9.9a |
+| 9.10b | Audit log page with filters. Built (2026-12-05): top Sections switch on `/notifications` (`?tab=log`, teacher only; blue info note for assistants) and the Activity log tab with Who (staff + Sign-in attempts), About (5 server-side categories), From/To date range, expandable details drawer, failed sign-in highlight, and cursor pagination. `GET /audit-logs` gained `category` and `actorRole`. | 9.10a |
 | 10R.3 | Change-password screen: shown on 403 `PASSWORD_CHANGE_REQUIRED` or when `GET /me` says `mustChangePassword`; posts to Better Auth `/change-password` (12+ characters for staff) | 10R.3 |
-| 10R.4 | "Create student" form for teachers and assistants (direct creation, courses, "ask to change password" on by default), and the direct-creation form on the assistant page | 10R.4 |
+| 10R.4 | "Create student" form for teachers and assistants (direct creation, courses, "ask to change password" on by default), and the direct-creation form on the assistant page. Built (2026-12-05): `/students/new` (3 sections without guardian consent per ADR-017, password generator & strength meter, live summary, 409 conflict banners, one-time credentials screen linking to `/students/[id]`); the assistant direct-creation form was already built in 6.10b. | 10R.4 |
 | 10R.5 | Super admin tenant staff page: members list with filters, add (direct, link or invite), change role, suspend, remove, with the `LAST_TEACHER` message; tenant list and detail show all teachers and counts; set-password action on a user | 10R.3, 10R.5, 10R.6 |
 | 10R.6 | Invitation form with a role choice (teacher only: assistant or student) | 10R.6 |
 | 10S.7 | Audience label (school or college) on the super admin's create and edit tenant forms | 10S.7 |

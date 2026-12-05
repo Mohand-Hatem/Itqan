@@ -570,4 +570,86 @@ describe("Announcements API (Integration)", () => {
       }
     });
   });
+
+  describe("staff metadata and scope filter (step 9.6b)", () => {
+    it("returns recipientCount and authorRole on create and list for staff, and omits staff counts for students", async () => {
+      const createdRes = await http.send(
+        tenantHostA,
+        "POST",
+        "/api/announcements",
+        {
+          title: "Reach Check Course 1",
+          body: "Only Course 1 students get this.",
+          courseId: course1Id,
+        },
+        { cookie: teacherA.cookie },
+      );
+      expect(createdRes.status).toBe(201);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const created = createdRes.body as any;
+      expect(created.recipientCount).toBe(2); // student1 + student3
+      expect(created.authorRole).toBe("teacher");
+
+      // Staff list includes activeStudentCount, recipientCount and authorRole
+      const staffListRes = await http.send(
+        tenantHostA,
+        "GET",
+        "/api/announcements?limit=5",
+        undefined,
+        { cookie: teacherA.cookie },
+      );
+      expect(staffListRes.status).toBe(200);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const staffList = staffListRes.body as any;
+      expect(staffList.activeStudentCount).toBe(3); // student1, student2, student3
+      const match = staffList.items.find((i: { id: string }) => i.id === created.id);
+      expect(match).toBeDefined();
+      expect(match.recipientCount).toBe(2);
+      expect(match.authorRole).toBe("teacher");
+
+      // Student list omits activeStudentCount and recipientCount
+      const studentListRes = await http.send(
+        tenantHostA,
+        "GET",
+        "/api/announcements?limit=5",
+        undefined,
+        { cookie: student1.cookie },
+      );
+      expect(studentListRes.status).toBe(200);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const studentList = studentListRes.body as any;
+      expect(studentList.activeStudentCount).toBeUndefined();
+      for (const item of studentList.items) {
+        expect(item.recipientCount).toBeUndefined();
+      }
+    });
+
+    it("filters announcements by scope=academy and scope=course", async () => {
+      const academyRes = await http.send(
+        tenantHostA,
+        "GET",
+        "/api/announcements?scope=academy&limit=50",
+        undefined,
+        { cookie: teacherA.cookie },
+      );
+      expect(academyRes.status).toBe(200);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const academyItems = (academyRes.body as any).items as Array<{ courseId: string | null }>;
+      expect(academyItems.length).toBeGreaterThan(0);
+      expect(academyItems.every((i) => i.courseId === null)).toBe(true);
+
+      const courseRes = await http.send(
+        tenantHostA,
+        "GET",
+        "/api/announcements?scope=course&limit=50",
+        undefined,
+        { cookie: teacherA.cookie },
+      );
+      expect(courseRes.status).toBe(200);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const courseItems = (courseRes.body as any).items as Array<{ courseId: string | null }>;
+      expect(courseItems.length).toBeGreaterThan(0);
+      expect(courseItems.every((i) => i.courseId !== null)).toBe(true);
+    });
+  });
 });

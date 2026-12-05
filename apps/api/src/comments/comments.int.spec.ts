@@ -577,4 +577,302 @@ describe("Lesson Q&A Comments API (Integration)", () => {
       expect((staffList.body as any).items.some((c: { id: string }) => c.id === commentToModerateId)).toBe(false);
     });
   });
+
+  describe("staff Q&A inbox, open-count, notifications, and thread delete (step 9.7b)", () => {
+    let chapterId: string;
+    let nestedLessonId: string;
+    let qOpenId: string;
+    let qAnsweredId: string;
+    let qHiddenId: string;
+    let qToDeleteId: string;
+    let qToDeleteReplyId: string;
+    let teacherB: { userId: string; email: string; cookie: string };
+
+    beforeAll(async () => {
+      // Nested chapter -> lecture in Course 1 to verify breadcrumb paths
+      const ch = await systemPrisma.contentItem.create({
+        data: {
+          tenantId: tenantIdA,
+          courseId: course1Id,
+          kind: "chapter",
+          title: "Chapter 1: Foundations",
+          publishedAt: new Date(),
+          sortOrder: 1,
+          depth: 0,
+        },
+      });
+      chapterId = ch.id;
+
+      const lec = await systemPrisma.contentItem.create({
+        data: {
+          tenantId: tenantIdA,
+          courseId: course1Id,
+          parentId: chapterId,
+          kind: "lecture",
+          title: "Lecture 2: Noon Sakinah",
+          publishedAt: new Date(),
+          sortOrder: 0,
+          depth: 1,
+        },
+      });
+      nestedLessonId = lec.id;
+
+      teacherB = await createAuthenticatedTeacher({
+        name: "Teacher B",
+        tenantId: tenantIdB,
+        tenantHost: tenantHostB,
+      });
+
+      // 1. Open question on nested lesson in Course 1
+      const rOpen = await http.send(
+        tenantHostA,
+        "POST",
+        `/api/content-items/${nestedLessonId}/comments`,
+        { body: "UniqueSearchNeedle: how long is Ikhfa?" },
+        { cookie: enrolledStudent.cookie },
+      );
+      expect(rOpen.status).toBe(201);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      qOpenId = (rOpen.body as any).id;
+
+      // 2. Question in Course 2 (posted by teacher or via student? Enroll student in Course 2 first)
+      await systemPrisma.enrollment.create({
+        data: {
+          tenantId: tenantIdA,
+          courseId: course2Id,
+          membershipId: enrolledStudent.membershipId,
+          source: "manual",
+          grantedBy: teacherA.userId,
+          status: "active",
+        },
+      });
+      const rAns = await http.send(
+        tenantHostA,
+        "POST",
+        `/api/content-items/${lesson2Id}/comments`,
+        { body: "What are the pillars of Wudu?" },
+        { cookie: enrolledStudent.cookie },
+      );
+      expect(rAns.status).toBe(201);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      qAnsweredId = (rAns.body as any).id;
+
+      // Teacher replies to qAnsweredId -> moves to answered and notifies student
+      const rReply = await http.send(
+        tenantHostA,
+        "POST",
+        `/api/content-items/${lesson2Id}/comments`,
+        { body: "Washing the face, arms, wiping the head, and washing the feet.", parentId: qAnsweredId },
+        { cookie: teacherA.cookie },
+      );
+      expect(rReply.status).toBe(201);
+
+      // 3. Hidden question
+      const rHid = await http.send(
+        tenantHostA,
+        "POST",
+        `/api/content-items/${lesson1Id}/comments`,
+        { body: "Off-topic spam message" },
+        { cookie: enrolledStudent.cookie },
+      );
+      expect(rHid.status).toBe(201);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      qHiddenId = (rHid.body as any).id;
+      const hideRes = await http.send(
+        tenantHostA,
+        "PATCH",
+        `/api/comments/${qHiddenId}`,
+        { hidden: true },
+        { cookie: teacherA.cookie },
+      );
+      expect(hideRes.status).toBe(200);
+
+      // 4. Question + reply to test cascade soft-delete
+      const rDel = await http.send(
+        tenantHostA,
+        "POST",
+        `/api/content-items/${lesson1Id}/comments`,
+        { body: "Question that will be deleted with its reply" },
+        { cookie: enrolledStudent.cookie },
+      );
+      expect(rDel.status).toBe(201);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      qToDeleteId = (rDel.body as any).id;
+
+      const rDelReply = await http.send(
+        tenantHostA,
+        "POST",
+        `/api/content-items/${lesson1Id}/comments`,
+        { body: "Reply that should vanish with parent", parentId: qToDeleteId },
+        { cookie: teacherA.cookie },
+      );
+      expect(rDelReply.status).toBe(201);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      qToDeleteReplyId = (rDelReply.body as any).id;
+    });
+
+    it("notifies the student with lesson_reply when staff replies to their question", async () => {
+      const notes = await systemPrisma.notification.findMany({
+        where: {
+          tenantId: tenantIdA,
+          userId: enrolledStudent.userId,
+          type: "lesson_reply",
+        },
+        orderBy: { createdAt: "desc" },
+      });
+      const note = notes.find(
+        (n) => (n.data as Record<string, unknown> | null)?.parentId === qAnsweredId,
+      );
+      expect(note).toBeDefined();
+      expect(note?.title).toBe("Lesson 2: Intro to Fiqh");
+      const data = note?.data as Record<string, unknown>;
+      expect(data.parentId).toBe(qAnsweredId);
+      expect(data.contentItemId).toBe(lesson2Id);
+      expect(data.courseId).toBe(course2Id);
+      expect(data.staffName).toBe("Teacher Omar");
+    });
+
+    it("lists open, answered, hidden, and all threads with breadcrumb path, replies, and hider attribution", async () => {
+      // Open filter
+      const openRes = await http.send(tenantHostA, "GET", "/api/comments?status=open", undefined, {
+        cookie: teacherA.cookie,
+      });
+      expect(openRes.status).toBe(200);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const openBody = openRes.body as any;
+      expect(openBody.hasAny).toBe(true);
+      expect(openBody.openCount).toBe(1);
+      expect(openBody.items.map((i: { id: string }) => i.id)).toEqual([qOpenId]);
+      expect(openBody.items[0].path).toEqual([
+        "Course 1 Tajweed",
+        "Chapter 1: Foundations",
+        "Lecture 2: Noon Sakinah",
+      ]);
+      expect(openBody.items[0].status).toBe("open");
+
+      // Answered filter + courseId filter
+      const ansRes = await http.send(
+        tenantHostA,
+        "GET",
+        `/api/comments?status=answered&courseId=${course2Id}`,
+        undefined,
+        { cookie: teacherA.cookie },
+      );
+      expect(ansRes.status).toBe(200);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const ansBody = ansRes.body as any;
+      expect(ansBody.items.map((i: { id: string }) => i.id)).toEqual([qAnsweredId]);
+      expect(ansBody.items[0].status).toBe("answered");
+      expect(ansBody.items[0].replies.length).toBe(1);
+      expect(ansBody.items[0].replies[0].author.role).toBe("teacher");
+
+      // Hidden filter with hider attribution from audit log
+      const hidRes = await http.send(tenantHostA, "GET", "/api/comments?status=hidden", undefined, {
+        cookie: teacherA.cookie,
+      });
+      expect(hidRes.status).toBe(200);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const hidBody = hidRes.body as any;
+      expect(hidBody.items.map((i: { id: string }) => i.id)).toEqual([qHiddenId]);
+      expect(hidBody.items[0].status).toBe("hidden");
+      expect(hidBody.items[0].hiddenBy).toEqual({ name: "Teacher Omar" });
+
+      // Search by word and by student name
+      const qWord = await http.send(
+        tenantHostA,
+        "GET",
+        "/api/comments?status=all&q=UniqueSearchNeedle",
+        undefined,
+        { cookie: teacherA.cookie },
+      );
+      expect(qWord.status).toBe(200);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((qWord.body as any).items.map((i: { id: string }) => i.id)).toEqual([qOpenId]);
+
+      // Cursor pagination without skipping an item
+      const page1 = await http.send(
+        tenantHostA,
+        "GET",
+        "/api/comments?status=all&limit=2",
+        undefined,
+        { cookie: teacherA.cookie },
+      );
+      expect(page1.status).toBe(200);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const p1 = page1.body as any;
+      expect(p1.items.length).toBe(2);
+      expect(p1.nextCursor).toBe(p1.items[1].id);
+
+      const page2 = await http.send(
+        tenantHostA,
+        "GET",
+        `/api/comments?status=all&limit=2&cursor=${p1.nextCursor}`,
+        undefined,
+        { cookie: teacherA.cookie },
+      );
+      expect(page2.status).toBe(200);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const p2 = page2.body as any;
+      expect(p2.items.length).toBeGreaterThanOrEqual(2);
+      const p1Ids = new Set(p1.items.map((i: { id: string }) => i.id));
+      for (const item of p2.items) {
+        expect(p1Ids.has(item.id)).toBe(false);
+      }
+    });
+
+    it("returns open-count for staff only and isolates tenants", async () => {
+      const countA = await http.send(tenantHostA, "GET", "/api/comments/open-count", undefined, {
+        cookie: teacherA.cookie,
+      });
+      expect(countA.status).toBe(200);
+      expect(countA.body).toEqual({ count: 1 });
+
+      // Student gets 403 on both staff inbox routes
+      const studentInbox = await http.send(tenantHostA, "GET", "/api/comments", undefined, {
+        cookie: enrolledStudent.cookie,
+      });
+      expect(studentInbox.status).toBe(403);
+      const studentCount = await http.send(
+        tenantHostA,
+        "GET",
+        "/api/comments/open-count",
+        undefined,
+        { cookie: enrolledStudent.cookie },
+      );
+      expect(studentCount.status).toBe(403);
+
+      // Tenant B teacher sees 0 questions and hasAny=false
+      const countB = await http.send(tenantHostB, "GET", "/api/comments/open-count", undefined, {
+        cookie: teacherB.cookie,
+      });
+      expect(countB.status).toBe(200);
+      expect(countB.body).toEqual({ count: 0 });
+
+      const listB = await http.send(tenantHostB, "GET", "/api/comments?status=all", undefined, {
+        cookie: teacherB.cookie,
+      });
+      expect(listB.status).toBe(200);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((listB.body as any).items).toEqual([]);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((listB.body as any).hasAny).toBe(false);
+    });
+
+    it("soft-deletes replies when a parent question is deleted", async () => {
+      const delRes = await http.send(
+        tenantHostA,
+        "DELETE",
+        `/api/comments/${qToDeleteId}`,
+        undefined,
+        { cookie: teacherA.cookie },
+      );
+      expect(delRes.status).toBe(200);
+
+      const replyRow = await systemPrisma.comment.findUnique({
+        where: { id: qToDeleteReplyId },
+        select: { deletedAt: true },
+      });
+      expect(replyRow?.deletedAt).not.toBeNull();
+    });
+  });
 });

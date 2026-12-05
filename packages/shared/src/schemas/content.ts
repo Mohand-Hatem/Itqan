@@ -94,6 +94,8 @@ export type ContentTreeNode = ContentItemResponse & {
     size: number;
     status: "pending" | "ready" | "failed";
     downloadPolicy: "view_only" | "downloadable";
+    uploadedAt: string;
+    uploadedBy: { name: string } | null;
   } | null;
   quiz: { title: string } | null;
   children: ContentTreeNode[];

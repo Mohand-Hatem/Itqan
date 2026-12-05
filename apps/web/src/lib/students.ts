@@ -1,7 +1,10 @@
 "use client";
 
+import type { ProvisionResult, StudentCreateInput } from "@itqan/shared";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ANALYTICS_KEY } from "./analytics";
 import { fetchApi, type Method } from "./browser-api";
+import { COURSES_KEY } from "./courses";
 import { REQUESTS_KEY } from "./requests";
 
 // The Students tab of /accounts and /students/[id] (step 6.8b): GET /api/students, the detail, and
@@ -218,4 +221,57 @@ export function useStudentChange(membershipId: string) {
         client.invalidateQueries({ queryKey: REQUESTS_KEY }),
       ]),
   });
+}
+
+/** Direct student creation (step 10R.4): POST /api/students. */
+export function useCreateStudent() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: StudentCreateInput) => fetchApi<ProvisionResult>("/students", input),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: STUDENTS_KEY }),
+        client.invalidateQueries({ queryKey: COURSES_KEY }),
+        client.invalidateQueries({ queryKey: ANALYTICS_KEY }),
+      ]),
+  });
+}
+
+const PASSWORD_WORDS = [
+  "Tesla",
+  "Volt",
+  "Ohm",
+  "Ampere",
+  "Faraday",
+  "Newton",
+  "Joule",
+  "Watt",
+  "Henry",
+  "Kelvin",
+] as const;
+
+/** Readable student password (create-student.html): Word-Word-NN using Web Crypto. */
+export function generateStudentPassword(): string {
+  const buf = new Uint32Array(3);
+  crypto.getRandomValues(buf);
+  const w1 = PASSWORD_WORDS[buf[0]! % PASSWORD_WORDS.length]!;
+  const w2 = PASSWORD_WORDS[buf[1]! % PASSWORD_WORDS.length]!;
+  const num = 10 + (buf[2]! % 90);
+  return `${w1}-${w2}-${num}`;
+}
+
+/** 0 (empty), 1 (weak/min), 2 (medium), 3 (strong) matching create-student.html's 3-bar meter. */
+export function passwordStrength(value: string): 0 | 1 | 2 | 3 {
+  if (!value) return 0;
+  let level: 1 | 2 | 3 = 1;
+  if (value.length >= 10 && /\d/.test(value) && /[A-Za-z]/.test(value)) level = 2;
+  if (value.length >= 14 && /[^A-Za-z0-9]/.test(value)) level = 3;
+  return level;
+}
+
+/** Derives the academy's fallback site host from the current dashboard host (`dashboard.<root>` -> `<slug>.<root>`). */
+export function academySiteHost(slug: string, dashboardHost: string): string {
+  const clean = dashboardHost.trim().toLowerCase();
+  const root = clean.startsWith("dashboard.") ? clean.slice("dashboard.".length) : clean;
+  return root ? `${slug}.${root}` : slug;
 }

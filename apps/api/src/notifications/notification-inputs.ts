@@ -117,6 +117,31 @@ export const lessonQuestionNotification = (
   },
 });
 
+/** Staff replied to a student's question under a lesson (in-app + SSE, no email). */
+export const lessonReplyNotification = (
+  userId: string,
+  reply: { id: string; parentId: string; body: string },
+  lesson: { id: string; courseId: string; title: string },
+  staffName: string,
+): CreateNotificationInput => ({
+  userId,
+  type: "lesson_reply",
+  title: lesson.title,
+  body: "Staff replied to your question.",
+  data: {
+    commentId: reply.id,
+    parentId: reply.parentId,
+    contentItemId: lesson.id,
+    courseId: lesson.courseId,
+    lessonTitle: lesson.title,
+    staffName,
+    excerpt:
+      reply.body.length > EXCERPT_LENGTH
+        ? `${reply.body.slice(0, EXCERPT_LENGTH)}…`
+        : reply.body,
+  },
+});
+
 /** A manual-release quiz closed and its grades wait for staff. */
 export const quizClosedNotification = (
   quiz: { id: string; title: string },

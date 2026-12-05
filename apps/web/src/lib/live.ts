@@ -2,6 +2,8 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { ANALYTICS_KEY } from "./analytics";
+import { LESSON_QUESTIONS_KEY } from "./lesson-questions";
 import { NOTES_KEY } from "./notifications";
 import { REQUESTS_KEY } from "./requests";
 
@@ -9,7 +11,9 @@ import { REQUESTS_KEY } from "./requests";
 
 /** The queries a `notification.created` event makes stale. */
 export function refreshFor(note: { type?: string } | null): (readonly string[])[] {
-  return note?.type === "device_request_opened" ? [NOTES_KEY, REQUESTS_KEY] : [NOTES_KEY];
+  if (note?.type === "device_request_opened") return [NOTES_KEY, REQUESTS_KEY, ANALYTICS_KEY];
+  if (note?.type === "lesson_question") return [NOTES_KEY, LESSON_QUESTIONS_KEY];
+  return [NOTES_KEY];
 }
 
 export function useLiveEvents() {

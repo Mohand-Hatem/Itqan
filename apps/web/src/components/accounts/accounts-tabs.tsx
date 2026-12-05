@@ -4,6 +4,7 @@ import { Bell, Info, Lock, UserRoundCog, UsersRound } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { CodesTab } from "@/components/codes/codes-tab";
 import { InvitesTab } from "@/components/invitations/invites-tab";
 import type { InviteRole } from "@/lib/invitations";
 import { useShellData } from "@/components/shell/shell-context";
@@ -15,7 +16,7 @@ export type AccountTab = "students" | "staff" | "invites" | "codes";
 
 /**
  * accounts.html: Students, Staff (teacher only), Invitations and Access codes, kept in `?tab=` so a
- * link opens the right one. Students (6.8b), Staff (6.10b) and Invitations (6.4) are built; codes come with 6.6b.
+ * link opens the right one.
  */
 export function AccountsTabs({ tab }: { tab: AccountTab }) {
   const t = useTranslations("accounts");
@@ -77,6 +78,7 @@ export function AccountsTabs({ tab }: { tab: AccountTab }) {
       )}
       {shown === "staff" && <StaffTab onInvite={() => openInvite("assistant")} />}
       {shown === "invites" && <InvitesTab startOpen={invite !== null} startRole={invite ?? "student"} />}
+      {shown === "codes" && <CodesTab />}
     </>
   );
 }

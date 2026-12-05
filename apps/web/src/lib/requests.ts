@@ -1,6 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ANALYTICS_KEY } from "./analytics";
 import { fetchApi } from "./browser-api";
 
 // The requests page (step 5.8b): GET /api/support-requests, its open count, and the decisions.
@@ -72,6 +73,9 @@ export function useDecide() {
   return useMutation({
     mutationFn: ({ id, verdict, response }: { id: string; verdict: Verdict; response?: string }) =>
       fetchApi(`/support-requests/${id}/${verdict}`, verdict === "close" ? { response } : {}),
-    onSettled: () => client.invalidateQueries({ queryKey: REQUESTS_KEY }),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: REQUESTS_KEY });
+      void client.invalidateQueries({ queryKey: ANALYTICS_KEY });
+    },
   });
 }

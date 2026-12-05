@@ -64,6 +64,9 @@ import {
   ListAnnouncementsResponseSchema,
   ListCommentsQuerySchema,
   ListCommentsResponseSchema,
+  ListStaffQuestionsQuerySchema,
+  ListStaffQuestionsResponseSchema,
+  OpenQuestionsCountResponseSchema,
   ListNotificationsQuerySchema,
   ListNotificationsResponseSchema,
   MarkNotificationsReadResponseSchema,
@@ -604,6 +607,8 @@ export const operations: Record<string, OperationDoc> = {
     id: "listBatchCodes",
     tag: "Access Codes",
     summary: "List a batch's codes (prefix and status only)",
+    description:
+      "Returns the batch summary, status counts, totalFiltered, and paginated codes. Supports status filter and `q` search (serial number, 4-char prefix, or student name/email).",
     query: CodeBatchCodesQuerySchema,
     errors: { 404: ["BATCH_NOT_FOUND"] },
   },
@@ -720,7 +725,7 @@ export const operations: Record<string, OperationDoc> = {
     summary: "Get a course's content tree",
     rules: [
       "Staff: the live tree; `?deleted=true` lists restorable items.",
-      "Staff tree nodes carry `asset` (name, type, size, status, downloadPolicy) and `quiz` (title), or null.",
+      "Staff tree nodes carry `asset` (name, type, size, status, downloadPolicy, uploadedAt, uploadedBy) and `quiz` (title), or null.",
       "Students: enrolled, course published; published items under published parents only.",
     ],
     query: ContentTreeQuerySchema,
@@ -1130,6 +1135,21 @@ export const operations: Record<string, OperationDoc> = {
     query: ListCommentsQuerySchema,
     response: ListCommentsResponseSchema,
   },
+  CommentsController_listStaff: {
+    id: "listStaffQuestions",
+    tag: "Progress & Lesson Q&A",
+    summary: "List students' lesson questions across the academy (staff inbox)",
+    description:
+      "Newest first, with breadcrumb paths, active replies, hider attribution from audit logs, open count, and filter by status (open, answered, hidden, all), course, or search query.",
+    query: ListStaffQuestionsQuerySchema,
+    response: ListStaffQuestionsResponseSchema,
+  },
+  CommentsController_openCount: {
+    id: "openQuestionsCount",
+    tag: "Progress & Lesson Q&A",
+    summary: "Count unanswered, unhidden lesson questions across the academy",
+    response: OpenQuestionsCountResponseSchema,
+  },
   CommentsController_update: {
     id: "updateComment",
     tag: "Progress & Lesson Q&A",
@@ -1182,7 +1202,8 @@ export const operations: Record<string, OperationDoc> = {
     id: "listAnnouncements",
     tag: "Notifications & Announcements",
     summary: "List announcements",
-    description: "Students see the academy-wide ones and those of their courses.",
+    description:
+      "Students see the academy-wide ones and those of their courses. Supports `scope=all|academy|course` (9.6b); staff responses include `recipientCount` per item, `authorRole`, and `activeStudentCount`.",
     query: ListAnnouncementsQuerySchema,
     response: ListAnnouncementsResponseSchema,
   },
@@ -1212,7 +1233,8 @@ export const operations: Record<string, OperationDoc> = {
     id: "listAuditLogs",
     tag: "Academy Settings & Insights",
     summary: "List audit log entries",
-    description: "Filter by actor, action and date. The super admin also sees platform entries.",
+    description:
+      "Filter by actor, action, category (content, quiz, people, access, settings, auth) and date. Returns each actor's academy role for avatars.",
     query: AuditLogListQuerySchema,
     response: AuditLogListResponseSchema,
   },

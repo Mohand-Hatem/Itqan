@@ -54,7 +54,7 @@ export function SideContent({ data, counts, onNavigate }: { data: ShellData; cou
 
   return (
     <>
-      <Link href="/" onClick={onNavigate} className={cn("flex min-h-11 items-center gap-3 overflow-hidden px-1.5 text-paper no-underline", onInk)}>
+      <Link href="/" onClick={onNavigate} className={cn("flex min-h-11 shrink-0 items-center gap-3 overflow-hidden px-1.5 text-paper no-underline", onInk)}>
         {data.academy.logoUrl ? (
           // A plain img: the academy's logo is a public R2 URL of any size.
           <img src={data.academy.logoUrl} alt="" className="size-11 shrink-0 rounded-[13px] bg-paper object-cover" />
@@ -74,7 +74,7 @@ export function SideContent({ data, counts, onNavigate }: { data: ShellData; cou
         aria-current={current === NEW_STUDENT.href ? "page" : undefined}
         onClick={onNavigate}
         className={cn(
-          "flex min-h-14 items-center gap-3 overflow-hidden rounded-full bg-paper py-1.5 ps-1.5 pe-[18px] text-[15.5px] font-semibold whitespace-nowrap text-ink no-underline transition-[background-color,transform] duration-200 ease-brand hover:bg-sun-tint active:scale-[.98] aria-[current=page]:bg-sun",
+          "flex min-h-14 shrink-0 items-center gap-3 overflow-hidden rounded-full bg-paper py-1.5 ps-1.5 pe-[18px] text-[15.5px] font-semibold whitespace-nowrap text-ink no-underline transition-[background-color,transform] duration-200 ease-brand hover:bg-sun-tint active:scale-[.98] aria-[current=page]:bg-sun",
           "desk:group-data-[collapsed=true]/app:bg-transparent",
           onInk,
         )}
@@ -85,7 +85,7 @@ export function SideContent({ data, counts, onNavigate }: { data: ShellData; cou
         <span className={fade}>{tAll(NEW_STUDENT.labelKey)}</span>
       </Link>
 
-      <nav aria-label={t("sections")}>
+      <nav aria-label={t("sections")} className="shrink-0">
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-1">
           {NAV.map((item) => (
             <li key={item.href}>
@@ -95,7 +95,7 @@ export function SideContent({ data, counts, onNavigate }: { data: ShellData; cou
         </ul>
       </nav>
 
-      <div className="mt-auto grid grid-cols-[minmax(0,1fr)] gap-1 border-t border-[rgba(255,253,248,.12)] pt-3.5">
+      <div className="mt-auto grid shrink-0 grid-cols-[minmax(0,1fr)] gap-1 border-t border-[rgba(255,253,248,.12)] pt-3.5">
         <NavLink item={NAV_FOOT} current={current === NAV_FOOT.href} onNavigate={onNavigate} />
         <button type="button" title={t("nav.signOut")} onClick={signOut} className={cn(link, "w-full text-start")}>
           <LogOut aria-hidden />

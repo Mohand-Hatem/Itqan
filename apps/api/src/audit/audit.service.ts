@@ -1,6 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { getRequestContext, type ScopedPrismaClient } from "@itqan/database";
-import type { AuditLogListQueryDto, AuditLogListResponseDto } from "@itqan/shared";
+import {
+  AUDIT_CATEGORY_PREFIXES,
+  type AuditLogListQueryDto,
+  type AuditLogListResponseDto,
+} from "@itqan/shared";
 import { SCOPED_PRISMA } from "../database/database.module.js";
 import { redact } from "./redact.js";
 
@@ -57,19 +61,27 @@ export class AuditService {
    */
   async list(query: AuditLogListQueryDto = { limit: 50 }): Promise<AuditLogListResponseDto> {
     const limit = Math.min(Math.max(query.limit ?? 50, 1), 100);
+    const categoryPrefixes = query.category ? AUDIT_CATEGORY_PREFIXES[query.category] : undefined;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const and: any[] = [];
+    if (query.actorUserId) and.push({ actorUserId: query.actorUserId });
+    if (query.action) and.push({ action: query.action });
+    if (categoryPrefixes) {
+      and.push({
+        OR: categoryPrefixes.map((prefix) => ({ action: { startsWith: prefix } })),
+      });
+    }
+    if (query.from || query.to) {
+      and.push({
+        createdAt: {
+          ...(query.from ? { gte: query.from } : {}),
+          ...(query.to ? { lte: query.to } : {}),
+        },
+      });
+    }
+
     const rows = await this.db.auditLog.findMany({
-      where: {
-        ...(query.actorUserId ? { actorUserId: query.actorUserId } : {}),
-        ...(query.action ? { action: query.action } : {}),
-        ...(query.from || query.to
-          ? {
-              createdAt: {
-                ...(query.from ? { gte: query.from } : {}),
-                ...(query.to ? { lte: query.to } : {}),
-              },
-            }
-          : {}),
-      },
+      where: and.length > 0 ? { AND: and } : {},
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
@@ -94,11 +106,28 @@ export class AuditService {
     });
 
     const page = rows.slice(0, limit);
+    const actorIds = Array.from(
+      new Set(page.map((r) => r.actorUser?.id).filter((id): id is string => Boolean(id))),
+    );
+    const roleByUserId = new Map<string, "teacher" | "assistant" | "student">();
+    if (actorIds.length > 0) {
+      const memberships = await this.db.membership.findMany({
+        where: { userId: { in: actorIds } },
+        select: { userId: true, role: true },
+      });
+      for (const m of memberships) {
+        if (m.role === "teacher" || m.role === "assistant" || m.role === "student") {
+          roleByUserId.set(m.userId, m.role);
+        }
+      }
+    }
+
     return {
       items: page.map(({ actorUser, ...r }) => ({
         ...r,
         meta: (r.meta ?? {}) as Record<string, unknown>,
         actor: actorUser,
+        actorRole: actorUser ? (roleByUserId.get(actorUser.id) ?? null) : null,
       })),
       nextCursor: rows.length > limit ? page.at(-1)!.id : null,
     };

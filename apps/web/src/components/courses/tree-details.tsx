@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Eye, ListTree, Plus, Trash2 } from "lucide-react";
+import { Download, Eye, ListTree, Play, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import { findNode, isContainer, moveTargets, type TreeNode, useContentChange } from "@/lib/content";
+import { isDownloadOnlyMime } from "@/lib/review";
+import { ReplaceFileButton } from "./replace-file-button";
 import { AddMenu, FileChip, KindIcon, useContentToast, useMetaLine } from "./tree-parts";
 
 const block = "grid gap-2 border-t border-line pt-3.5";
@@ -184,13 +186,20 @@ function TitleField({ courseId, node, fresh }: { courseId: string; node: TreeNod
   );
 }
 
-/** The file a file or video item holds, and (files only) whether students may download it. */
+/** The file a file or video item holds, review link, replace-file control, and (files only) download policy. */
 function FileBlock({ courseId, node }: { courseId: string; node: TreeNode }) {
   const t = useTranslations("content.details");
   const meta = useMetaLine();
   const change = useContentChange(courseId);
   const toast = useContentToast();
   const asset = node.asset!;
+  const isVideo = node.kind === "video";
+  const downloadOnly = !isVideo && isDownloadOnlyMime(asset.type);
+  const effectivePolicy = downloadOnly ? "downloadable" : asset.downloadPolicy;
+  const reviewLabel = isVideo
+    ? t(node.publishedAt ? "reviewVideoPublished" : "reviewVideo")
+    : t(node.publishedAt ? "reviewFilePublished" : "reviewFile");
+
   return (
     <>
       <div className={block}>
@@ -203,14 +212,24 @@ function FileBlock({ courseId, node }: { courseId: string; node: TreeNode }) {
           </div>
           {asset.status === "ready" ? <Badge variant="ok">{t("ready")}</Badge> : <FileChip node={node} />}
         </div>
+        <div className="grid gap-2 pt-1">
+          <Button asChild size="sm" className="min-h-11 w-full text-[15px]">
+            <Link href={`/courses/${courseId}/items/${node.id}`}>
+              {isVideo ? <Play aria-hidden /> : <Eye aria-hidden />}
+              {reviewLabel}
+            </Link>
+          </Button>
+          <ReplaceFileButton courseId={courseId} itemId={node.id} kind={isVideo ? "video" : "file"} />
+        </div>
       </div>
       {node.kind === "file" && asset.status === "ready" && (
         <div className={block}>
           <span className={label}>{t("policy")}</span>
           <Segmented
             aria-label={t("policyLabel")}
-            value={asset.downloadPolicy}
+            value={effectivePolicy}
             onValueChange={(v) =>
+              !downloadOnly &&
               node.assetId &&
               change.mutate(
                 { kind: "policy", assetId: node.assetId, downloadPolicy: v as "view_only" | "downloadable" },
@@ -219,16 +238,22 @@ function FileBlock({ courseId, node }: { courseId: string; node: TreeNode }) {
             }
             className="justify-self-start"
           >
-            <SegmentedItem value="view_only">
+            <SegmentedItem value="view_only" disabled={downloadOnly}>
               <Eye aria-hidden />
               {t("viewOnly")}
             </SegmentedItem>
-            <SegmentedItem value="downloadable">
+            <SegmentedItem value="downloadable" disabled={downloadOnly}>
               <Download aria-hidden />
               {t("downloadable")}
             </SegmentedItem>
           </Segmented>
-          <p className={note}>{asset.downloadPolicy === "view_only" ? t("viewOnlyHint") : t("downloadableHint")}</p>
+          <p className={note}>
+            {downloadOnly
+              ? t("downloadOnlyHint")
+              : effectivePolicy === "view_only"
+                ? t("viewOnlyHint")
+                : t("downloadableHint")}
+          </p>
         </div>
       )}
     </>

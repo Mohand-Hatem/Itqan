@@ -40,7 +40,7 @@ async function staffOf(name: string, role: "teacher" | "assistant") {
     .getSetCookie()
     .map((c) => c.split(";")[0]!.trim())
     .join("; ");
-  return { user, cookie };
+  return { user, cookie, slug: t.slug };
 }
 
 const shellAs = async (cookie: string | null) => shellFrom(await getFromApi("/me", { host: DASHBOARD, cookie }));
@@ -55,8 +55,8 @@ describe("dashboard shell data (step 3.5)", () => {
     const a = await staffOf("Shell Academy A", "teacher");
     const b = await staffOf("Shell Academy B", "teacher");
     expect(await shellAs(a.cookie)).toEqual({
-      academy: { name: "Shell Academy A", logoUrl: null },
-      person: { name: a.user.name, email: a.user.email, role: "teacher" },
+      academy: { name: "Shell Academy A", slug: a.slug, logoUrl: null },
+      person: { id: a.user.id, name: a.user.name, email: a.user.email, role: "teacher" },
       permissions: expect.objectContaining({ canManageSettings: true, canManageAssistants: true }),
     });
     expect((await shellAs(b.cookie))?.academy.name).toBe("Shell Academy B");

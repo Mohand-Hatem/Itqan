@@ -17,12 +17,15 @@ import type { Membership } from "@itqan/database";
 import {
   CreateCommentSchema,
   ListCommentsQuerySchema,
+  ListStaffQuestionsQuerySchema,
   UpdateCommentSchema,
   type CommentItemDto,
   type ListCommentsResponseDto,
+  type ListStaffQuestionsResponseDto,
+  type OpenQuestionsCountResponseDto,
 } from "@itqan/shared";
 import { CurrentUser } from "../auth/current-user.decorator.js";
-import { CurrentMembership } from "../auth/roles.decorator.js";
+import { CurrentMembership, Roles } from "../auth/roles.decorator.js";
 import { CommentsService } from "./comments.service.js";
 
 @Controller()
@@ -85,6 +88,29 @@ export class CommentsController {
       contentItemId,
       parsed.data,
     );
+  }
+
+  @Get("comments")
+  @Roles("teacher", "assistant")
+  @HttpCode(200)
+  async listStaff(@Query() raw: unknown): Promise<ListStaffQuestionsResponseDto> {
+    const parsed = ListStaffQuestionsQuerySchema.safeParse(raw);
+    if (!parsed.success) {
+      throw new BadRequestException({
+        statusCode: 400,
+        reason: "INVALID_QUERY",
+        message: "Invalid questions query parameters.",
+        errors: parsed.error.issues,
+      });
+    }
+    return this.commentsService.listStaff(parsed.data);
+  }
+
+  @Get("comments/open-count")
+  @Roles("teacher", "assistant")
+  @HttpCode(200)
+  async openCount(): Promise<OpenQuestionsCountResponseDto> {
+    return this.commentsService.openCount();
   }
 
   @Patch("comments/:id")

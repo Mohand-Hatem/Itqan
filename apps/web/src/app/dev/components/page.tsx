@@ -272,8 +272,8 @@ export default function ComponentsPage() {
         {/* The 403 card names the signed-in assistant; inside the shell that comes from GET /me. */}
         <ShellDataProvider
           value={{
-            academy: { name: t.academy, logoUrl: null },
-            person: { name: t.assistantName, email: "nour@example.com", role: "assistant" },
+            academy: { name: t.academy, slug: "demo", logoUrl: null },
+            person: { id: "00000000-0000-4000-8000-000000000002", name: t.assistantName, email: "nour@example.com", role: "assistant" },
             permissions: computePermissions(false, "assistant"),
           }}
         >

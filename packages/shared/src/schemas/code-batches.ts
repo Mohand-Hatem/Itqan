@@ -21,6 +21,7 @@ export type CodeBatchListQueryInput = z.infer<typeof CodeBatchListQuerySchema>;
 
 export const CodeBatchCodesQuerySchema = z.object({
   status: z.enum(["all", "unredeemed", "redeemed", "revoked"]).default("all").optional(),
+  q: z.string().trim().max(100).optional(),
   cursor: z.string().uuid("Invalid cursor").optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });

@@ -27,8 +27,13 @@ function me(role: "teacher" | "assistant" | "student", over: Partial<MeResponse>
 describe("shellFrom", () => {
   it("gives the shell the academy, the person and what the role may do", () => {
     expect(shellFrom({ status: 200, body: me("teacher") })).toEqual({
-      academy: { name: "Physics Academy", logoUrl: null },
-      person: { name: "Karim Samy", email: "karim@example.com", role: "teacher" },
+      academy: { name: "Physics Academy", slug: "phys", logoUrl: null },
+      person: {
+        id: "019441a0-0000-7000-8000-000000000001",
+        name: "Karim Samy",
+        email: "karim@example.com",
+        role: "teacher",
+      },
       permissions: me("teacher").permissions,
     });
     expect(shellFrom({ status: 200, body: me("assistant") })?.permissions.canManageSettings).toBe(false);
