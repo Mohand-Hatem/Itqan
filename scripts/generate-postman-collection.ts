@@ -1,17 +1,38 @@
 import fs from "node:fs";
 import path from "node:path";
 
+interface OpenApiParameter {
+  in: string;
+  name: string;
+  example?: unknown;
+  description?: string;
+  required?: boolean;
+}
+
+interface OpenApiOperation {
+  summary?: string;
+  description?: string;
+  parameters?: OpenApiParameter[];
+  requestBody?: {
+    content?: {
+      "application/json"?: {
+        schema?: unknown;
+      };
+    };
+  };
+}
+
 interface OpenApiDoc {
   openapi: string;
   info: { title: string; version: string; description: string };
-  paths: Record<string, Record<string, any>>;
+  paths: Record<string, Record<string, OpenApiOperation>>;
 }
 
 const openApiPath = path.resolve("docs/api/openapi.json");
 const openApiDoc: OpenApiDoc = JSON.parse(fs.readFileSync(openApiPath, "utf8"));
 
 // Sample request bodies tailored for every write endpoint
-const sampleBodies: Record<string, any> = {
+const sampleBodies: Record<string, Record<string, unknown>> = {
   // 1. Auth (Better Auth)
   "POST /api/auth/sign-in/email": {
     email: "admin@itqan.local",
@@ -290,7 +311,30 @@ function buildHeaders(method: string, path: string): Array<{ key: string; value:
   return headers;
 }
 
-const folders: Record<string, any[]> = {};
+interface PostmanBody {
+  mode: "raw";
+  raw: string;
+  options: { raw: { language: "json" } };
+}
+
+interface PostmanItem {
+  name: string;
+  request: {
+    method: string;
+    header: ReturnType<typeof buildHeaders>;
+    url: {
+      raw: string;
+      host: string[];
+      path: string[];
+      query?: Array<{ key: string; value: string; description: string; disabled: boolean }>;
+      variable?: Array<{ key: string; value: string; description: string }>;
+    };
+    description: string;
+    body?: PostmanBody;
+  };
+}
+
+const folders: Record<string, PostmanItem[]> = {};
 
 for (const [pathStr, pathItem] of Object.entries(openApiDoc.paths)) {
   const folderName = determineFolder(pathStr);
@@ -303,7 +347,7 @@ for (const [pathStr, pathItem] of Object.entries(openApiDoc.paths)) {
     const opKey = `${method} ${pathStr}`;
     const headers = buildHeaders(method, pathStr);
 
-    let bodyPayload: any = undefined;
+    let bodyPayload: PostmanBody | undefined = undefined;
     if (["POST", "PUT", "PATCH"].includes(method)) {
       if (sampleBodies[opKey]) {
         bodyPayload = {
@@ -327,8 +371,8 @@ for (const [pathStr, pathItem] of Object.entries(openApiDoc.paths)) {
 
     const parameters = op.parameters || [];
     const queryParams = parameters
-      .filter((p: any) => p.in === "query")
-      .map((p: any) => ({
+      .filter((p) => p.in === "query")
+      .map((p) => ({
         key: p.name,
         value: p.example !== undefined ? String(p.example) : "",
         description: p.description || "",
@@ -336,8 +380,8 @@ for (const [pathStr, pathItem] of Object.entries(openApiDoc.paths)) {
       }));
 
     const pathVariables = parameters
-      .filter((p: any) => p.in === "path")
-      .map((p: any) => ({
+      .filter((p) => p.in === "path")
+      .map((p) => ({
         key: p.name,
         value: p.name === "id" ? "01a1e35d-7c19-72b7-9e6d-81beef82fc92" : "sample-param",
         description: p.description || "",
