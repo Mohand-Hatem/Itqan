@@ -11,10 +11,11 @@ describe("audit schemas", () => {
       }
     });
 
-    it("parses actorUserId, action, from, to", () => {
+    it("parses actorUserId, action, category, from, to", () => {
       const parsed = AuditLogListQuerySchema.safeParse({
         actorUserId: "018f2d5a-9b48-7d84-9092-23f5b72183c1",
         action: "support_request.create",
+        category: "people",
         from: "2026-11-01T00:00:00Z",
         to: "2026-11-14T23:59:59Z",
         limit: 25,
@@ -23,6 +24,7 @@ describe("audit schemas", () => {
       if (parsed.success) {
         expect(parsed.data.actorUserId).toBe("018f2d5a-9b48-7d84-9092-23f5b72183c1");
         expect(parsed.data.action).toBe("support_request.create");
+        expect(parsed.data.category).toBe("people");
         expect(parsed.data.from).toBeInstanceOf(Date);
         expect(parsed.data.to).toBeInstanceOf(Date);
         expect(parsed.data.limit).toBe(25);
@@ -53,6 +55,7 @@ describe("audit schemas", () => {
               name: "Teacher Alice",
               email: "alice@example.com",
             },
+            actorRole: "teacher",
           },
         ],
         nextCursor: null,
