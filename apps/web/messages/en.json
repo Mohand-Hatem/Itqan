@@ -1949,6 +1949,17 @@
     "generate": "Generate codes",
     "unnamed": "Unnamed batch",
     "more": "Show older",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyCodeAria": "Copy code {code}",
+    "copyAll": "Copy all ({count})",
+    "generated": {
+      "title": "{count, plural, one {1 code created} other {# codes created}}",
+      "subtitle": "The CSV downloaded automatically. You can copy any code right here or anytime from the batch page.",
+      "downloadCsv": "Download CSV again",
+      "openBatch": "Open batch details",
+      "dismiss": "Hide"
+    },
     "loadError": {
       "title": "Could not load the access codes.",
       "retry": "Try again"
@@ -1986,12 +1997,14 @@
       "countError": "Enter a number from 1 to 500.",
       "name": "Batch name",
       "namePlaceholder": "e.g. November booklet",
-      "warning": "The codes download once as a CSV file and are never emailed or shown again. Keep the file safe; a lost file means revoking the unused codes.",
+      "warning": "Codes are stored encrypted so you can view and copy them anytime on the batch page. A CSV also downloads automatically for printing.",
       "cancel": "Cancel",
       "submit": "Generate and download CSV"
     },
     "toast": {
       "created": "{count, plural, one {CSV downloaded · # code created} other {CSV downloaded · # codes created}}",
+      "copied": "Code copied.",
+      "copiedAll": "{count, plural, one {Copied # code.} other {Copied # codes.}}",
       "revoked": "{count, plural, =0 {Batch revoked} one {Revoked # unused code} other {Revoked # unused codes}}",
       "alreadyRevoked": "This batch was already revoked.",
       "failed": "That didn’t go through. Try again."
@@ -2026,7 +2039,8 @@
         "total": "Total",
         "limitNote": "Up to 500 a batch"
       },
-      "csvNote": "The codes file downloaded once, on {date}, and can’t be downloaded again: only the first 4 characters of each code are kept readable. Lost the file? Revoke the unused codes and make a new batch.",
+      "csvNote": "This batch was created on {date} before full-code viewing was enabled, so only the first 4 characters are stored. Newly created batches show full codes with a copy button.",
+      "storedNote": "Codes are stored encrypted — you can view and copy any code directly from the table below.",
       "assistantNote": "You can see every code’s status. Only the teacher can make or revoke codes.",
       "revokedNoteBy": "Revoked on {date} by <s>{actor}</s>. The unused codes stop working; the students who used a code keep their course.",
       "revokedNote": "Revoked on {date}. The unused codes stop working; the students who used a code keep their course.",
@@ -2039,7 +2053,7 @@
         "revoked": "Revoked"
       },
       "searchLabel": "Find a code",
-      "searchPlaceholder": "Serial, first 4 characters, or student",
+      "searchPlaceholder": "Serial, code, or student",
       "table": {
         "no": "No.",
         "code": "Code",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Check, Download, Lock, Plus, TriangleAlert } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Lock, Plus, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, fetchApi } from "@/lib/browser-api";
 import {
   type CodeBatchRow,
+  type CreateCodeBatchResponse,
   csvFilename,
   downloadCsv,
   normalizeDigits,
@@ -38,6 +39,7 @@ export function CodesTab({ startOpen = false }: { startOpen?: boolean } = {}) {
   const t = useTranslations("codes");
   const isTeacher = useIsTeacher();
   const [formOpen, setFormOpen] = useState(startOpen);
+  const [lastCreated, setLastCreated] = useState<CreateCodeBatchResponse | null>(null);
   const [revoking, setRevoking] = useState<CodeBatchRow | null>(null);
   const list = useCodeBatches();
   const revoke = useRevokeCodeBatch();
@@ -74,7 +76,16 @@ export function CodesTab({ startOpen = false }: { startOpen?: boolean } = {}) {
         )}
       </div>
 
-      {isTeacher && formOpen && <GenerateCodesForm onClose={() => setFormOpen(false)} />}
+      {isTeacher && formOpen && (
+        <GenerateCodesForm
+          onCreated={(res) => setLastCreated(res)}
+          onClose={() => setFormOpen(false)}
+        />
+      )}
+
+      {lastCreated && (
+        <GeneratedCodesCard created={lastCreated} onDismiss={() => setLastCreated(null)} />
+      )}
 
       {list.isError ? (
         <Alert variant="danger">
@@ -157,7 +168,119 @@ export function CodesTab({ startOpen = false }: { startOpen?: boolean } = {}) {
   );
 }
 
-function GenerateCodesForm({ onClose }: { onClose: () => void }) {
+function GeneratedCodesCard({
+  created,
+  onDismiss,
+}: {
+  created: CreateCodeBatchResponse;
+  onDismiss: () => void;
+}) {
+  const t = useTranslations("codes");
+  const format = useFormatter();
+  const [copiedSerial, setCopiedSerial] = useState<number | null>(null);
+  const label = created.batch.name?.trim() || t("unnamed");
+
+  const copyCode = (serial: number, code: string) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(code).catch(() => {});
+    }
+    setCopiedSerial(serial);
+    toast(t("toast.copied"), { icon: <Check /> });
+    setTimeout(() => setCopiedSerial((cur) => (cur === serial ? null : cur)), 1_600);
+  };
+
+  const copyAll = () => {
+    const all = created.codes.map((c) => c.code).join("\n");
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(all).catch(() => {});
+    }
+    toast(t("toast.copiedAll", { count: created.codes.length }), { icon: <Check /> });
+  };
+
+  return (
+    <Card className="mb-[18px] grid grid-cols-1 gap-3.5 border-2 border-mint bg-[#F7FDF9]">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="font-display text-lg font-extrabold text-ink">
+            {t("generated.title", { count: created.codes.length })} · <bdi>{label}</bdi>
+          </h3>
+          <p className="text-sm text-ink-2">{t("generated.subtitle")}</p>
+        </div>
+        <Button type="button" variant="ghost" size="sm" onClick={onDismiss} aria-label={t("generated.dismiss")}>
+          <X aria-hidden className="size-4" />
+          {t("generated.dismiss")}
+        </Button>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" size="sm" onClick={copyAll}>
+          <Copy aria-hidden className="size-4" />
+          {t("copyAll", { count: format.number(created.codes.length) })}
+        </Button>
+        <Button
+          type="button"
+          variant="light"
+          size="sm"
+          onClick={() => downloadCsv(created.csv, csvFilename(created.batch.name, created.batch.courseTitle))}
+        >
+          <Download aria-hidden className="size-4" />
+          {t("generated.downloadCsv")}
+        </Button>
+        <Button asChild variant="light" size="sm">
+          <Link href={`/codes/${created.batch.id}`}>
+            <ExternalLink aria-hidden className="size-4" />
+            {t("generated.openBatch")}
+          </Link>
+        </Button>
+      </div>
+
+      <div className="max-h-[300px] overflow-y-auto rounded-xl border border-line bg-paper p-2">
+        <ul className="m-0 grid list-none gap-1 p-0">
+          {created.codes.map((item) => {
+            const isCopied = copiedSerial === item.serial;
+            return (
+              <li
+                key={item.serial}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 hover:bg-[#FFF8E8]"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="min-w-7 text-xs font-medium text-ink-3 tabular-nums">
+                    {format.number(item.serial)}
+                  </span>
+                  <code
+                    dir="ltr"
+                    className="font-mono text-sm font-semibold tracking-[0.04em] text-ink [unicode-bidi:isolate]"
+                  >
+                    {item.code}
+                  </code>
+                </div>
+                <Button
+                  type="button"
+                  variant="light"
+                  size="sm"
+                  onClick={() => copyCode(item.serial, item.code)}
+                  aria-label={t("copyCodeAria", { code: item.code })}
+                  className="min-h-8 px-2.5 text-xs shadow-[0_2px_0_var(--ink)]"
+                >
+                  {isCopied ? <Check aria-hidden className="size-3.5 text-mint" /> : <Copy aria-hidden className="size-3.5" />}
+                  <span>{isCopied ? t("copied") : t("copy")}</span>
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </Card>
+  );
+}
+
+function GenerateCodesForm({
+  onCreated,
+  onClose,
+}: {
+  onCreated: (res: CreateCodeBatchResponse) => void;
+  onClose: () => void;
+}) {
   const t = useTranslations("codes");
   const create = useCreateCodeBatch();
   // Same non-archived courses query as InviteForm and AddCourse.
@@ -200,6 +323,7 @@ function GenerateCodesForm({ onClose }: { onClose: () => void }) {
       });
       downloadCsv(res.csv, csvFilename(res.batch.name, res.batch.courseTitle));
       toast(t("toast.created", { count: res.batch.codeCount }), { icon: <Check /> });
+      onCreated(res);
       setName("");
       setCountRaw("200");
       onClose();

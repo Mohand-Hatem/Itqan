@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   accessCodeKey,
   CROCKFORD_ALPHABET,
+  decryptAccessCode,
+  encryptAccessCode,
   formatCode,
   generateCrockfordCode,
   hashAccessCode,
@@ -103,6 +105,29 @@ describe("Access Code Cryptographic Pipeline (Unit)", () => {
   describe("formatCode()", () => {
     it("formats 12-char code with hyphens", () => {
       expect(formatCode("7K9M2P4X8W0B")).toBe("7K9M-2P4X-8W0B");
+    });
+  });
+
+  describe("encryptAccessCode() & decryptAccessCode()", () => {
+    it("round-trips formatted codes with unique IVs and hides plaintext", () => {
+      const secret = "test-enc-secret";
+      const code = "7K9M-2P4X-8W0B";
+      const e1 = encryptAccessCode(code, secret);
+      const e2 = encryptAccessCode(code, secret);
+
+      expect(e1).not.toBe(e2);
+      expect(e1).not.toContain(code);
+      expect(e1).not.toContain("7K9M");
+      expect(decryptAccessCode(e1, secret)).toBe(code);
+      expect(decryptAccessCode(e2, secret)).toBe(code);
+    });
+
+    it("returns null on wrong secret, tampered payload, or malformed values", () => {
+      const enc = encryptAccessCode("7K9M-2P4X-8W0B", "secret-a");
+      expect(decryptAccessCode(enc, "secret-b")).toBeNull();
+      expect(decryptAccessCode(`${enc.slice(0, -2)}00`, "secret-a")).toBeNull();
+      expect(decryptAccessCode("not-valid", "secret-a")).toBeNull();
+      expect(decryptAccessCode(null, "secret-a")).toBeNull();
     });
   });
 });

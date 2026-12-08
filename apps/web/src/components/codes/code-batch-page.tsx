@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, Info, Lock } from "lucide-react";
+import { Check, ChevronRight, Copy, Info, Lock } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -104,6 +104,17 @@ export function CodeBatchPage({ initial }: { initial: BatchCodesPage }) {
         date: shortDay(batch.createdAt),
         s: bdi,
       });
+
+  const copyableCodes = items.map((r) => r.code).filter((c): c is string => Boolean(c));
+  const allLegacyMasked = !codesQuery.isPending && items.length > 0 && copyableCodes.length === 0;
+
+  const copyAllVisible = () => {
+    if (copyableCodes.length === 0) return;
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(copyableCodes.join("\n")).catch(() => {});
+    }
+    toast(t("toast.copiedAll", { count: copyableCodes.length }), { icon: <Check /> });
+  };
 
   return (
     <section aria-labelledby="t-batch">
@@ -216,7 +227,7 @@ export function CodeBatchPage({ initial }: { initial: BatchCodesPage }) {
       {!batch.isRevoked && (
         <p className="mt-3.5 flex items-start gap-2.5 rounded-[14px] bg-blue-tint px-4 py-3 text-sm leading-relaxed text-ink">
           <Info aria-hidden className="mt-[3px] size-[18px] shrink-0 text-blue" />
-          <span>{t("detail.csvNote", { date: shortDay(batch.createdAt) })}</span>
+          <span>{allLegacyMasked ? t("detail.csvNote", { date: shortDay(batch.createdAt) }) : t("detail.storedNote")}</span>
         </p>
       )}
 
@@ -242,6 +253,12 @@ export function CodeBatchPage({ initial }: { initial: BatchCodesPage }) {
       <Card aria-labelledby="h-codes" className="mt-[18px]">
         <CardHeader className="mb-2.5">
           <CardTitle id="h-codes">{t("detail.everyCode")}</CardTitle>
+          {copyableCodes.length > 0 && (
+            <Button type="button" variant="light" size="sm" onClick={copyAllVisible} className="min-h-9 px-3 text-[13.5px]">
+              <Copy aria-hidden className="size-4" />
+              {t("copyAll", { count: format.number(copyableCodes.length) })}
+            </Button>
+          )}
         </CardHeader>
 
         <div className="mb-3.5 flex flex-wrap items-center gap-3">
@@ -353,8 +370,19 @@ export function CodeBatchPage({ initial }: { initial: BatchCodesPage }) {
 function CodeRow({ row }: { row: BatchCodeRow }) {
   const t = useTranslations("codes");
   const format = useFormatter();
+  const [copied, setCopied] = useState(false);
   const { prefix, rest } = splitMaskedCode(row.codeMasked);
   const hasUser = Boolean(row.redeemedBy);
+
+  const copyOne = () => {
+    if (!row.code) return;
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(row.code).catch(() => {});
+    }
+    setCopied(true);
+    toast(t("toast.copied"), { icon: <Check /> });
+    setTimeout(() => setCopied(false), 1_600);
+  };
 
   const whoInner = row.redeemedBy && (
     <>
@@ -374,10 +402,32 @@ function CodeRow({ row }: { row: BatchCodeRow }) {
     <tr className="group/row max-[560px]:grid max-[560px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[560px]:items-center max-[560px]:gap-x-2.5 max-[560px]:gap-y-1.5 max-[560px]:border-b max-[560px]:border-line max-[560px]:py-3 max-[560px]:last:border-b-0">
       <td className={cn(td, "w-16 text-ink-2 tabular-nums max-[560px]:w-auto")}>{format.number(row.serial)}</td>
       <td className={td}>
-        <span dir="ltr" className="font-mono text-sm tracking-[0.04em] whitespace-nowrap [unicode-bidi:isolate]">
-          {prefix}
-          {rest && <span className="text-[#B2A68D]">{rest}</span>}
-        </span>
+        {row.code ? (
+          <div className="inline-flex items-center gap-2">
+            <code
+              dir="ltr"
+              className="rounded-md bg-[#FBF5E8] px-2 py-0.5 font-mono text-sm font-semibold tracking-[0.04em] whitespace-nowrap text-ink [unicode-bidi:isolate]"
+            >
+              {row.code}
+            </code>
+            <Button
+              type="button"
+              variant="light"
+              size="sm"
+              onClick={copyOne}
+              aria-label={t("copyCodeAria", { code: row.code })}
+              className="min-h-8 px-2.5 text-xs shadow-[0_2px_0_var(--ink)]"
+            >
+              {copied ? <Check aria-hidden className="size-3.5 text-mint" /> : <Copy aria-hidden className="size-3.5" />}
+              <span>{copied ? t("copied") : t("copy")}</span>
+            </Button>
+          </div>
+        ) : (
+          <span dir="ltr" className="font-mono text-sm tracking-[0.04em] whitespace-nowrap [unicode-bidi:isolate]">
+            {prefix}
+            {rest && <span className="text-[#B2A68D]">{rest}</span>}
+          </span>
+        )}
       </td>
       <td className={td}>
         <Badge variant={STATUS_BADGE[row.status]} className="text-xs">

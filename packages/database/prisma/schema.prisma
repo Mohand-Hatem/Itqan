@@ -510,8 +510,9 @@ model AccessCode {
   batchId      String    @map("batch_id") @db.Uuid
   courseId     String    @map("course_id") @db.Uuid
   serialNumber Int       @map("serial_number")
-  codeHash     String    @unique @map("code_hash")
-  codePrefix   String    @map("code_prefix")
+  codeHash      String    @unique @map("code_hash")
+  codePrefix    String    @map("code_prefix")
+  codeEncrypted String?   @map("code_encrypted")
   redeemedAt   DateTime? @map("redeemed_at") @db.Timestamptz
   redeemedBy   String?   @map("redeemed_by") @db.Uuid
   revokedAt    DateTime? @map("revoked_at") @db.Timestamptz

@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 import process from "node:process";
 import { BadRequestException } from "@nestjs/common";
 
@@ -82,4 +82,43 @@ export function hashAccessCode(normalizedCode: string, secret?: string): string 
 export function formatCode(rawOrNormalized: string): string {
   if (rawOrNormalized.length !== 12) return rawOrNormalized;
   return `${rawOrNormalized.slice(0, 4)}-${rawOrNormalized.slice(4, 8)}-${rawOrNormalized.slice(8, 12)}`;
+}
+
+function deriveEncryptionKey(secret?: string): Buffer {
+  const base = secret || process.env["ACCESS_CODE_ENC_KEY"] || accessCodeKey();
+  return createHash("sha256").update(`itqan:access-code-enc:v1:${base}`).digest();
+}
+
+/**
+ * Encrypts a formatted access code (XXXX-XXXX-XXXX) at rest using AES-256-GCM.
+ * Payload format: v1:<ivHex>:<authTagHex>:<cipherHex>.
+ */
+export function encryptAccessCode(formattedCode: string, secret?: string): string {
+  const key = deriveEncryptionKey(secret);
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const encrypted = Buffer.concat([cipher.update(formattedCode, "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `v1:${iv.toString("hex")}:${tag.toString("hex")}:${encrypted.toString("hex")}`;
+}
+
+/**
+ * Decrypts a stored AES-256-GCM access code payload. Returns null if malformed or authentication fails.
+ */
+export function decryptAccessCode(payload: string | null | undefined, secret?: string): string | null {
+  if (!payload) return null;
+  const parts = payload.split(":");
+  if (parts.length !== 4 || parts[0] !== "v1") return null;
+  try {
+    const iv = Buffer.from(parts[1]!, "hex");
+    const tag = Buffer.from(parts[2]!, "hex");
+    const data = Buffer.from(parts[3]!, "hex");
+    if (iv.length !== 12 || tag.length !== 16 || data.length === 0) return null;
+    const key = deriveEncryptionKey(secret);
+    const decipher = createDecipheriv("aes-256-gcm", key, iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(data), decipher.final()]).toString("utf8");
+  } catch {
+    return null;
+  }
 }

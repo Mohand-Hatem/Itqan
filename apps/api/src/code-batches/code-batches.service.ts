@@ -7,7 +7,13 @@ import type {
 } from "@itqan/shared";
 import { AuditService } from "../audit/audit.service.js";
 import { SCOPED_PRISMA } from "../database/database.module.js";
-import { generateCrockfordCode, hashAccessCode, type GeneratedCode } from "./crypto.js";
+import {
+  decryptAccessCode,
+  encryptAccessCode,
+  generateCrockfordCode,
+  hashAccessCode,
+  type GeneratedCode,
+} from "./crypto.js";
 
 @Injectable()
 export class CodeBatchesService {
@@ -77,6 +83,7 @@ export class CodeBatchesService {
           serialNumber: c.serialNumber,
           codeHash: c.codeHash,
           codePrefix: c.prefix,
+          codeEncrypted: encryptAccessCode(c.formatted),
         })),
       });
 
@@ -210,12 +217,16 @@ export class CodeBatchesService {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let qFilter: Record<string, any> = {};
     if (rawQ) {
+      const cleanedCode = normQ.replace(/[-\s]/g, "").toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1");
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const or: any[] = [
         { codePrefix: { startsWith: normQ.toUpperCase(), mode: "insensitive" } },
         { redeemedByUser: { name: { contains: rawQ, mode: "insensitive" } } },
         { redeemedByUser: { email: { contains: rawQ, mode: "insensitive" } } },
       ];
+      if (/^[0-9A-HJKMNP-TV-Z]{12}$/.test(cleanedCode)) {
+        or.push({ codeHash: hashAccessCode(cleanedCode) });
+      }
       if (/^\d+$/.test(normQ)) {
         const serial = Number(normQ);
         if (Number.isSafeInteger(serial) && serial > 0 && serial <= 2_147_483_647) {
@@ -295,6 +306,7 @@ export class CodeBatchesService {
       items: page.map((c) => ({
         id: c.id,
         serial: c.serialNumber,
+        code: decryptAccessCode(c.codeEncrypted),
         codeMasked: `${c.codePrefix}-••••-••••`,
         status: c.redeemedAt ? "redeemed" : c.revokedAt ? "revoked" : "unredeemed",
         redeemedAt: c.redeemedAt,

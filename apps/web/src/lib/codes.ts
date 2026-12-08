@@ -39,6 +39,7 @@ export type CodeBatchSummary = {
 export type BatchCodeRow = {
   id: string;
   serial: number;
+  code: string | null;
   codeMasked: string;
   status: CodeStatus;
   redeemedAt: string | null;

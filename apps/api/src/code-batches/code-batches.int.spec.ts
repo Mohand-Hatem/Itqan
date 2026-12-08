@@ -386,7 +386,7 @@ describe("Access Code Batches API (Integration)", () => {
           revokedCount: number;
           createdBy: { name: string } | null;
         };
-        items: Array<{ serial: number; redeemedBy: { membershipId: string | null } | null }>;
+        items: Array<{ serial: number; code: string | null; redeemedBy: { membershipId: string | null } | null }>;
       };
       expect(body.totalFiltered).toBe(3);
       expect(body.batch.name).toBe("November booklet");
@@ -396,6 +396,33 @@ describe("Access Code Batches API (Integration)", () => {
       expect(body.batch.revokedCount).toBe(0);
       expect(body.batch.createdBy?.name).toBeTruthy();
       expect(body.items[0]?.redeemedBy?.membershipId).toBe(studentMem.id);
+      expect(body.items[0]?.code).toBe(created.codes[0]!.code);
+      expect(body.items[1]?.code).toBe(created.codes[1]!.code);
+
+      // Encrypted at rest: DB never stores plaintext code
+      const rawDbRow = await systemPrisma.accessCode.findUniqueOrThrow({
+        where: { tenantId_batchId_serialNumber: { tenantId: t.id, batchId, serialNumber: 2 } },
+      });
+      expect(rawDbRow.codeEncrypted).toBeTruthy();
+      expect(rawDbRow.codeEncrypted).not.toContain(created.codes[1]!.code);
+
+      // Assistant also receives full decrypted code
+      const assistant = await fx.staffLogin(t, "assistant");
+      const asstFull = await as(t, assistant.cookie, "GET", `/code-batches/${batchId}/codes`);
+      expect(asstFull.status).toBe(200);
+      expect((asstFull.body as { items: Array<{ code: string | null }> }).items[1]?.code).toBe(
+        created.codes[1]!.code,
+      );
+
+      // Search by full formatted code
+      const byFullCode = await as(
+        t,
+        teacher.cookie,
+        "GET",
+        `/code-batches/${batchId}/codes?q=${encodeURIComponent(created.codes[1]!.code)}`,
+      );
+      expect(byFullCode.status).toBe(200);
+      expect((byFullCode.body as { items: Array<{ serial: number }> }).items.map((i) => i.serial)).toEqual([2]);
 
       // Search by Arabic-Indic serial digit ١
       const bySerial = await as(
