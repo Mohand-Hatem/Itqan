@@ -58,7 +58,7 @@ export function ReviewHeader({
           <h2 id="t-review" className="font-display text-[26px] leading-snug font-extrabold">
             {t(kind === "video" ? "video.heading" : "file.heading")}
           </h2>
-          <p className="mt-1 text-[14.5px] text-ink-2">
+          <p className="mt-1 text-[14.5px] text-ink-2 [overflow-wrap:anywhere]">
             {parentTitle ? (
               <>
                 <bdi>{parentTitle}</bdi>
@@ -239,7 +239,7 @@ export function PublishActionsCard({
   const allParentsPublished = parents.every((p) => Boolean(p.publishedAt));
 
   return (
-    <Card aria-label={t("label")} className="grid gap-2.5">
+    <Card aria-label={t("label")} className="grid grid-cols-1 gap-2.5">
       <Button
         type="button"
         disabled={!allChecked}
@@ -255,10 +255,10 @@ export function PublishActionsCard({
         <p className="text-[13px] text-ink-2">{t(kind === "video" ? "hintFive" : "hintFour")}</p>
       )}
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex min-w-0 flex-wrap gap-1.5">
         {parents.map((p) => (
           <Badge key={p.id} variant={p.publishedAt ? "ok" : "warn"} className="text-xs">
-            <bdi>{p.title}</bdi>
+            <bdi className="min-w-0 truncate">{p.title}</bdi>
           </Badge>
         ))}
         <Badge variant="warn" className="text-xs">
@@ -293,7 +293,7 @@ export function FactsCard({ rows }: { rows: FactRow[] }) {
       <CardHeader className="mb-1">
         <CardTitle id="h-file">{t("title")}</CardTitle>
       </CardHeader>
-      <dl className="m-0 grid gap-0">
+      <dl className="m-0 grid grid-cols-1 gap-0">
         {rows.map((row, idx) => (
           <div
             key={idx}

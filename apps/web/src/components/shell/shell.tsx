@@ -84,24 +84,26 @@ export function Shell({
         <aside
           id="side"
           aria-label={t("mainMenu")}
-          className="sticky top-0 z-30 hidden h-dvh min-w-0 flex-col bg-ink text-paper desk:flex"
+          className="relative z-30 hidden min-w-0 bg-ink text-paper desk:block"
         >
-          <button
-            type="button"
-            onClick={toggle}
-            aria-controls="side"
-            aria-expanded={!collapsed}
-            aria-label={t("sideMenu")}
-            className="absolute -end-4 top-[30px] z-10 grid size-8 place-items-center rounded-full border-2 border-ink bg-paper text-ink transition-colors duration-180 hover:bg-sun focus-visible:outline-sun focus-visible:outline-offset-2"
-          >
-            {/* Points the way the menu will move: toward the edge, and back out when collapsed. */}
-            <ChevronLeft
-              aria-hidden
-              className={cn("size-4 transition-transform duration-320 ease-brand", collapsed ? "ltr:-scale-x-100" : "rtl:-scale-x-100")}
-            />
-          </button>
-          <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-x-hidden overflow-y-auto px-4 pt-[22px] pb-[18px] [scrollbar-color:rgba(255,253,248,.22)_transparent] [scrollbar-width:thin]">
-            <SideContent data={data} counts={counts} />
+          <div className="sticky top-0 flex h-dvh min-w-0 flex-col">
+            <button
+              type="button"
+              onClick={toggle}
+              aria-controls="side"
+              aria-expanded={!collapsed}
+              aria-label={t("sideMenu")}
+              className="absolute -end-4 top-[30px] z-10 grid size-8 place-items-center rounded-full border-2 border-ink bg-paper text-ink transition-colors duration-180 hover:bg-sun focus-visible:outline-sun focus-visible:outline-offset-2"
+            >
+              {/* Points the way the menu will move: toward the edge, and back out when collapsed. */}
+              <ChevronLeft
+                aria-hidden
+                className={cn("size-4 transition-transform duration-320 ease-brand", collapsed ? "ltr:-scale-x-100" : "rtl:-scale-x-100")}
+              />
+            </button>
+            <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-x-hidden overflow-y-auto px-4 pt-[22px] pb-[18px] [scrollbar-color:rgba(255,253,248,.22)_transparent] [scrollbar-width:thin]">
+              <SideContent data={data} counts={counts} />
+            </div>
           </div>
         </aside>
 

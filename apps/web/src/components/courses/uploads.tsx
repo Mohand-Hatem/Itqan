@@ -121,7 +121,7 @@ export function UploadDrop({ target, onFiles }: { target: { id: string; title: s
 
 const isolate = (s: string) => String.fromCodePoint(0x2068) + s + String.fromCodePoint(0x2069);
 
-const block = "grid gap-2 border-t border-line pt-3.5";
+const block = "grid min-w-0 grid-cols-1 gap-2 border-t border-line pt-3.5";
 const label = "text-[13px] font-semibold text-ink-2";
 const note = "text-[13px] text-ink-2";
 
@@ -131,12 +131,12 @@ export function UploadDetails({ upload, onRetry, onCancel }: { upload: Upload; o
   const size = useSize();
   const asset = { name: upload.file.name };
   return (
-    <Card aria-label={t("details.label")} className="sticky top-4 grid gap-4 max-[1100px]:static">
-      <div className="flex items-center gap-2.5">
+    <Card aria-label={t("details.label")} className="sticky top-4 grid grid-cols-1 gap-4 max-[1100px]:static">
+      <div className="flex min-w-0 items-center gap-2.5">
         <KindIcon node={{ kind: upload.kind, asset }} className="size-[42px] rounded-xl" />
-        <span className="grid min-w-0">
+        <span className="grid min-w-0 flex-1 grid-cols-1">
           <small className="text-[12.5px] text-ink-2">{t(`kind.${upload.kind}`)}</small>
-          <b className="font-display text-lg leading-snug"><bdi>{upload.title}</bdi></b>
+          <b className="font-display text-lg leading-snug [overflow-wrap:anywhere]"><bdi>{upload.title}</bdi></b>
         </span>
       </div>
 
@@ -150,11 +150,11 @@ export function UploadDetails({ upload, onRetry, onCancel }: { upload: Upload; o
 
       <div className={block}>
         <span className={label}>{t("details.file")}</span>
-        <div className="flex items-center gap-3 rounded-xl bg-[#FBF5E8] p-3">
+        <div className="flex min-w-0 items-center gap-3 rounded-xl bg-[#FBF5E8] p-3">
           <KindIcon node={{ kind: upload.kind, asset }} className="bg-paper" />
-          <div className="grid min-w-0 flex-1">
+          <div className="grid min-w-0 flex-1 grid-cols-1">
             <b dir="ltr" className="truncate text-start text-sm">{upload.file.name}</b>
-            <small className="text-[12.5px] text-ink-2">{size(upload.file.size)}</small>
+            <small className="truncate text-[12.5px] text-ink-2">{size(upload.file.size)}</small>
           </div>
           <Badge variant={upload.failed ? "bad" : "info"}>{upload.failed ? t("upload.failedChip") : t("tree.uploading")}</Badge>
         </div>

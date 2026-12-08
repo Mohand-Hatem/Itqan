@@ -1,7 +1,7 @@
 "use client";
 
 import type { QuizSelection } from "@itqan/shared";
-import { Check, ChevronRight, LibraryBig } from "lucide-react";
+import { Check, ChevronRight, LibraryBig, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useNow, useTranslations } from "next-intl";
@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem } from "@/components/ui/dropdown-menu";
 import { FilterTrigger } from "@/components/ui/filter";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/browser-api";
 import { useTree } from "@/lib/content";
 import { useAllCourses } from "@/lib/courses";
-import { type Question, groupBanks, useBanks } from "@/lib/questions";
+import { type Question, type QuestionBank, groupBanks, useBanks } from "@/lib/questions";
 import {
   type Quiz,
   type QuizDraft,
@@ -39,8 +39,10 @@ import {
   useQuizChange,
 } from "@/lib/quizzes";
 import { cn } from "@/lib/utils";
+import { NewBankDialog } from "./bank-dialogs";
 import { BankPicker } from "./bank-picker";
 import { QuestionCard } from "./question-card";
+import { QuestionEditor } from "./question-editor";
 import { QuizSettings } from "./quiz-settings";
 import { useQuizToast } from "./quiz-toast";
 
@@ -62,7 +64,7 @@ const FOCUS: [QuizField, string][] = [
   ["maxAttempts", "qz-att"],
   ["passMark", "qz-pass"],
 ];
-const panel = "grid gap-3.5";
+const panel = "grid min-w-0 grid-cols-1 gap-3.5";
 const pick =
   "relative grid cursor-pointer gap-1 rounded-[14px] border-2 border-line bg-paper py-3.5 ps-[46px] pe-4 transition-colors duration-150 hover:border-[#D9C69A] has-[:checked]:border-ink has-[:checked]:bg-[#FFFBF0] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue";
 const partsBox = "grid gap-1.5 rounded-xl bg-[#FBF5E8] p-3";
@@ -99,6 +101,9 @@ function Builder({ quiz }: { quiz: Quiz | null }) {
   const [tried, setTried] = useState<"save" | "publish" | null>(null);
   const [refused, setRefused] = useState<QuizField | null>(null);
   const [picker, setPicker] = useState(false);
+  const [newBankOpen, setNewBankOpen] = useState(false);
+  const [openEditorAfterBank, setOpenEditorAfterBank] = useState(false);
+  const [editorBank, setEditorBank] = useState<{ id: string; title: string } | null>(null);
   // What the hand-picked list shows: the saved questions' details, then anything added from a bank.
   const [known, setKnown] = useState<Record<string, Question & { removed?: boolean }>>(() =>
     Object.fromEntries(
@@ -112,6 +117,16 @@ function Builder({ quiz }: { quiz: Quiz | null }) {
     setRefused(null);
   };
   const courseBanks = (banks.data ?? []).filter((b) => b.courseId === null || b.courseId === d.courseId);
+  const groupedCourseBanks = groupBanks(courseBanks, courses.data ?? []);
+  const startNewQuestion = (targetBank?: QuestionBank) => {
+    const bank = targetBank ?? courseBanks[0] ?? null;
+    if (bank) {
+      setEditorBank({ id: bank.id, title: bank.title });
+    } else {
+      setOpenEditorAfterBank(true);
+      setNewBankOpen(true);
+    }
+  };
   const available = courseBanks.filter((b) => d.randomBankIds.includes(b.id)).reduce((n, b) => n + b.questionCount, 0);
   const check = (publishing: boolean) => {
     const all = quizErrors(d, { available, publishing });
@@ -246,7 +261,10 @@ function Builder({ quiz }: { quiz: Quiz | null }) {
                       <DropdownMenuRadioGroup
                         value={d.courseId}
                         // Targets and questions belong to one course; picking another starts them over.
-                        onValueChange={(v) => edit({ courseId: v, targets: [], questionIds: [], randomBankIds: d.randomBankIds.filter((b) => banks.data?.find((x) => x.id === b)?.courseId === null) })}
+                        onValueChange={(v) => {
+                          setEditorBank(null);
+                          edit({ courseId: v, targets: [], questionIds: [], randomBankIds: d.randomBankIds.filter((b) => banks.data?.find((x) => x.id === b)?.courseId === null) });
+                        }}
                       >
                         {(courses.data ?? [])
                           .filter((c) => c.status !== "archived")
@@ -312,7 +330,7 @@ function Builder({ quiz }: { quiz: Quiz | null }) {
             </div>
 
             {d.selection === "manual" ? (
-              <div className="grid gap-3.5">
+              <div className="grid min-w-0 grid-cols-1 gap-3.5">
                 {picked.length > 0 && (
                   <ol className="m-0 grid list-none gap-2.5 p-0">
                     {picked.map((q, i) => (
@@ -327,9 +345,60 @@ function Builder({ quiz }: { quiz: Quiz | null }) {
                     ))}
                   </ol>
                 )}
-                {picked.length === 0 && <p className="text-sm text-ink-2">{t("noQuestions")}</p>}
+                {picked.length === 0 && !editorBank && (
+                  <p className="text-sm text-ink-2">{d.courseId ? t("noQuestions") : t("pickCourseForQuestions")}</p>
+                )}
+                {!locked && editorBank && (
+                  <div className="grid gap-2.5">
+                    {courseBanks.length > 1 && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <DropdownMenu>
+                          <FilterTrigger label={t("saveInBank")} value={editorBank.title} set={false} />
+                          <DropdownMenuContent align="start" aria-label={t("saveInBank")}>
+                            <DropdownMenuRadioGroup
+                              value={editorBank.id}
+                              onValueChange={(id) => {
+                                const next = courseBanks.find((b) => b.id === id);
+                                if (next) setEditorBank({ id: next.id, title: next.title });
+                              }}
+                            >
+                              {groupedCourseBanks.map((g) => (
+                                <div key={g.courseId ?? "global"}>
+                                  <DropdownMenuLabel>{g.courseId === null ? t("global") : <bdi>{g.title}</bdi>}</DropdownMenuLabel>
+                                  {g.banks.map((b) => (
+                                    <DropdownMenuRadioItem key={b.id} value={b.id}>
+                                      <bdi>{b.title}</bdi>
+                                    </DropdownMenuRadioItem>
+                                  ))}
+                                </div>
+                              ))}
+                            </DropdownMenuRadioGroup>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    )}
+                    <QuestionEditor
+                      key={editorBank.id}
+                      bank={editorBank}
+                      onSaved={(q) => {
+                        setKnown((k) => ({ ...k, [q.id]: q }));
+                        edit({ questionIds: d.questionIds.includes(q.id) ? d.questionIds : [...d.questionIds, q.id] });
+                      }}
+                      onClose={() => setEditorBank(null)}
+                    />
+                  </div>
+                )}
                 {!locked && (
-                  <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!d.courseId}
+                      onClick={() => startNewQuestion()}
+                    >
+                      <Plus aria-hidden />
+                      {t("newQuestion")}
+                    </Button>
                     <Button
                       id="qz-add"
                       variant="light"
@@ -341,34 +410,84 @@ function Builder({ quiz }: { quiz: Quiz | null }) {
                       <LibraryBig aria-hidden />
                       {t("addFromBank")}
                     </Button>
+                    <Link
+                      href="/quizzes/banks"
+                      className="ms-auto text-sm font-semibold text-ink-2 no-underline hover:text-ink hover:underline"
+                    >
+                      {t("manageBanks")}
+                    </Link>
                   </div>
                 )}
                 <FieldError id="err-qz-questions">{errors.has("questions") && te("questions")}</FieldError>
               </div>
             ) : (
-              <div className="grid gap-2.5">
+              <div className="grid min-w-0 grid-cols-1 gap-2.5">
                 <p className="text-sm text-ink-2">{t("randomHint")}</p>
                 {courseBanks.length === 0 ? (
-                  <p className="text-sm text-ink-2">{t("noBanks")}</p>
-                ) : (
-                  <div className={partsBox} role="group" aria-label={t("banks")} {...field("banks")}>
-                    {groupBanks(courseBanks, courses.data ?? [])
-                      .flatMap((g) => g.banks.map((b) => ({ b, group: g.courseId === null ? t("global") : g.title })))
-                      .map(({ b, group }, i) => (
-                        <label key={b.id} className={partRow}>
-                          <Checkbox
-                            id={`qz-bank-${i}`}
-                            checked={d.randomBankIds.includes(b.id)}
-                            disabled={locked}
-                            onCheckedChange={(on) => edit({ randomBankIds: on ? [...d.randomBankIds, b.id] : d.randomBankIds.filter((x) => x !== b.id) })}
-                          />
-                          <span>
-                            <bdi>{group}</bdi> · <bdi>{b.title}</bdi>
-                          </span>
-                          <span className="ms-auto text-[12.5px] text-ink-3 tabular-nums">{t("bankCount", { count: b.questionCount })}</span>
-                        </label>
-                      ))}
+                  <div className="grid gap-2.5 rounded-xl bg-[#FBF5E8] p-3.5">
+                    <p className="text-sm text-ink-2">{t("noBanks")}</p>
+                    {!locked && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => {
+                            setOpenEditorAfterBank(false);
+                            setNewBankOpen(true);
+                          }}
+                        >
+                          <Plus aria-hidden />
+                          {t("newBank")}
+                        </Button>
+                        <Button asChild variant="light" size="sm">
+                          <Link href="/quizzes/banks">{t("manageBanks")}</Link>
+                        </Button>
+                      </div>
+                    )}
                   </div>
+                ) : (
+                  <>
+                    <div className={partsBox} role="group" aria-label={t("banks")} {...field("banks")}>
+                      {groupedCourseBanks
+                        .flatMap((g) => g.banks.map((b) => ({ b, group: g.courseId === null ? t("global") : g.title })))
+                        .map(({ b, group }, i) => (
+                          <label key={b.id} className={partRow}>
+                            <Checkbox
+                              id={`qz-bank-${i}`}
+                              checked={d.randomBankIds.includes(b.id)}
+                              disabled={locked}
+                              onCheckedChange={(on) => edit({ randomBankIds: on ? [...d.randomBankIds, b.id] : d.randomBankIds.filter((x) => x !== b.id) })}
+                            />
+                            <span>
+                              <bdi>{group}</bdi> · <bdi>{b.title}</bdi>
+                            </span>
+                            <span className="ms-auto text-[12.5px] text-ink-3 tabular-nums">{t("bankCount", { count: b.questionCount })}</span>
+                          </label>
+                        ))}
+                    </div>
+                    {!locked && (
+                      <div className="flex flex-wrap items-center gap-3">
+                        <Button
+                          type="button"
+                          variant="light"
+                          size="sm"
+                          onClick={() => {
+                            setOpenEditorAfterBank(false);
+                            setNewBankOpen(true);
+                          }}
+                        >
+                          <Plus aria-hidden />
+                          {t("newBank")}
+                        </Button>
+                        <Link
+                          href="/quizzes/banks"
+                          className="text-sm font-semibold text-ink-2 no-underline hover:text-ink hover:underline"
+                        >
+                          {t("manageBanks")}
+                        </Link>
+                      </div>
+                    )}
+                  </>
                 )}
                 <FieldError id="err-qz-banks">{errors.has("banks") && te("banks")}</FieldError>
                 <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -406,13 +525,37 @@ function Builder({ quiz }: { quiz: Quiz | null }) {
             setKnown((k) => ({ ...k, ...Object.fromEntries(qs.map((q) => [q.id, q])) }));
             edit({ questionIds: [...d.questionIds, ...qs.map((q) => q.id).filter((x) => !d.questionIds.includes(x))] });
           }}
+          onCreateBank={() => {
+            setOpenEditorAfterBank(true);
+            setNewBankOpen(true);
+          }}
+          onCreateQuestion={(bank) => startNewQuestion(bank)}
         />
       )}
+
+      <NewBankDialog
+        key={d.courseId || "global"}
+        open={newBankOpen}
+        onOpenChange={(open) => {
+          setNewBankOpen(open);
+          if (!open) setOpenEditorAfterBank(false);
+        }}
+        courses={courses.data ?? []}
+        defaultCourseId={d.courseId || null}
+        onCreated={(bank) => {
+          if (d.selection === "random") {
+            edit({ randomBankIds: [...d.randomBankIds, bank.id] });
+          } else if (openEditorAfterBank) {
+            setEditorBank({ id: bank.id, title: bank.title });
+          }
+          setOpenEditorAfterBank(false);
+        }}
+      />
     </div>
   );
 }
 
-/** quizzes.html `.parts`: the course's chapters and their lectures. */
+/** quizzes.html `.parts`: the course's chapters, folders, and lectures. */
 function Parts({
   courseId,
   ticked,
@@ -434,10 +577,10 @@ function Parts({
   return (
     <div className={partsBox} role="group" aria-label={t("scope.parts")} aria-invalid={invalid || undefined} aria-describedby={invalid ? "err-qz-targets" : undefined}>
       {parts.map((p, i) => (
-        <label key={p.id} className={cn(partRow, p.chapterId && "ps-[26px]")}>
+        <label key={p.id} className={partRow} style={p.depth > 0 ? { paddingInlineStart: `${p.depth * 26}px` } : undefined}>
           <Checkbox id={`qz-part-${i}`} checked={ticked.includes(p.id)} disabled={locked} onCheckedChange={() => onChange(toggleTarget(parts, ticked, p.id))} />
-          <bdi>{p.title}</bdi>
-          {p.lectures > 0 && <span className="ms-auto text-[12.5px] text-ink-3">{t("lectures", { count: p.lectures })}</span>}
+          <bdi className="min-w-0 truncate">{p.title}</bdi>
+          <span className="ms-auto shrink-0 text-[12.5px] text-ink-3">{t(`partKind.${p.kind}`)}</span>
         </label>
       ))}
     </div>

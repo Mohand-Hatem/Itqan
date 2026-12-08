@@ -1,6 +1,6 @@
 "use client";
 
-import type { ContentTreeNode, GradeRelease, QuizNavigation, QuizResponse, QuizSelection, ReviewMode } from "@itqan/shared";
+import { isContainerKind, type ContentKind, type ContentTreeNode, type GradeRelease, type QuizNavigation, type QuizResponse, type QuizSelection, type ReviewMode } from "@itqan/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, fetchApi } from "./browser-api";
 
@@ -200,31 +200,60 @@ export function quizRefusal(err: unknown): QuizField | null {
         : null;
 }
 
-// Who the quiz is for: chapters and their lectures from the course tree.
+// Who the quiz is for: chapters, folders, and lectures from the course tree.
 
-export type Part = { id: string; title: string; chapterId: string | null; lectures: number };
+export type Part = {
+  id: string;
+  title: string;
+  kind: Extract<ContentKind, "chapter" | "folder" | "lecture">;
+  parentId: string | null;
+  depth: number;
+  subParts: number;
+};
+
+const isPartKind = (kind: ContentKind): kind is Part["kind"] => isContainerKind(kind);
 
 export function partsOf(tree: readonly ContentTreeNode[]): Part[] {
   const out: Part[] = [];
-  const walk = (nodes: readonly ContentTreeNode[], chapterId: string | null) => {
+  const walk = (nodes: readonly ContentTreeNode[], parentId: string | null, depth: number) => {
     for (const n of nodes) {
-      if (n.kind === "chapter") {
-        out.push({ id: n.id, title: n.title, chapterId: null, lectures: n.children.filter((c) => c.kind === "lecture").length });
-        walk(n.children, n.id);
-      } else if (n.kind === "lecture") out.push({ id: n.id, title: n.title, chapterId, lectures: 0 });
+      if (isPartKind(n.kind)) {
+        const subParts = n.children.filter((c) => isPartKind(c.kind)).length;
+        out.push({ id: n.id, title: n.title, kind: n.kind, parentId, depth, subParts });
+        walk(n.children, n.id, depth + 1);
+      }
     }
   };
-  walk(tree, null);
+  walk(tree, null, 0);
   return out;
 }
 
-/** A chapter ticks and unticks its lectures; unticking a lecture unticks its chapter. */
+/** Ticking a container ticks its descendant containers; unticking one unticks its descendants and ancestors. */
 export function toggleTarget(parts: readonly Part[], ticked: readonly string[], id: string): string[] {
-  const part = parts.find((p) => p.id === id);
+  const byId = new Map(parts.map((p) => [p.id, p]));
+  const descendants = (rootId: string): string[] => {
+    const ids: string[] = [rootId];
+    for (let i = 0; i < ids.length; i++) {
+      for (const p of parts) {
+        if (p.parentId === ids[i]) ids.push(p.id);
+      }
+    }
+    return ids;
+  };
+  const ancestors = (leafId: string): string[] => {
+    const ids: string[] = [];
+    let cur = byId.get(leafId)?.parentId ?? null;
+    while (cur) {
+      ids.push(cur);
+      cur = byId.get(cur)?.parentId ?? null;
+    }
+    return ids;
+  };
   const on = !ticked.includes(id);
-  const group = [id, ...parts.filter((p) => p.chapterId === id).map((p) => p.id)];
+  const group = descendants(id);
   if (on) return [...new Set([...ticked, ...group])];
-  return ticked.filter((t) => !group.includes(t) && t !== part?.chapterId);
+  const drop = new Set([...group, ...ancestors(id)]);
+  return ticked.filter((t) => !drop.has(t));
 }
 
 export type QuizChange =

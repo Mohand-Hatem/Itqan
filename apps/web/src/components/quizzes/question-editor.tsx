@@ -35,10 +35,12 @@ const field = "grid content-start gap-2";
 export function QuestionEditor({
   bank,
   question,
+  onSaved,
   onClose,
 }: {
   bank: { id: string; title: string };
   question?: Question;
+  onSaved?: (question: Question) => void;
   onClose: () => void;
 }) {
   const t = useTranslations("quizzes.editor");
@@ -74,8 +76,9 @@ export function QuestionEditor({
     const bad = questionErrors(draft);
     if (bad.size) return focusFirst(bad);
     change.mutate(question ? { kind: "edit", id: question.id, draft } : { kind: "create", bankId: bank.id, draft }, {
-      onSuccess: () => {
+      onSuccess: (saved) => {
         note.done("saved");
+        if (saved && typeof saved === "object" && "text" in saved) onSaved?.(saved as Question);
         onClose();
       },
       onError: (err) => {

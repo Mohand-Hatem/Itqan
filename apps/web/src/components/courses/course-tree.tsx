@@ -124,7 +124,7 @@ export function CourseTree({
       }}
     >
       <SortableContext items={rows.map((r) => r.node.id)} strategy={verticalListSortingStrategy}>
-        <ul className="grid">
+        <ul className="grid grid-cols-1">
           {placeUploads(rows, uploads).map((row) =>
             "upload" in row ? (
               <UploadRow
@@ -252,13 +252,14 @@ function Row({
           className={NAME}
         >
           <b
+            dir="auto"
             className={cn(
-              "truncate text-[14.5px] font-semibold",
+              "truncate text-[14.5px] font-semibold [[dir='rtl']_&]:text-right [[dir='ltr']_&]:text-left",
               depth === 1 && "font-display text-[16.5px] font-bold",
               !published && "font-medium text-ink-2",
             )}
           >
-            <bdi>{node.title}</bdi>
+            {node.title}
           </b>
           <small className="truncate text-[12.5px] text-ink-2">{meta(node)}</small>
         </button>
@@ -295,8 +296,8 @@ function UploadRow({ upload, depth, selected, onSelect }: { upload: Upload; dept
         <span className="w-[30px] flex-none" />
         <KindIcon node={{ kind: upload.kind, asset: { name: upload.file.name } }} className="opacity-55" />
         <button type="button" aria-current={selected || undefined} onClick={() => onSelect(upload.id)} className={NAME}>
-          <b className="truncate text-[14.5px] font-medium text-ink-2">
-            <bdi>{upload.title}</bdi>
+          <b dir="auto" className="truncate text-[14.5px] font-medium text-ink-2 [[dir='rtl']_&]:text-right [[dir='ltr']_&]:text-left">
+            {upload.title}
           </b>
           <small className="truncate text-[12.5px] text-ink-2">
             {upload.kind === "video" ? t("video") : upload.file.name.split(".").pop()!.toUpperCase()} · {size(upload.file.size)}

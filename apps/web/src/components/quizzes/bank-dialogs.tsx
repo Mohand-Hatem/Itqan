@@ -32,23 +32,26 @@ export function NewBankDialog({
   open,
   onOpenChange,
   courses,
+  defaultCourseId,
   onCreated,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   courses: readonly { id: string; title: string }[];
+  defaultCourseId?: string | null;
   onCreated: (bank: QuestionBank) => void;
 }) {
   const t = useTranslations("quizzes.newBank");
+  const initialWhere = defaultCourseId || GLOBAL;
   const [title, setTitle] = useState("");
-  const [where, setWhere] = useState(GLOBAL);
+  const [where, setWhere] = useState(initialWhere);
   const [tried, setTried] = useState(false);
   const change = useQuestionChange();
   const note = useQuizToast();
   const close = (next: boolean) => {
     if (!next) {
       setTitle("");
-      setWhere(GLOBAL);
+      setWhere(initialWhere);
       setTried(false);
     }
     onOpenChange(next);

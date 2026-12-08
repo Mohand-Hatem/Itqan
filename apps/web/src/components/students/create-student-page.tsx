@@ -51,7 +51,13 @@ type CreatedCredentials = {
 };
 
 /** create-student.html (step 10R.4): direct student creation on POST /api/students (ADR-017: no guardian consent). */
-export function CreateStudentPageView() {
+export function CreateStudentPageView({
+  showBreadcrumb = true,
+  onSwitchToInvites,
+}: {
+  showBreadcrumb?: boolean;
+  onSwitchToInvites?: () => void;
+} = {}) {
   const t = useTranslations("createStudent");
   const format = useFormatter();
   const locale = useLocale();
@@ -206,18 +212,20 @@ export function CreateStudentPageView() {
 
   return (
     <>
-      <nav
-        aria-label={t("crumbs.aria")}
-        className="mt-4 flex flex-wrap items-center gap-1.5 text-sm text-ink-2"
-      >
-        <Link href="/accounts" className="text-ink-2 no-underline hover:text-ink hover:underline">
-          {t("crumbs.accounts")}
-        </Link>
-        <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
-        <span aria-current="page" className="font-semibold text-ink">
-          {t("crumbs.current")}
-        </span>
-      </nav>
+      {showBreadcrumb && (
+        <nav
+          aria-label={t("crumbs.aria")}
+          className="mt-4 flex flex-wrap items-center gap-1.5 text-sm text-ink-2"
+        >
+          <Link href="/accounts" className="text-ink-2 no-underline hover:text-ink hover:underline">
+            {t("crumbs.accounts")}
+          </Link>
+          <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
+          <span aria-current="page" className="font-semibold text-ink">
+            {t("crumbs.current")}
+          </span>
+        </nav>
+      )}
 
       {created ? (
         <section
@@ -327,9 +335,15 @@ export function CreateStudentPageView() {
                   <AlertTitle>{t("conflict.useInvitationTitle")}</AlertTitle>
                   <AlertDescription>{t("conflict.useInvitationBody")}</AlertDescription>
                   <div>
-                    <Button asChild size="sm">
-                      <Link href="/accounts?tab=invites">{t("conflict.inviteInstead")}</Link>
-                    </Button>
+                    {onSwitchToInvites ? (
+                      <Button type="button" size="sm" onClick={onSwitchToInvites}>
+                        {t("conflict.inviteInstead")}
+                      </Button>
+                    ) : (
+                      <Button asChild size="sm">
+                        <Link href="/accounts?tab=invites">{t("conflict.inviteInstead")}</Link>
+                      </Button>
+                    )}
                   </div>
                 </div>
               </Alert>

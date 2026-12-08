@@ -34,10 +34,10 @@ const td = "border-b border-line px-2 py-3 align-middle group-last:border-b-0";
 const reasonOf = (e: unknown) => (e instanceof ApiError ? (e.body as { reason?: string } | null)?.reason : undefined);
 
 /** accounts.html `.v-codes`: teacher-only code batch generator + all batches table. */
-export function CodesTab() {
+export function CodesTab({ startOpen = false }: { startOpen?: boolean } = {}) {
   const t = useTranslations("codes");
   const isTeacher = useIsTeacher();
-  const [formOpen, setFormOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(startOpen);
   const [revoking, setRevoking] = useState<CodeBatchRow | null>(null);
   const list = useCodeBatches();
   const revoke = useRevokeCodeBatch();

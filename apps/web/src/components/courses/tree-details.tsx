@@ -16,7 +16,7 @@ import { isDownloadOnlyMime } from "@/lib/review";
 import { ReplaceFileButton } from "./replace-file-button";
 import { AddMenu, FileChip, KindIcon, useContentToast, useMetaLine } from "./tree-parts";
 
-const block = "grid gap-2 border-t border-line pt-3.5";
+const block = "grid min-w-0 grid-cols-1 gap-2 border-t border-line pt-3.5";
 const label = "text-[13px] font-semibold text-ink-2";
 const note = "text-[13px] text-ink-2";
 
@@ -71,12 +71,12 @@ export function TreeDetails({
     );
 
   return (
-    <Card aria-label={t("label")} className="sticky top-4 grid gap-4 max-[1100px]:static">
-      <div className="flex items-center gap-2.5">
+    <Card aria-label={t("label")} className="sticky top-4 grid grid-cols-1 gap-4 max-[1100px]:static">
+      <div className="flex min-w-0 items-center gap-2.5">
         <KindIcon node={node} className="size-[42px] rounded-xl" />
-        <span className="grid min-w-0">
+        <span className="grid min-w-0 flex-1 grid-cols-1">
           <small className="text-[12.5px] text-ink-2">{kinds(node.kind)}</small>
-          <b className="font-display text-lg leading-snug"><bdi>{node.title}</bdi></b>
+          <b className="font-display text-lg leading-snug [overflow-wrap:anywhere]"><bdi>{node.title}</bdi></b>
         </span>
       </div>
 
@@ -87,10 +87,10 @@ export function TreeDetails({
         <Switch checked={published} disabled={notReady} onCheckedChange={publish} className="justify-self-start">
           {published ? t("published") : t("notPublished")}
         </Switch>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex min-w-0 flex-wrap gap-1.5">
           {[...parents, node].map((x) => (
             <Badge key={x.id} variant={x.publishedAt ? "ok" : "warn"} className="text-xs">
-              <bdi>{x.title}</bdi>
+              <bdi className="min-w-0 truncate">{x.title}</bdi>
             </Badge>
           ))}
         </div>
@@ -104,7 +104,7 @@ export function TreeDetails({
       {node.kind === "quiz" && (
         <div className={block}>
           <span className={label}>{t("linkedQuiz")}</span>
-          <div className="flex items-center gap-3 rounded-xl bg-[#FBF5E8] p-3">
+          <div className="flex min-w-0 items-center gap-3 rounded-xl bg-[#FBF5E8] p-3">
             <KindIcon node={node} className="bg-paper" />
             <b className="min-w-0 flex-1 truncate text-sm"><bdi>{meta(node)}</bdi></b>
           </div>
@@ -204,15 +204,15 @@ function FileBlock({ courseId, node }: { courseId: string; node: TreeNode }) {
     <>
       <div className={block}>
         <span className={label}>{t("file")}</span>
-        <div className="flex items-center gap-3 rounded-xl bg-[#FBF5E8] p-3">
+        <div className="flex min-w-0 items-center gap-3 rounded-xl bg-[#FBF5E8] p-3">
           <KindIcon node={node} className="bg-paper" />
-          <div className="grid min-w-0 flex-1">
+          <div className="grid min-w-0 flex-1 grid-cols-1">
             <b dir="ltr" className="truncate text-start text-sm">{asset.name}</b>
-            <small className="text-[12.5px] text-ink-2">{meta(node)}</small>
+            <small className="truncate text-[12.5px] text-ink-2">{meta(node)}</small>
           </div>
           {asset.status === "ready" ? <Badge variant="ok">{t("ready")}</Badge> : <FileChip node={node} />}
         </div>
-        <div className="grid gap-2 pt-1">
+        <div className="grid min-w-0 grid-cols-1 gap-2 pt-1">
           <Button asChild size="sm" className="min-h-11 w-full text-[15px]">
             <Link href={`/courses/${courseId}/items/${node.id}`}>
               {isVideo ? <Play aria-hidden /> : <Eye aria-hidden />}
@@ -294,7 +294,7 @@ function MoveDialog({
         {targets.length === 0 ? (
           <p className={note}>{t("none")}</p>
         ) : (
-          <ul className="grid max-h-[50dvh] gap-1 overflow-y-auto">
+          <ul className="grid max-h-[50dvh] grid-cols-1 gap-1 overflow-y-auto">
             {targets.map((x) => (
               <li key={x.id ?? "top"}>
                 <button

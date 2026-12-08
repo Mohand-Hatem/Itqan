@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 // docs/11-design.md §5: .chip (dash.css). Always carries a word; the dot alone never means anything (§9).
 const badgeVariants = cva(
-  "inline-flex min-h-[26px] w-fit shrink-0 items-center gap-1.5 rounded-full px-2.5 py-[3px] text-[12.5px] font-semibold whitespace-nowrap before:size-[7px] before:rounded-full before:bg-current before:content-['']",
+  "inline-flex min-h-[26px] w-fit max-w-full shrink-0 items-center gap-1.5 overflow-hidden rounded-full px-2.5 py-[3px] text-[12.5px] font-semibold whitespace-nowrap before:size-[7px] before:shrink-0 before:rounded-full before:bg-current before:content-['']",
   {
     variants: {
       variant: {

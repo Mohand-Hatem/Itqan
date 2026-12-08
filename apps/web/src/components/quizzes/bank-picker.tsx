@@ -1,5 +1,7 @@
 "use client";
 
+import { Plus } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadio
 import { FilterTrigger } from "@/components/ui/filter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAllCourses } from "@/lib/courses";
-import { type Question, groupBanks, useBankQuestions, useBanks } from "@/lib/questions";
+import { type Question, type QuestionBank, groupBanks, useBankQuestions, useBanks } from "@/lib/questions";
 import { DIFF } from "./question-card";
 
 // "Add from a bank" in the builder (not on the screen, which jumps to the banks view): tick questions from
@@ -22,12 +24,16 @@ export function BankPicker({
   courseId,
   picked,
   onAdd,
+  onCreateBank,
+  onCreateQuestion,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   courseId: string;
   picked: readonly string[];
   onAdd: (questions: Question[]) => void;
+  onCreateBank?: () => void;
+  onCreateQuestion?: (bank: QuestionBank) => void;
 }) {
   const t = useTranslations("quizzes.picker");
   const tq = useTranslations("quizzes.question");
@@ -56,7 +62,27 @@ export function BankPicker({
         <DialogTitle>{t("title")}</DialogTitle>
         <DialogDescription className="text-[13.5px] text-ink-2">{t("hint")}</DialogDescription>
         {usable.length === 0 && banks.isSuccess ? (
-          <p className="py-4 text-center text-ink-2">{t("noBanks")}</p>
+          <div className="grid justify-items-center gap-3 py-5 text-center">
+            <p className="text-ink-2">{t("noBanks")}</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {onCreateBank && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    close(false);
+                    onCreateBank();
+                  }}
+                >
+                  <Plus aria-hidden />
+                  {t("newBank")}
+                </Button>
+              )}
+              <Button asChild variant="light" size="sm">
+                <Link href="/quizzes/banks">{t("openBanks")}</Link>
+              </Button>
+            </div>
+          </div>
         ) : (
           <>
             <DropdownMenu>
@@ -81,7 +107,22 @@ export function BankPicker({
               {list.isPending && bank ? (
                 [0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)
               ) : questions.length === 0 ? (
-                <p className="py-4 text-center text-ink-2">{t("emptyBank")}</p>
+                <div className="grid justify-items-center gap-3 py-5 text-center">
+                  <p className="text-ink-2">{t("emptyBank")}</p>
+                  {bank && onCreateQuestion && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        close(false);
+                        onCreateQuestion(bank);
+                      }}
+                    >
+                      <Plus aria-hidden />
+                      {t("newQuestion")}
+                    </Button>
+                  )}
+                </div>
               ) : (
                 questions.map((q) => {
                   const already = picked.includes(q.id);

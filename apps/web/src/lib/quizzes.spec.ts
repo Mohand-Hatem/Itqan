@@ -161,22 +161,32 @@ describe("quizRefusal", () => {
 
 describe("partsOf and toggleTarget (who the quiz is for)", () => {
   const node = (id: string, kind: string, children: unknown[] = []) => ({ id, kind, title: id, children }) as never;
-  const tree = [node("ch1", "chapter", [node("l1", "lecture", [node("v1", "video")]), node("l2", "lecture"), node("f1", "folder")]), node("l3", "lecture")];
+  const tree = [
+    node("ch1", "chapter", [
+      node("l1", "lecture", [node("v1", "video")]),
+      node("l2", "lecture"),
+      node("f1", "folder", [node("l4", "lecture"), node("file1", "file")]),
+    ]),
+    node("l3", "lecture"),
+  ];
 
-  it("lists chapters and their lectures, nothing else", () => {
+  it("lists chapters, folders, and lectures in tree order, skipping leaf items", () => {
     expect(partsOf(tree)).toEqual([
-      { id: "ch1", title: "ch1", chapterId: null, lectures: 2 },
-      { id: "l1", title: "l1", chapterId: "ch1", lectures: 0 },
-      { id: "l2", title: "l2", chapterId: "ch1", lectures: 0 },
-      { id: "l3", title: "l3", chapterId: null, lectures: 0 },
+      { id: "ch1", title: "ch1", kind: "chapter", parentId: null, depth: 0, subParts: 3 },
+      { id: "l1", title: "l1", kind: "lecture", parentId: "ch1", depth: 1, subParts: 0 },
+      { id: "l2", title: "l2", kind: "lecture", parentId: "ch1", depth: 1, subParts: 0 },
+      { id: "f1", title: "f1", kind: "folder", parentId: "ch1", depth: 1, subParts: 1 },
+      { id: "l4", title: "l4", kind: "lecture", parentId: "f1", depth: 2, subParts: 0 },
+      { id: "l3", title: "l3", kind: "lecture", parentId: null, depth: 0, subParts: 0 },
     ]);
   });
 
-  it("a chapter ticks and unticks its lectures; unticking a lecture unticks its chapter", () => {
+  it("a container ticks and unticks its descendants; unticking a child unticks its ancestors", () => {
     const parts = partsOf(tree);
-    expect(toggleTarget(parts, [], "ch1").sort()).toEqual(["ch1", "l1", "l2"]);
-    expect(toggleTarget(parts, ["ch1", "l1", "l2", "l3"], "ch1")).toEqual(["l3"]);
-    expect(toggleTarget(parts, ["ch1", "l1", "l2"], "l2").sort()).toEqual(["l1"]);
+    expect(toggleTarget(parts, [], "ch1").sort()).toEqual(["ch1", "f1", "l1", "l2", "l4"]);
+    expect(toggleTarget(parts, ["ch1", "l1", "l2", "f1", "l4", "l3"], "ch1")).toEqual(["l3"]);
+    expect(toggleTarget(parts, ["ch1", "l1", "l2", "f1", "l4"], "l4").sort()).toEqual(["l1", "l2"]);
+    expect(toggleTarget(parts, [], "f1").sort()).toEqual(["f1", "l4"]);
     expect(toggleTarget(parts, [], "l3")).toEqual(["l3"]);
   });
 });
