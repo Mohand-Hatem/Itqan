@@ -72,6 +72,7 @@ export class CommentsService {
       id: string;
       contentItemId: string;
       deletedAt: Date | null;
+      hiddenAt: Date | null;
       author: { role: Role; userId: string };
     } | null = null;
     if (dto.parentId) {
@@ -81,10 +82,16 @@ export class CommentsService {
           id: true,
           contentItemId: true,
           deletedAt: true,
+          hiddenAt: true,
           author: { select: { role: true, userId: true } },
         },
       });
-      if (!parent || parent.deletedAt !== null || parent.contentItemId !== contentItemId) {
+      if (
+        !parent ||
+        parent.deletedAt !== null ||
+        parent.contentItemId !== contentItemId ||
+        (actor.role === "student" && parent.hiddenAt !== null)
+      ) {
         throw new BadRequestException("Parent comment not found in this content item");
       }
     }
@@ -184,7 +191,12 @@ export class CommentsService {
     let where: any = {
       contentItemId,
       deletedAt: null,
-      ...(actor.role === "student" ? { hiddenAt: null } : {}),
+      ...(actor.role === "student"
+        ? {
+            hiddenAt: null,
+            OR: [{ parentId: null }, { parent: { hiddenAt: null, deletedAt: null } }],
+          }
+        : {}),
     };
 
     if (query.cursor) {

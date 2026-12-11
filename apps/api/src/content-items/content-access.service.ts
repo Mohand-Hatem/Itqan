@@ -77,9 +77,9 @@ export class ContentAccessService {
   async access(itemId: string, user: AuthUser, isStudent: boolean): Promise<ContentAccessResponse> {
     const item = await this.db.contentItem.findFirst({
       where: { id: itemId, deletedAt: null },
-      include: { asset: true },
+      include: { asset: true, course: { select: { deletedAt: true } } },
     });
-    if (!item) throw notFound();
+    if (!item || item.course.deletedAt !== null) throw notFound();
     if (isStudent) {
       await this.checkStudentCourse(item.courseId, user);
       if (!(await this.visibleItemIds(item.courseId)).has(item.id)) throw notFound();

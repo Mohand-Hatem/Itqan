@@ -532,6 +532,60 @@
         ]
       }
     },
+    "/api/me/courses": {
+      "get": {
+        "operationId": "listMyCourses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`"
+          }
+        },
+        "tags": [
+          "Enrollments & Course Access"
+        ],
+        "summary": "List the student's active enrolled courses",
+        "description": "Returns the signed-in student's active enrollments in published courses of this academy, with published item completion counts and the most recently opened resume item.\n\n**Who:** student of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/me/quizzes": {
+      "get": {
+        "operationId": "listMyQuizzes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`, `DEVICE_NOT_REGISTERED`"
+          }
+        },
+        "tags": [
+          "Assessments & Attempts"
+        ],
+        "summary": "List the student's published exams",
+        "description": "Returns published quizzes across the signed-in student's active enrollments in published courses, with timing window state, active attempt pointer, and submitted attempt summaries (unreleased grades are null).\n\n**Who:** student of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
     "/api/device-requests": {
       "post": {
         "operationId": "requestDeviceChange",
@@ -687,7 +741,7 @@
           "Devices & Device Requests"
         ],
         "summary": "Send a general support request",
-        "description": "**Who:** student, teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "description": "**Who:** student of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
         "security": [
           {
             "cookie": []
@@ -923,7 +977,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "`INVALID_BODY`"
+            "description": "`INVALID_BODY`, `ONLY_GENERAL_CLOSEABLE`"
           },
           "401": {
             "description": "Not signed in."
@@ -1034,6 +1088,51 @@
         ],
         "summary": "End all of a student's sessions",
         "description": "On every academy; devices stay. By membership, so it reaches only this academy's students. Audited.\n\n**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/students/{membershipId}/resend-verification": {
+      "post": {
+        "operationId": "resendStudentVerification",
+        "parameters": [
+          {
+            "name": "membershipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `ROLE_FORBIDDEN`"
+          },
+          "404": {
+            "description": "`STUDENT_NOT_FOUND`"
+          },
+          "409": {
+            "description": "`ALREADY_VERIFIED`, `ACCOUNT_NOT_PENDING`"
+          },
+          "429": {
+            "description": "Rate limit reached."
+          }
+        },
+        "tags": [
+          "Student Management"
+        ],
+        "summary": "Resend the email confirmation link for a pending student",
+        "description": "Teacher or assistant. Sends a fresh verification link pointing at the student's own academy site (10S.14). Refuses already-verified or non-pending accounts. Audited.\n\n**Who:** teacher, assistant of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.\n\n**Rate limit:** 5 per minute per staff + student.",
         "security": [
           {
             "cookie": []
@@ -9014,6 +9113,246 @@
         }
       }
     },
+    "/api/push-tokens/config": {
+      "get": {
+        "operationId": "getPushConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "config": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "apiKey": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "authDomain": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "messagingSenderId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "appId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "vapidKey": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "apiKey",
+                        "authDomain",
+                        "projectId",
+                        "messagingSenderId",
+                        "appId",
+                        "vapidKey"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "enabled",
+                    "config"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `DEVICE_NOT_REGISTERED`"
+          }
+        },
+        "tags": [
+          "Notifications & Announcements"
+        ],
+        "summary": "Get Firebase web push client configuration",
+        "description": "Returns `{ enabled: false, config: null }` when Firebase credentials are not configured on the server.\n\n**Who:** any signed-in member of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/push-tokens": {
+      "post": {
+        "operationId": "registerPushToken",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "deviceId": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "createdAt": {}
+                  },
+                  "required": [
+                    "id",
+                    "deviceId",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_BODY`"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `DEVICE_NOT_REGISTERED`"
+          },
+          "429": {
+            "description": "Rate limit reached."
+          }
+        },
+        "tags": [
+          "Notifications & Announcements"
+        ],
+        "summary": "Register an FCM web push token for the current device",
+        "description": "Ties the token to the signed-in user and (for students) their active device so revoking the device deletes the token immediately.\n\n**Who:** any signed-in member of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.\n\n**Rate limit:** 20 per minute per user.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 512
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "token": "fcm_example_registration_token_1234567890"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/push-tokens/remove": {
+      "post": {
+        "operationId": "deletePushToken",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "deleted"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_BODY`"
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "403": {
+            "description": "`USER_SUSPENDED`, `PASSWORD_CHANGE_REQUIRED`, `NO_ACCESS`, `TENANT_PAUSED`, `DEVICE_NOT_REGISTERED`"
+          },
+          "429": {
+            "description": "Rate limit reached."
+          }
+        },
+        "tags": [
+          "Notifications & Announcements"
+        ],
+        "summary": "Unregister an FCM web push token",
+        "description": "**Who:** any signed-in member of this academy, and the super admin.\n\n**Authentication:** session cookie from `/api/auth/sign-in/email` (staff) or `/api/auth/sign-in/student`; students also send their device cookie.\n\n**Tenant scope:** academy host (`<slug>.<root>`); the academy comes from the Host header.\n\n**Rate limit:** 20 per minute per user.",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 512
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "token": "fcm_example_registration_token_1234567890"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sse": {
       "get": {
         "operationId": "openEventStream",
@@ -9156,7 +9495,8 @@
                   },
                   "body": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 4000
                   },
                   "courseId": {
                     "nullable": true,

@@ -1,4 +1,13 @@
 services:
+  web:
+    environment:
+      - NODE_ENV=production
+  sites:
+    environment:
+      - NODE_ENV=production
+  api:
+    environment:
+      - NODE_ENV=production
   nginx:
     ports:
       - "80:80"

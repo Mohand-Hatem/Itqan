@@ -126,4 +126,53 @@ describe("MeService", () => {
       "User not found",
     );
   });
+
+  it("scrubs defaultMaxDevices, asset IDs, and unknown keys from tenant.settings for students (Step 11.5)", async () => {
+    const richTenant = {
+      ...mockTenant,
+      settings: {
+        branding: {
+          logoAssetId: "019441a0-0000-7000-8000-000000000010",
+          faviconAssetId: "019441a0-0000-7000-8000-000000000011",
+          primaryColor: "#112233",
+          secondaryColor: "#445566",
+        },
+        hero: {
+          title: "Welcome",
+          subtitle: "Study here",
+          imageAssetId: "019441a0-0000-7000-8000-000000000012",
+        },
+        defaultMaxDevices: 3,
+        legacySecretKey: "should-not-leak",
+      },
+    };
+    const studentMembership = {
+      ...mockMembership,
+      role: "student" as const,
+      tenant: richTenant,
+    };
+    const mockDb = {
+      user: { findUnique: vi.fn().mockResolvedValue(mockUser) },
+      membership: { findMany: vi.fn().mockResolvedValue([studentMembership]) },
+      tenant: { findUnique: vi.fn().mockResolvedValue(richTenant) },
+    };
+
+    const service = new MeService(mockDb as unknown as PrismaClient);
+    const result = await runWithContext(
+      {
+        kind: "tenant",
+        tenantId: richTenant.id,
+        tenantSlug: richTenant.slug,
+        host: "math.localhost",
+      },
+      () => service.getMe(mockUser.id, studentMembership as unknown as Membership),
+    );
+
+    const s = result.tenant?.settings as Record<string, unknown>;
+    expect(s).toBeDefined();
+    expect(s["defaultMaxDevices"]).toBeUndefined();
+    expect(s["legacySecretKey"]).toBeUndefined();
+    expect(s["branding"]).toEqual({ primaryColor: "#112233", secondaryColor: "#445566" });
+    expect(s["hero"]).toEqual({ title: "Welcome", subtitle: "Study here" });
+  });
 });

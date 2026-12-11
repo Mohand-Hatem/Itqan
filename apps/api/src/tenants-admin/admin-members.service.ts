@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from "@nestjs/common";
 import { type Prisma, PrismaClient } from "@itqan/database";
 import {
@@ -15,6 +16,7 @@ import {
   ProvisioningReason,
 } from "@itqan/shared";
 import { AuditService } from "../audit/audit.service.js";
+import { SseService } from "../notifications/sse.service.js";
 import { assertTeacherRemains } from "./last-teacher.js";
 
 const memberInclude = {
@@ -50,6 +52,7 @@ export class AdminMembersService {
   constructor(
     @Inject(PrismaClient) private readonly db: PrismaClient,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Optional() @Inject(SseService) private readonly sseService?: SseService,
   ) {}
 
   async list(tenantId: string, query: AdminMemberListQuery): Promise<AdminMemberListResponse> {
@@ -116,6 +119,36 @@ export class AdminMembersService {
         data: { role: dto.role, status: dto.status },
         include: memberInclude,
       });
+
+      // Step 11.8: suspending a membership or switching staff role immediately evicts sessions and
+      // push tokens so open SSE streams and stale role sessions end at once.
+      const suspending = dto.status === "suspended" && member.status !== "suspended";
+      const roleChanged = dto.role !== undefined && dto.role !== member.role;
+      let sessionsEnded = 0;
+      if (suspending || roleChanged) {
+        const staffElsewhere = await tx.membership.count({
+          where: {
+            userId: member.userId,
+            id: { not: membershipId },
+            role: { in: ["teacher", "assistant"] },
+            status: "active",
+          },
+        });
+        const del = await tx.session.deleteMany({
+          where: {
+            userId: member.userId,
+            OR: [
+              { tenantId },
+              ...(staffElsewhere || member.user.isSuperAdmin ? [] : [{ tenantId: null, deviceId: null }]),
+            ],
+          },
+        });
+        sessionsEnded = del.count;
+        if (suspending) {
+          await tx.pushToken.deleteMany({ where: { tenantId, userId: member.userId } });
+        }
+      }
+
       await this.audit.record(
         {
           action: "member.update",
@@ -127,11 +160,24 @@ export class AdminMembersService {
             userId: member.userId,
             from: { role: member.role, status: member.status },
             to: { role: updated.role, status: updated.status },
+            ...(suspending || roleChanged ? { sessionsEnded } : {}),
           },
         },
         tx,
       );
-      return toMember(updated);
+      return { member: toMember(updated), evict: suspending || roleChanged, userId: member.userId, suspending };
+    }).then((res) => {
+      if (res.evict) {
+        this.sseService?.closeStreams(
+          res.userId,
+          {
+            event: "session_terminated",
+            data: { reason: res.suspending ? "MEMBERSHIP_SUSPENDED" : "ROLE_CHANGED" },
+          },
+          { tenantId },
+        );
+      }
+      return res.member;
     });
   }
 
@@ -170,6 +216,7 @@ export class AdminMembersService {
           ],
         },
       });
+      await tx.pushToken.deleteMany({ where: { tenantId, userId: member.userId } });
       await tx.membership.delete({ where: { id: membershipId } });
       await this.audit.record(
         {

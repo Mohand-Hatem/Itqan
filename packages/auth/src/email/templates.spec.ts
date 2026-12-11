@@ -70,7 +70,13 @@ describe("Email Templates (Arabic and English)", () => {
   });
 
   it("provides default test sender onboarding@resend.dev", () => {
-    expect(getDefaultFromEmail()).toBe("onboarding@resend.dev");
+    const prev = process.env["RESEND_FROM_EMAIL"];
+    delete process.env["RESEND_FROM_EMAIL"];
+    try {
+      expect(getDefaultFromEmail()).toBe("onboarding@resend.dev");
+    } finally {
+      if (prev !== undefined) process.env["RESEND_FROM_EMAIL"] = prev;
+    }
   });
 
   it("generates Arabic invitation email by default with course titles", () => {

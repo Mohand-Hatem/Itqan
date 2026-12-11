@@ -241,5 +241,49 @@ describe("Step 9.10a: Audit Log API with Filters (FR-A01)", () => {
       expect(allA.some((i) => i.id === logB.id)).toBe(false);
       expect(allA.some((i) => i.action === "tenant.b.action")).toBe(false);
     });
+
+    it("omits super-admin IP and User-Agent when read from a tenant audit view (Step 11.5)", async () => {
+      const t = await fx.tenant();
+      const teacher = await staff(t, "teacher");
+      const { user: superAdmin } = await fx.member(t.id, "student");
+      await systemPrisma.user.update({
+        where: { id: superAdmin.id },
+        data: { isSuperAdmin: true },
+      });
+
+      const saRow = await systemPrisma.auditLog.create({
+        data: {
+          tenantId: t.id,
+          actorUserId: superAdmin.id,
+          action: "tenant.update",
+          ip: "203.0.113.55",
+          userAgent: "SuperAdminBrowser/1.0",
+        },
+      });
+      const teacherRow = await systemPrisma.auditLog.create({
+        data: {
+          tenantId: t.id,
+          actorUserId: teacher.user.id,
+          action: "course.create",
+          ip: "198.51.100.12",
+          userAgent: "TeacherBrowser/1.0",
+        },
+      });
+
+      const res = await listAuditLogs(t, teacher.cookie, "?limit=20");
+      expect(res.status).toBe(200);
+      const items = (res.body as AuditLogListResponseDto).items;
+
+      const foundSa = items.find((i) => i.id === saRow.id);
+      expect(foundSa).toBeDefined();
+      expect(foundSa?.ip).toBeNull();
+      expect(foundSa?.userAgent).toBeNull();
+      expect(foundSa?.actor?.id).toBe(superAdmin.id);
+
+      const foundTeacher = items.find((i) => i.id === teacherRow.id);
+      expect(foundTeacher).toBeDefined();
+      expect(foundTeacher?.ip).toBe("198.51.100.12");
+      expect(foundTeacher?.userAgent).toBe("TeacherBrowser/1.0");
+    });
   });
 });

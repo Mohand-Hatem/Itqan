@@ -213,7 +213,82 @@ This file outranks every skill. A skill's suggestion that changes a token, font 
 
 ## 12. Teacher sites (`apps/sites`)
 
-Not built yet. Each template has its own visual world, chosen per teacher. The first one, `templates/al-awal`, follows `screens/al-awal/` and the decisions in `screens/al-awal/PLAN.md`: petrol teal `#0D3B46`, amber `#D97706`, cream `#FAF8F5`, Arabic, light mode first. The student area inside the sites app is shared by every template and takes each academy's brand. The full rules for both are written here before 11.2 part (3) starts.
+Written at step 11.2.3a (2026-12-09). Every teacher-site and student-area page in `apps/sites` follows this section ([ADR-018](adr/018-one-sites-app-with-templates.md)).
+
+### 12.1 Templates and branding
+
+- **One app for every academy** (`apps/sites`, port 3001 behind Nginx). The academy comes only from the `Host` header (`<slug>.<root>` or a custom domain in `tenant_domains`), loaded on the server through `GET /api/public/settings`. Unknown hosts and unknown academies return HTTP 404.
+- **Template registry (`src/templates/registry.ts`):**
+  - `classic` (default): a clean, generic public site rendered solely from `GET /api/public/settings` (academy name, logo, hero title/subtitle/image, About and How It Works HTML, contact, social links). Any unknown `site.template` id falls back to `classic`.
+  - `al-awal`: bespoke template built from `screens/al-awal/` and its `PLAN.md` (Round 2: `index.html`, `about.html`, `how-it-works.html`), with no public course-catalog API calls (FR-T10: informational content only).
+- **Student area (`/learn/...` and auth/onboarding):** built once for every academy and shared across all templates, branded with the academy's colours, logo, favicon and name from `GET /api/public/settings`.
+
+### 12.2 Tokens (unified Round 2 set)
+
+Owner decision (2026-12-09): both the public pages and the student area share the Round-2 token set from `screens/al-awal/shared/tw-public.js` (unifying the older Round-1 student tokens).
+
+| Token | Default (`al-awal`) | Overridden by academy settings? | Use |
+|---|---|---|---|
+| `--site-primary` | `#0D3B46` | `branding.primaryColor` | Primary buttons, board ground, active accents, text selection |
+| `--site-primary-hover` | `#00252D` | Derived (darkened 25% toward black) | Primary hover |
+| `--site-board-deep` | `#07262E` | Derived (darkened 45% toward black) | Deep chalkboard panels |
+| `--site-board-border` | `#195361` | Derived (lightened 12% toward white) | Chalkboard dividers and borders |
+| `--site-on-primary` | `#FFFFFF` | Computed (`#FFFFFF` or `#1B1C1A` for ≥ 4.5:1 AA) | Text on primary surfaces |
+| `--site-accent` | `#D97706` | `branding.secondaryColor` | Secondary CTAs, focus ring, highlights |
+| `--site-accent-strong` | `#B45309` | Derived (darkened 18% toward black) | Accent hover |
+| `--site-on-accent` | `#1B1C1A` | Computed (`#1B1C1A` or `#FFFFFF` for ≥ 4.5:1 AA) | Text on accent buttons (never white on `#D97706`: 3.2:1 fails AA) |
+| `--site-accent-text` | `#92400E` | Fixed | Inline accent text on light surfaces |
+| `--site-accent-on-board` | `#FDBA74` | Fixed | Accent text/strokes on dark chalkboard panels |
+| `--site-bg` | `#FAF8F5` | Fixed | Page ground (warm cream) |
+| `--site-surface` | `#FFFFFF` | Fixed | Cards, panels, inputs |
+| `--site-surface-low` | `#F5F3F0` | Fixed | Subtle bands and secondary containers |
+| `--site-surface-high` | `#EAE8E5` | Fixed | Active fills, borders, skeleton ground |
+| `--site-border` | `#C1C8CA` | Fixed | Card and divider hairlines |
+| `--site-control-border` | `#71787B` | Fixed | Input and control outlines |
+| `--site-text` | `#1B1C1A` | Fixed | Body and headings |
+| `--site-text-muted` | `#41484A` | Fixed | Secondary copy |
+| `--site-success` | `#1B7F4B` | Fixed | Positive status |
+| `--site-warning-text` / `--site-warning-bg` | `#92400E` / `#FFF4D6` | Fixed | Warning banners and chips |
+| `--site-error` / `--site-error-bg` | `#BA1A1A` / `#FFDAD6` | Fixed | Error borders, text and banners |
+
+**Radii:** `--r-sm: 4px`, `--r-md: 8px`, `--r-lg: 12px`, `--r-xl: 16px`, `--r-full: 9999px`.
+**Spacing scale:** `4, 8, 16, 24, 40 px`.
+**Motion:** state change `150ms ease-out`, surface enter `240ms cubic-bezier(0.2, 0, 0, 1)`, surface exit `150ms cubic-bezier(0.3, 0, 1, 1)`. Under `prefers-reduced-motion: reduce`, decorative animations stop and drawings render complete; the video watermark switches to stepped jumps (`steps(1, end)`), because it is a deterrence feature (FR-C05).
+
+### 12.3 Typography, language and icons
+
+- **Fonts** (loaded via `next/font/google`, served by `apps/sites`):
+  - `--f-display`: **Alexandria** (500, 600, 700) — display, h1, h2, h3
+  - `--f-body`: **Noto Sans Arabic** (400, 500, 600, 700) — body (16px / 28px), small (15px / 25px), label (14px / 20px), caption (13px / 20px)
+  - `--f-code`: **JetBrains Mono** (400, 500, 600) — access codes, formulas, timers (always LTR)
+- **Language & direction:** `next-intl` with `ar` (default, RTL, `ar-u-nu-arab` Arabic-Indic digits) and `en` (LTR, 0–9 digits), stored in `NEXT_LOCALE` cookie (same rules as §7). Logical CSS only (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`).
+- **Icons:** `lucide-react` (no runtime Material Symbols CDN font request, so icons never flash ligature text and CSP stays strict).
+
+### 12.4 Screen differences from `screens/al-awal/`
+
+- **No guardian consent (ADR-017):** omit the under-18 checkbox and guardian fields from registration, the `#guardian` box on How It Works, the `#consent` state in Course and Profile, and all guardian-consent login states.
+- **No public course catalog (FR-T10):** public pages never query `GET /courses` or expose database courses; signed-in students see only their own enrolled courses under `/learn`.
+- **No sample-only review bars (`.demo`):** real API states drive every banner, empty state and blocked screen.
+- **Dark mode:** light mode only in MVP (matches `apps/web` and `PLAN.md` S4).
+
+### 12.5 Routes and their screens (`apps/sites`)
+
+| Step(s) | Page | Screen | Route |
+|---|---|---|---|
+| 11.2.3b | Home (landing) | `screens/al-awal/index.html` (or `classic`) | `/` |
+| 11.2.3b | About | `screens/al-awal/about.html` (or `classic`) | `/about` |
+| 11.2.3b | How it works | `screens/al-awal/how-it-works.html` (or `classic`) | `/how-it-works` |
+| 10.5, 11.2.3b | Privacy policy & Terms | Shared legal layout (`docs/legal/`) | `/privacy`, `/terms` |
+| 4.5, 10R.3 | Student sign-in, forgot/reset/change password | `screens/al-awal/login.html` | `/login`, `/forgot-password`, `/reset-password`, `/change-password` |
+| 6.4 (student) | Accept student invitation | `screens/al-awal/login.html` (`#join`) | `/join` |
+| 6.6b (student) | Register with access code | `screens/al-awal/login.html` (`#code`) | `/redeem` |
+| 5.5 | Blocked screens (device limit, other session, suspended, paused) | `screens/al-awal/login.html` (blocked) | `/blocked` |
+| 4.9b, 9.3, 9.6b | Student home, announcements, notifications | Student shell + `course.html` header/bottom bar | `/learn`, `/learn/announcements`, `/learn/notifications` |
+| 7.7–7.9, 9.7b | Course tree, video + watermark, PDF viewer, lesson Q&A | `screens/al-awal/course.html` | `/learn/courses/[courseId]/[[...itemId]]` |
+| 8.9, 8.11 | Exam list, intro, taking, results & review | `screens/al-awal/quiz.html` | `/learn/exams`, `/learn/exams/[quizId]`, `/learn/results` |
+| 5.10b, 6.6b | Profile, devices, redeem code, grades, password | `screens/al-awal/profile.html` | `/learn/profile` |
+| 9.8b | Support requests (guest & signed-in) | `screens/al-awal/support.html` | `/support`, `/learn/support` |
+| 11.2.3a | Unknown site / 404 / 500 error | Shared state card | `not-found`, `error` |
 
 ## 13. Pages and their screens
 

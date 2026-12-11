@@ -1,4 +1,5 @@
-// Step 5.9: staff actions on a student's access (docs/05-auth-devices.md §7, FR-D02, FR-D06).
+// Step 5.9 + 11.4: staff actions on a student's access (docs/05-auth-devices.md §7, FR-D02, FR-D06).
+import { clearTestMailbox, getLastSentEmail } from "@itqan/auth";
 import { systemPrisma } from "@itqan/database";
 import { AccessReasonCode } from "@itqan/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -236,5 +237,67 @@ describe("staff actions: tenant isolation", () => {
     expect(
       (await systemPrisma.membership.findUniqueOrThrow({ where: { id: membership.id } })).status,
     ).toBe("active");
+  });
+});
+
+describe("POST /api/students/:membershipId/resend-verification (step 11.4)", () => {
+  it("resends a verification link on the student's academy site for a pending student and audits it", async () => {
+    clearTestMailbox();
+    const t = await fx.tenant();
+    const teacher = await fx.staffLogin(t);
+    const { user, membership } = await fx.member(t.id);
+    await systemPrisma.user.update({
+      where: { id: user.id },
+      data: { status: "pending", emailVerified: false },
+    });
+
+    const res = await as(t, teacher.cookie, "POST", `/students/${membership.id}/resend-verification`);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ membershipId: membership.id, sent: true });
+
+    const mail = getLastSentEmail(user.email);
+    expect(mail?.type).toBe("verification");
+    expect(mail?.url).toBeTruthy();
+    expect(new URL(mail!.url!).hostname).toBe(`${t.slug}.localhost`);
+
+    const entries = await auditOf(t.id, membership.id);
+    expect(entries.some((e) => e.action === "student.verification_resend" && e.actorUserId === teacher.user.id)).toBe(true);
+  });
+
+  it("refuses already-verified students (ALREADY_VERIFIED) and active unverified accounts (ACCOUNT_NOT_PENDING)", async () => {
+    clearTestMailbox();
+    const t = await fx.tenant();
+    const assistant = await fx.staffLogin(t, "assistant");
+
+    const verified = await fx.member(t.id);
+    const resVerified = await as(t, assistant.cookie, "POST", `/students/${verified.membership.id}/resend-verification`);
+    expect(resVerified.status).toBe(409);
+    expect(reasonOf(resVerified.body)).toBe("ALREADY_VERIFIED");
+    expect(getLastSentEmail(verified.user.email)).toBeUndefined();
+
+    const activeUnverified = await fx.member(t.id);
+    await systemPrisma.user.update({
+      where: { id: activeUnverified.user.id },
+      data: { status: "active", emailVerified: false },
+    });
+    const resActive = await as(t, assistant.cookie, "POST", `/students/${activeUnverified.membership.id}/resend-verification`);
+    expect(resActive.status).toBe(409);
+    expect(reasonOf(resActive.body)).toBe("ACCOUNT_NOT_PENDING");
+    expect(getLastSentEmail(activeUnverified.user.email)).toBeUndefined();
+  });
+
+  it("enforces tenant isolation (404) and blocks student callers (403)", async () => {
+    const [a, b] = [await fx.tenant(), await fx.tenant()];
+    const teacherA = await fx.staffLogin(a);
+    const { user: studentB, membership: memB } = await fx.member(b.id);
+    await systemPrisma.user.update({ where: { id: studentB.id }, data: { status: "pending", emailVerified: false } });
+
+    expect((await as(a, teacherA.cookie, "POST", `/students/${memB.id}/resend-verification`)).status).toBe(404);
+
+    const { user: studentA, membership: memA } = await fx.member(a.id);
+    const browser = await fx.studentLogin(a, studentA.email);
+    const denied = await as(a, browser.cookies, "POST", `/students/${memA.id}/resend-verification`);
+    expect(denied.status).toBe(403);
+    expect(reasonOf(denied.body)).toBe(AccessReasonCode.ROLE_FORBIDDEN);
   });
 });

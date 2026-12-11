@@ -51,6 +51,8 @@ import {
   CreateAnnouncementSchema,
   CreateCommentSchema,
   CreateGeneralSupportRequestSchema,
+  DeletePushTokenResponseSchema,
+  DeletePushTokenSchema,
   DeviceRequestBodySchema,
   EnrollmentCreateSchema,
   HealthCheckSchema,
@@ -74,12 +76,15 @@ import {
   MeResponseSchema,
   ProgressUpdateSchema,
   ProvisionResultSchema,
+  PushConfigResponseSchema,
   QuestionBankCreateSchema,
   QuestionBankQuerySchema,
   QuestionBankUpdateSchema,
   QuestionCreateSchema,
   QuestionQuerySchema,
   QuestionUpdateSchema,
+  RegisterPushTokenResponseSchema,
+  RegisterPushTokenSchema,
   QuizCreateSchema,
   QuizListQuerySchema,
   QuizReleaseGradesResponseSchema,
@@ -217,6 +222,22 @@ export const operations: Record<string, OperationDoc> = {
     description:
       "Newest first; `current` marks the device of this session. Revoked devices are not listed. " +
       "Devices belong to the person, so every academy returns the same list.",
+  },
+  MeController_getMyCourses: {
+    id: "listMyCourses",
+    tag: "Enrollments & Course Access",
+    summary: "List the student's active enrolled courses",
+    description:
+      "Returns the signed-in student's active enrollments in published courses of this academy, " +
+      "with published item completion counts and the most recently opened resume item.",
+  },
+  MeController_getMyQuizzes: {
+    id: "listMyQuizzes",
+    tag: "Assessments & Attempts",
+    summary: "List the student's published exams",
+    description:
+      "Returns published quizzes across the signed-in student's active enrollments in published courses, " +
+      "with timing window state, active attempt pointer, and submitted attempt summaries (unreleased grades are null).",
   },
 
   // ── Platform Administration ─────────────────────────────────────────────────────────────────
@@ -487,6 +508,15 @@ export const operations: Record<string, OperationDoc> = {
     description: "On every academy; devices stay. By membership, so it reaches only this academy's students. Audited.",
     body: null,
     errors: { 404: ["STUDENT_NOT_FOUND"] },
+  },
+  StudentsAccessController_resendVerification: {
+    id: "resendStudentVerification",
+    tag: "Student Management",
+    summary: "Resend the email confirmation link for a pending student",
+    description:
+      "Teacher or assistant. Sends a fresh verification link pointing at the student's own academy site (10S.14). Refuses already-verified or non-pending accounts. Audited.",
+    body: null,
+    errors: { 404: ["STUDENT_NOT_FOUND"], 409: ["ALREADY_VERIFIED", "ACCOUNT_NOT_PENDING"] },
   },
 
   // ── Invitations & Joining ───────────────────────────────────────────────────────────────────
@@ -886,7 +916,7 @@ export const operations: Record<string, OperationDoc> = {
     tag: "Devices & Device Requests",
     summary: "Answer and close a general support request",
     body: RespondSupportRequestSchema,
-    errors: { 409: ["REQUEST_NOT_OPEN"] },
+    errors: { 400: ["ONLY_GENERAL_CLOSEABLE"], 409: ["REQUEST_NOT_OPEN"] },
   },
 
   // ── Assessments & Attempts ──────────────────────────────────────────────────────────────────
@@ -1180,6 +1210,32 @@ export const operations: Record<string, OperationDoc> = {
     summary: "Mark notifications read",
     body: MarkNotificationsReadSchema,
     response: MarkNotificationsReadResponseSchema,
+  },
+  PushTokensController_getConfig: {
+    id: "getPushConfig",
+    tag: "Notifications & Announcements",
+    summary: "Get Firebase web push client configuration",
+    description:
+      "Returns `{ enabled: false, config: null }` when Firebase credentials are not configured on the server.",
+    response: PushConfigResponseSchema,
+  },
+  PushTokensController_register: {
+    id: "registerPushToken",
+    tag: "Notifications & Announcements",
+    summary: "Register an FCM web push token for the current device",
+    description:
+      "Ties the token to the signed-in user and (for students) their active device so revoking the device deletes the token immediately.",
+    body: RegisterPushTokenSchema,
+    response: RegisterPushTokenResponseSchema,
+    example: { token: "fcm_example_registration_token_1234567890" },
+  },
+  PushTokensController_remove: {
+    id: "deletePushToken",
+    tag: "Notifications & Announcements",
+    summary: "Unregister an FCM web push token",
+    body: DeletePushTokenSchema,
+    response: DeletePushTokenResponseSchema,
+    example: { token: "fcm_example_registration_token_1234567890" },
   },
   SseController_stream: {
     id: "openEventStream",

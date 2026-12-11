@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const CreateAnnouncementSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(255),
-  body: z.string().trim().min(1, "Body is required"),
+  body: z.string().trim().min(1, "Body is required").max(4000, "Body is too long"),
   courseId: z.string().uuid("Invalid course ID").optional().nullable(),
 });
 

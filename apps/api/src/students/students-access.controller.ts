@@ -9,7 +9,9 @@ import {
   Patch,
   Post,
   Req,
+  UseGuards,
 } from "@nestjs/common";
+import { SkipThrottle, Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { StudentAccessPatchSchema } from "@itqan/shared";
 import type { Request } from "express";
 import { Roles } from "../auth/roles.decorator.js";
@@ -41,6 +43,18 @@ export class StudentsAccessController {
     @Req() req: Request,
   ) {
     return this.service.forceSignOut(membershipId, req.user!.id);
+  }
+
+  @Post(":membershipId/resend-verification")
+  @HttpCode(200)
+  @UseGuards(ThrottlerGuard)
+  @SkipThrottle({ email: true, ip: true, code: true, push: true })
+  @Throttle({ resend: { limit: 5, ttl: 60_000 } })
+  resendVerification(
+    @Param("membershipId", new ParseUUIDPipe()) membershipId: string,
+    @Req() req: Request,
+  ) {
+    return this.service.resendVerification(membershipId, req.user!.id);
   }
 
   @Patch(":membershipId")

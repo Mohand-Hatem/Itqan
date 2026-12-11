@@ -100,6 +100,7 @@ export class AuditService {
             id: true,
             name: true,
             email: true,
+            isSuperAdmin: true,
           },
         },
       },
@@ -122,13 +123,22 @@ export class AuditService {
       }
     }
 
+    const isTenantView = getRequestContext()?.kind === "tenant";
+
     return {
-      items: page.map(({ actorUser, ...r }) => ({
-        ...r,
-        meta: (r.meta ?? {}) as Record<string, unknown>,
-        actor: actorUser,
-        actorRole: actorUser ? (roleByUserId.get(actorUser.id) ?? null) : null,
-      })),
+      items: page.map(({ actorUser, ...r }) => {
+        const redactSuperAdminNetwork = isTenantView && Boolean(actorUser?.isSuperAdmin);
+        return {
+          ...r,
+          ip: redactSuperAdminNetwork ? null : r.ip,
+          userAgent: redactSuperAdminNetwork ? null : r.userAgent,
+          meta: (r.meta ?? {}) as Record<string, unknown>,
+          actor: actorUser
+            ? { id: actorUser.id, name: actorUser.name, email: actorUser.email }
+            : null,
+          actorRole: actorUser ? (roleByUserId.get(actorUser.id) ?? null) : null,
+        };
+      }),
       nextCursor: rows.length > limit ? page.at(-1)!.id : null,
     };
   }

@@ -436,6 +436,22 @@ export const TENANT_FIXTURES: Record<string, MakeRow> = {
   },
   TenantDomain: (db, tenantId) =>
     db.tenantDomain.create({ data: { tenantId, host: `fixture-${randomUUID().slice(0, 8)}.test` } }),
+  PushToken: async (db, tenantId) => {
+    const user = await db.user.create({
+      data: { email: `fixture-push-${randomUUID()}@example.com`, name: "Push Fixture User" },
+    });
+    const device = await db.device.create({
+      data: { userId: user.id, status: "active", secretHash: randomUUID() },
+    });
+    return db.pushToken.create({
+      data: {
+        tenantId,
+        userId: user.id,
+        deviceId: device.id,
+        token: `fixture-fcm-token-${randomUUID()}`,
+      },
+    });
+  },
 };
 
 export type FixtureTenant = {

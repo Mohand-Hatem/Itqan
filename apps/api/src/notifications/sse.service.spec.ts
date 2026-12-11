@@ -1,17 +1,30 @@
 import { EventEmitter } from "node:events";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { MAX_SSE_STREAMS_PER_USER, SseService } from "./sse.service.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  MAX_SSE_STREAMS_PER_USER,
+  MAX_SSE_TOTAL_CONNECTIONS,
+  MAX_SSE_WRITABLE_BYTES,
+  SSE_SESSION_SWEEP_CHUNK_SIZE,
+  SseService,
+} from "./sse.service.js";
 import type { Response } from "express";
 
 class MockResponse extends EventEmitter {
   writableEnded = false;
   destroyed = false;
+  writableLength = 0;
   written: string[] = [];
 
   write(chunk: string): boolean {
     if (this.writableEnded || this.destroyed) return false;
     this.written.push(chunk);
     return true;
+  }
+
+  destroy(): void {
+    this.destroyed = true;
+    this.writableEnded = true;
+    this.emit("close");
   }
 
   end(): void {
@@ -225,6 +238,76 @@ describe("SseService (unit)", () => {
       expect(ended.writableEnded).toBe(true);
       expect(ended.written.some((w) => w.includes("event: session_terminated"))).toBe(true);
       expect(live.writableEnded).toBe(false);
+    });
+
+    it("drops a slow consumer whose writableLength exceeds MAX_SSE_WRITABLE_BYTES (Step 11.5)", () => {
+      const slow = register("c-slow", "u-slow");
+      slow.writableLength = MAX_SSE_WRITABLE_BYTES + 1;
+
+      const delivered = service.emitToUser("u-slow", {
+        event: "notification.created",
+        data: { id: "n1" },
+      });
+
+      expect(delivered).toBe(0);
+      expect(slow.destroyed).toBe(true);
+      expect(service.getConnectionCount("u-slow")).toBe(0);
+    });
+
+    it("enforces MAX_SSE_TOTAL_CONNECTIONS across users while allowing per-user eviction (Step 11.5)", () => {
+      for (let i = 0; i < MAX_SSE_TOTAL_CONNECTIONS; i++) {
+        const u = `user-${Math.floor(i / MAX_SSE_STREAMS_PER_USER)}`;
+        expect(
+          service.registerConnection({
+            id: `c-${i}`,
+            userId: u,
+            tenantId: "t1",
+            res: new MockResponse() as unknown as Response,
+            connectedAt: new Date(),
+          }),
+        ).toBe(true);
+      }
+      expect(service.getTotalConnectionCount()).toBe(MAX_SSE_TOTAL_CONNECTIONS);
+      expect(service.canAcceptConnection("brand-new-user")).toBe(false);
+      expect(
+        service.registerConnection({
+          id: "rejected",
+          userId: "brand-new-user",
+          tenantId: "t1",
+          res: new MockResponse() as unknown as Response,
+          connectedAt: new Date(),
+        }),
+      ).toBe(false);
+      // A user already at the per-user cap replaces their own oldest stream without growing total.
+      expect(service.canAcceptConnection("user-0")).toBe(true);
+    });
+
+    it("skips overlapping sweeps and chunks session id queries (Step 11.5)", async () => {
+      let releaseFirst!: () => void;
+      const firstGate = new Promise<void>((r) => {
+        releaseFirst = r;
+      });
+      const calls: number[] = [];
+      const db = {
+        session: {
+          findMany: vi.fn().mockImplementation(async (args: { where: { id: { in: string[] } } }) => {
+            calls.push(args.where.id.in.length);
+            if (calls.length === 1) await firstGate;
+            return args.where.id.in.map((id) => ({ id }));
+          }),
+        },
+      };
+      service = new SseService(db as never);
+      for (let i = 0; i < SSE_SESSION_SWEEP_CHUNK_SIZE + 10; i++) {
+        register(`c-${i}`, `u-${i}`, { sessionId: `sess-${i}` });
+      }
+
+      const first = service.sweepEndedSessions();
+      // Second sweep while first is in-flight must bail out immediately.
+      expect(await service.sweepEndedSessions()).toBe(0);
+      releaseFirst();
+      expect(await first).toBe(0);
+      expect(calls).toEqual([SSE_SESSION_SWEEP_CHUNK_SIZE, 10]);
     });
   });
 });

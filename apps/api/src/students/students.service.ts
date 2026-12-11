@@ -49,6 +49,20 @@ export class StudentsService {
       ];
     }
 
+    if (query.cursor) {
+      const cursorExists = await systemPrisma.membership.findFirst({
+        where: { id: query.cursor, tenantId, role: "student" },
+        select: { id: true },
+      });
+      if (!cursorExists) {
+        throw new BadRequestException({
+          statusCode: 400,
+          reason: "INVALID_CURSOR",
+          message: "Cursor record not found.",
+        });
+      }
+    }
+
     const rows = await systemPrisma.membership
       .findMany({
         where,
@@ -148,6 +162,7 @@ export class StudentsService {
             id: true,
             name: true,
             email: true,
+            status: true,
             emailVerified: true,
             maxDevices: true,
           },
@@ -293,6 +308,7 @@ export class StudentsService {
         name: membership.user.name,
         email: membership.user.email,
         emailVerified: membership.user.emailVerified,
+        userStatus: membership.user.status,
         phone: membership.phone,
         status: membership.status,
         maxDevices: membership.user.maxDevices,

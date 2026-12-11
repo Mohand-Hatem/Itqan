@@ -29,6 +29,7 @@ export default tseslint.config(
           packageDir: [
             ".",
             "./apps/web",
+            "./apps/sites",
             "./apps/api",
             "./packages/shared",
             "./packages/database",

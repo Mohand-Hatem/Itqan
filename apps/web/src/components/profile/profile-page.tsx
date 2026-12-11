@@ -3,6 +3,7 @@
 import { type TenantSettingsResponse, UPLOAD_LIMITS } from "@itqan/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Bell,
   Check,
   FileText,
   KeyRound,
@@ -27,7 +28,7 @@ import { ApiError, fetchApi } from "@/lib/browser-api";
 import { draftErrors, type SettingsDraft, settingsPatch, toDraft } from "@/lib/settings";
 import { checkFile, fileMime, putToStorage, sendFile } from "@/lib/uploads";
 import { AcademySections, type ImageSlot } from "./academy-sections";
-import { MeSection, SecuritySection } from "./me-sections";
+import { MeSection, NotificationsSection, SecuritySection } from "./me-sections";
 import { Toc } from "./profile-parts";
 
 // profile.html (step 7.12): my profile, password and sessions for all staff; the academy website settings for the teacher.
@@ -182,6 +183,7 @@ export function ProfilePage() {
   const you = [
     { id: "me", icon: UserRound, label: t("toc.me") },
     { id: "security", icon: KeyRound, label: t("toc.security") },
+    { id: "notifications", icon: Bell, label: t("toc.notifications") },
   ];
   const academyLinks = [
     { id: "academy", icon: Palette, label: t("toc.brand") },
@@ -205,6 +207,7 @@ export function ProfilePage() {
         <div className="grid min-w-0 gap-[18px] pb-24">
           <MeSection name={name} onName={setNameDraft} error={nameBad} />
           <SecuritySection />
+          <NotificationsSection />
           {!isTeacher ? (
             <Card className="grid justify-items-center gap-2.5 p-8 text-center">
               <span className="grid size-10 place-items-center rounded-xl bg-sun-tint">

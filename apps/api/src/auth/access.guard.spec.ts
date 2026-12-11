@@ -9,7 +9,11 @@ import { AccessReasonCode } from "@itqan/shared";
 import type { Request } from "express";
 import { describe, expect, it, vi } from "vitest";
 import { AccessGuard } from "./access.guard.js";
-import { ROLES_KEY, SUPER_ADMIN_ONLY_KEY } from "./roles.decorator.js";
+import {
+  ALLOW_ON_ADMIN_HOST_KEY,
+  ROLES_KEY,
+  SUPER_ADMIN_ONLY_KEY,
+} from "./roles.decorator.js";
 
 function createMockContext(user?: unknown): {
   context: ExecutionContext;
@@ -316,5 +320,62 @@ describe("AccessGuard (unit)", () => {
         );
       },
     );
+  });
+
+  it("fails closed with 403 NO_ACCESS when request context is missing on a protected route (Step 11.5)", async () => {
+    const reflector = {
+      getAllAndOverride: vi.fn().mockReturnValue(undefined),
+    } as unknown as Reflector;
+    const guard = new AccessGuard(reflector, {} as PrismaClient);
+    const { context } = createMockContext({
+      id: "u-no-ctx",
+      status: "active",
+      isSuperAdmin: false,
+    });
+
+    const err = await guard.canActivate(context).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ForbiddenException);
+    expect(((err as ForbiddenException).getResponse() as { reason: string }).reason).toBe(
+      AccessReasonCode.NO_ACCESS,
+    );
+  });
+
+  it("denies non-@AllowOnAdminHost routes on admin.<root> and allows @AllowOnAdminHost only for super admins (Step 11.8)", async () => {
+    const denyReflector = {
+      getAllAndOverride: vi.fn().mockImplementation((key) => {
+        if (key === ROLES_KEY) return ["teacher"];
+        return undefined;
+      }),
+    } as unknown as Reflector;
+    const allowReflector = {
+      getAllAndOverride: vi.fn().mockImplementation((key) => {
+        if (key === ALLOW_ON_ADMIN_HOST_KEY) return true;
+        return undefined;
+      }),
+    } as unknown as Reflector;
+
+    const superAdmin = { id: "sa-admin-host", status: "active", isSuperAdmin: true };
+    const regularUser = { id: "u-admin-host", status: "active", isSuperAdmin: false };
+
+    await runWithContext({ kind: "admin", ip: "127.0.0.1" }, async () => {
+      const denyGuard = new AccessGuard(denyReflector, {} as PrismaClient);
+      const { context: denyCtx } = createMockContext(superAdmin);
+      const err = await denyGuard.canActivate(denyCtx).catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(ForbiddenException);
+      expect(((err as ForbiddenException).getResponse() as { reason: string }).reason).toBe(
+        AccessReasonCode.NO_ACCESS,
+      );
+
+      const allowGuard = new AccessGuard(allowReflector, {} as PrismaClient);
+      const { context: allowSaCtx } = createMockContext(superAdmin);
+      expect(await allowGuard.canActivate(allowSaCtx)).toBe(true);
+
+      const { context: allowRegularCtx } = createMockContext(regularUser);
+      const nonSaErr = await allowGuard.canActivate(allowRegularCtx).catch((e: unknown) => e);
+      expect(nonSaErr).toBeInstanceOf(ForbiddenException);
+      expect(((nonSaErr as ForbiddenException).getResponse() as { reason: string }).reason).toBe(
+        AccessReasonCode.NO_ACCESS,
+      );
+    });
   });
 });

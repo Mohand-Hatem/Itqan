@@ -46,54 +46,54 @@ Built in Phase 11, in this order. "API from" is the Track A step the page uses.
 
 | Step | UI to build | API from |
 |---|---|---|
-| 3.1–3.7 | Design gate, tokens, fonts and RTL, components, layouts, middleware and branding, states pages | — |
-| 4.5 | Login, forgot-password and reset-password pages. On a teacher site the login posts to `/sign-in/student`; on the dashboard it posts to the staff sign-in `/sign-in/email` (10S.8). The dashboard pages are built (2026-12-03); the student sign-in waits for the sites app (11.2 part 3), with the `USE_DASHBOARD` banner. | 4.2, 4.4, 5.3 |
-| 4.9b | Frontend auth context, signed-in user in layouts. Built for the dashboard (2026-12-03): `QueryProvider`, live `useMe`, refusals → `/login?reason=`. The sites app gets its own for students (11.2 part 3). | 4.9a |
-| 5.5 | Blocked screens with reason messages, including `DEVICE_NOT_REGISTERED` on any API call. The `DEVICE_LIMIT` screen's "Request device change" asks for the password again and posts to `/device-requests`; it must show `REQUEST_ALREADY_OPEN` and `DEVICE_REQUEST_NOT_NEEDED`. The `SESSION_ON_OTHER_DEVICE` screen's "Request sign-out of other device" posts to `/signout-requests`; on `DEVICE_LIMIT` it offers the device change, and it shows `SIGN_OUT_REQUEST_NOT_NEEDED`. | 4.8, 5.3, 5.4, 5.6, 5.7 |
-| 5.8b | Dashboard requests page (approve and reject). Built (2026-12-03) with the 9.8b staff side: `/requests`. | 5.8a |
-| 5.10b | Student devices page | 5.10a |
-| 6.2 | Course list and course form. Built (2026-12-03): `/courses`, and the header of `/courses/[id]`. | 6.1 |
-| 6.4 | `/join` page: register or accept, including accept with password for an account that cannot sign in yet (10R.6). Staff invitations open on the dashboard, student invitations on the teacher site. Shows the one-academy refusal (10S.3). Staff side built (2026-12-03): the dashboard `/join` and the Invitations tab of `/accounts`; the student side waits for the sites app (11.2 part 3). | 6.3, 10R.6, 10S.3 |
-| 6.6b | Access codes (staff side) + register-with-code and redeem pages (student side). Staff side built (2026-12-05): Access codes tab on `/accounts?tab=codes` (teacher-only batch generator with one-time CSV download, batches table with usage meter and revoke confirm dialog), `/codes/[id]` batch detail (4-stat summary, contextual notices, status tabs, serial/prefix/student search, student profile links, assistant read-only view), and joining-code links from `/students/[id]` to `/codes/[batchId]`. The student side (register with code & redeem in account) waits for the sites app (11.2 part 3). | 6.5, 6.6a |
-| 6.8b | Students list and detail. Built (2026-12-03): the Students tab of `/accounts` and `/students/[id]`. | 6.8a |
-| 6.8c | Student page: quiz results with rescue buttons, progress, History, the joining code. Built (2026-12-03). | 6.8b |
-| 6.10b | Assistant management page. Built (2026-12-03): the Staff tab of `/accounts`. | 6.10a |
-| 6.11b | Super admin tenant list and create tenant | 6.11a |
-| 6.12b | Super admin pause, suspend, soft delete | 6.12a |
-| 7.3 | Upload component with progress. Built (2026-12-03): the drop zone, upload rows in the tree, the upload side panel, and "Video" and "File" in "Add" on `/courses/[id]`. | 7.1, 7.2 |
-| 7.6 (staff) | File and video review pages (`file-review.html`, `video-review.html`), "Replace the file", and review links in the course tree's side panel. Built (2026-12-05) at `/courses/[id]/items/[itemId]` (pdfjs-dist PDF viewer, image viewer, DOCX/PPTX download-only card, custom `<video>` player with moving watermark, publish checklists, in-place file replacement, and `uploadedBy`/`uploadedAt` on `GET /courses/:id/tree`). | 7.6 |
-| 7.5 | Tree editor with drag and drop. Built (2026-12-03): the tree, "Add" (chapter, lecture, folder, quiz link), the side panel, "Move to…" and Deleted items on `/courses/[id]`. Video and file in "Add" and the drop zone came with 7.3. | 7.4 |
-| 7.7 | Student course page (tree and viewer) | 7.6 |
-| 7.8 | PDF viewer and download policy | 7.6 |
-| 7.9 | Video player, URL refresh, moving watermark | 7.6 |
-| 7.12 | Settings page and public pages. Staff side built (2026-12-03): `/profile` (my profile, password and sessions; the academy settings for the teacher). The public pages wait for the sites app (11.2 part 3). | 7.11 |
-| — | The Notifications part of `/profile` ("Alerts in this browser", "Live updates"): it needs push and live updates first. | 9.3, 9.4 |
-| 8.2 | Question editor. Built (2026-12-03): `/quizzes/banks` (bank list, new bank, the bank's questions with the difficulty filter, the question editor, delete). | 8.1 |
-| — | An image on a question ("Add an image" in the editor): the API stores an image id, but no endpoint gives a URL to show it. Needs a small API step, best with the exam page. | 8.9 |
-| — | Renaming and deleting a question bank (the API has both; delete is teacher only). Owner's pick in 8.2: later. | 8.1 |
-| 8.4 | Quiz builder. Built (2026-12-04): `/quizzes` (the list, release grades, delete) and `/quizzes/new`, `/quizzes/[id]` (the builder: course, audience, hand-picked or random questions, settings, draft and publish). | 8.3 |
-| 8.9 | Exam-taking page with countdown and autosave status | 8.5–8.7 |
-| 8.11 | Results pages for students and staff. Staff side built (2026-12-04): `/quizzes/[id]/results` (numbers, release panel, attempts with Help) and the list's Attempts column. The student side (their results and review) waits for the sites app (11.2 part 3). | 8.10 |
-| 9.3 | Bell and notifications page. Staff side built (2026-12-04): the bell menu, `/notifications` (inbox, live over SSE) and the staff notifications (requests, lesson questions, closed quizzes). The student bell waits for the sites app (11.2 part 3). | 9.1, 9.2 |
-| 9.4 | FCM web push and service worker | 9.1 |
-| 9.6b | Announcements. Staff side built (2026-12-05): `/announcements` (whole academy or one course composer, live 120-character phone preview, inline confirmation, paginated sent history with `All / Whole academy / One course` filter, reach counts and author avatars). The student side (reading announcements on teacher sites) waits for the sites app (11.2 part 3). | 9.6a |
-| 9.7b | Lesson Q&A. Staff side built (2026-12-05): `/questions` inbox across all courses and lessons (`No reply yet / Answered / Hidden / All`, course filter, search, breadcrumb to `/courses/[id]`, threaded replies with inline edit for own replies, hide/unhide with hider attribution from audit logs, inline delete confirmation, live side-nav badge and SSE refresh on `lesson_question`). The student side (asking and reading Q&A under lessons) waits for the sites app (11.2 part 3). | 9.7a |
-| 9.8b | Support requests. The staff side is built with 5.8b (2026-12-03); the student side (open a request, see the answer) waits for the sites app (11.2 part 3). | 9.8a |
-| 9.9b | Analytics overview. Built (2026-12-05): `/` home page with the 4 KPI cards (`GET /analytics/overview`), Courses table with status filter (`GET /courses`), RTL/LTR 7-day Student activity gauge, inline open device/sign-out requests with Approve/Reject (`GET /support-requests?status=open`), and last-6-quizzes participation dot chart with dynamic clean scale (`GET /quizzes`). | 9.9a |
-| 9.10b | Audit log page with filters. Built (2026-12-05): top Sections switch on `/notifications` (`?tab=log`, teacher only; blue info note for assistants) and the Activity log tab with Who (staff + Sign-in attempts), About (5 server-side categories), From/To date range, expandable details drawer, failed sign-in highlight, and cursor pagination. `GET /audit-logs` gained `category` and `actorRole`. | 9.10a |
-| 10R.3 | Change-password screen: shown on 403 `PASSWORD_CHANGE_REQUIRED` or when `GET /me` says `mustChangePassword`; posts to Better Auth `/change-password` (12+ characters for staff) | 10R.3 |
-| 10R.4 | "Create student" form for teachers and assistants (direct creation, courses, "ask to change password" on by default), and the direct-creation form on the assistant page. Built (2026-12-05): `/students/new` (3 sections without guardian consent per ADR-017, password generator & strength meter, live summary, 409 conflict banners, one-time credentials screen linking to `/students/[id]`); the assistant direct-creation form was already built in 6.10b. | 10R.4 |
-| 10R.5 | Super admin tenant staff page: members list with filters, add (direct, link or invite), change role, suspend, remove, with the `LAST_TEACHER` message; tenant list and detail show all teachers and counts; set-password action on a user | 10R.3, 10R.5, 10R.6 |
-| 10R.6 | Invitation form with a role choice (teacher only: assistant or student) | 10R.6 |
-| 10S.7 | Audience label (school or college) on the super admin's create and edit tenant forms | 10S.7 |
-| 10S.8 | Central dashboard sign-in and shell: sidebar header with the academy name and logo, "Itqan dashboard" under it; the refusal shown to a student who signs in there | 10S.8 |
-| 10S.10 | Super admin tenant domains: list, add, make primary, remove | 10S.10 |
-| 10S.16 | Admin Dashboard student support: find a student, detail (devices, sessions, courses), status and device limit, force sign-out, revoke a device, the request inbox with approve and reject, end an enrollment, the academy's audit log | 10S.16 |
-| 10S.10 | Better Auth's emailed links (verification, password reset) built from the student's own site address instead of the one `BETTER_AUTH_URL` | 10S.10 |
-| 10S.10–11, ADR-018 | The sites app: host → academy, template registry, the first template `al-awal` (informational pages only: Home, About, How It Works, contact; no course catalog, FR-T10), then the student area (sign-in with device check, enrolled courses, video player, exam taking), built once for every academy | 10S.10, 10S.11, 10S.17 |
-| 11.3 | Content-Security-Policy for the web pages: nonce-based, allowing self, R2, Firebase and Sentry plus the design's font and script sources | 10.2a, 9.4, 12.5 |
-| 10.5 | Privacy policy and terms pages (Arabic and English) from `docs/legal/`, linked in the footer and accepted at registration | 10.5, 6.4, 6.6b, 7.12 |
-| 3.8 | Accessibility and responsive audit of everything above | — |
+| 3.1–3.7 | Design gate, tokens, fonts and RTL, components, layouts, middleware and branding, states pages. **Built** (2026-12-02, step 11.1; sites branding & middleware in 11.2.3a; Admin shell in 11.2.2a). | — |
+| 4.5 | Login, forgot-password and reset-password pages. **Built** across all 3 hosts: staff dashboard (2026-12-03), student sites app (2026-12-09, step 11.2.3c with `USE_DASHBOARD` & `USE_PRIMARY_DOMAIN`), and Admin Dashboard (2026-12-10, step 11.2.2a). | 4.2, 4.4, 5.3 |
+| 4.9b | Frontend auth context, signed-in user in layouts. **Built** for staff dashboard (2026-12-03), student sites app (`useStudentMe`, 2026-12-09, step 11.2.3c), and Admin Console (`loadAdmin`, 2026-12-10, step 11.2.2a). | 4.9a |
+| 5.5 | Blocked screens with reason messages (`DEVICE_LIMIT`, `SESSION_ON_OTHER_DEVICE`, `DEVICE_NOT_REGISTERED`), `/device-requests` and `/signout-requests` forms with `REQUEST_ALREADY_OPEN` & `*_NOT_NEEDED` states. **Built** in `apps/sites` at `/blocked` (2026-12-09, step 11.2.3c). | 4.8, 5.3, 5.4, 5.6, 5.7 |
+| 5.8b | Dashboard requests page (approve and reject). **Built** (2026-12-03) with the 9.8b staff side: `/requests`. | 5.8a |
+| 5.10b | Student devices page. **Built** in `apps/sites` on `/learn/profile` (`GET /api/me/devices`, 2026-12-09, step 11.2.3g). | 5.10a |
+| 6.2 | Course list and course form. **Built** (2026-12-03): `/courses`, and the header of `/courses/[id]`. | 6.1 |
+| 6.4 | `/join` page: register or accept, including accept with password (10R.6) and one-academy refusal (10S.3). **Built** for staff dashboard (2026-12-03) and student sites app (`/join?token=`, 2026-12-09, step 11.2.3c). | 6.3, 10R.6, 10S.3 |
+| 6.6b | Access codes (staff side) + register-with-code and redeem pages (student side). **Built** for staff (`/accounts?tab=codes`, `/codes/[id]`, 2026-12-05) and students (`/redeem` & `/learn/profile#subscriptions`, 2026-12-09, steps 11.2.3c & 11.2.3g). | 6.5, 6.6a |
+| 6.8b | Students list and detail. **Built** (2026-12-03): the Students tab of `/accounts` and `/students/[id]`. | 6.8a |
+| 6.8c | Student page: quiz results with rescue buttons, progress, History, the joining code. **Built** (2026-12-03). | 6.8b |
+| 6.10b | Assistant management page. **Built** (2026-12-03): the Staff tab of `/accounts`. | 6.10a |
+| 6.11b | Super admin tenant list and create tenant. **Built** on `admin.<root>` `/` (`AcademiesView` & `CreateAcademyDialog`, 2026-12-10, step 11.2.2a). | 6.11a |
+| 6.12b | Super admin pause, suspend, soft delete. **Built** on `admin.<root>` `/tenants/[id]` (confirmed role pauses, typed-slug delete, membership & global suspension, 2026-12-10, step 11.2.2b). | 6.12a |
+| 7.3 | Upload component with progress. **Built** (2026-12-03) on `/courses/[id]`. | 7.1, 7.2 |
+| 7.6 (staff) | File and video review pages (`file-review.html`, `video-review.html`), "Replace the file", and review links in `/courses/[id]/items/[itemId]`. **Built** (2026-12-05; RTL PDF canvas fixed 2026-12-10). | 7.6 |
+| 7.5 | Tree editor with drag and drop. **Built** (2026-12-03) on `/courses/[id]`. | 7.4 |
+| 7.7 | Student course page (tree and viewer). **Built** in `apps/sites` at `/learn/courses/[courseId]/[[...itemId]]` (2026-12-09, step 11.2.3e). | 7.6 |
+| 7.8 | PDF viewer and download policy. **Built** in `apps/sites` (`FileViewer` with `pdfjs-dist`, LTR Canvas2D fix, local CMaps/fonts, strict `view_only` gating, 2026-12-09/10). | 7.6 |
+| 7.9 | Video player, URL refresh, moving watermark. **Built** in `apps/sites` (`VideoPlayer` with custom overlay controls, container fullscreen keeping `.video-wm` visible, URL refresh, progress resume, 2026-12-09/10). | 7.6 |
+| 7.12 | Settings page and public pages. **Built** for staff (`/profile`, 2026-12-03) and teacher sites (`templates/al-awal` & `templates/classic`, 2026-12-09, step 11.2.3b). | 7.11 |
+| — | The Notifications part of `/profile` ("Alerts in this browser", "Live updates"): **Built & verified** (2026-12-11, step 9.4). | 9.3, 9.4 |
+| 8.2 | Question editor. **Built** (2026-12-03): `/quizzes/banks`. | 8.1 |
+| — | An image on a question ("Add an image" in the editor): deferred (optional follow-up). | 8.9 |
+| — | Renaming and deleting a question bank: owner's pick in 8.2 — deferred. | 8.1 |
+| 8.4 | Quiz builder. **Built** (2026-12-04): `/quizzes`, `/quizzes/new`, `/quizzes/[id]`. | 8.3 |
+| 8.9 | Exam-taking page with countdown and autosave status. **Built** in `apps/sites` at `/learn/exams`, `/learn/exams/[quizId]`, `/learn/attempts/[attemptId]` (2026-12-09, step 11.2.3f). | 8.5–8.7 |
+| 8.11 | Results pages for students and staff. **Built** for staff (`/quizzes/[id]/results`, 2026-12-04) and students (`/learn/attempts/[attemptId]/review`, 2026-12-09, step 11.2.3f). | 8.10 |
+| 9.3 | Bell and notifications page. **Built** for staff (`/notifications` + SSE, 2026-12-04) and students (`/learn/notifications` + SSE, 2026-12-09, step 11.2.3d). | 9.1, 9.2 |
+| 9.4 | FCM web push and service worker: **Built & verified** (2026-12-11, Firebase project `itqan-6bbcf`). | 9.1 |
+| 9.6b | Announcements. **Built** for staff (`/announcements`, 2026-12-05) and students (`/learn/announcements`, 2026-12-09, step 11.2.3d). | 9.6a |
+| 9.7b | Lesson Q&A. **Built** for staff (`/questions`, 2026-12-05) and students (`LessonQa` under course lessons, 2026-12-09, step 11.2.3e). | 9.7a |
+| 9.8b | Support requests. **Built** for staff (`/requests`, 2026-12-03) and students (`/learn/support`, 2026-12-09, step 11.2.3g). | 9.8a |
+| 9.9b | Analytics overview. **Built** (2026-12-05): `/` home page. | 9.9a |
+| 9.10b | Audit log page with filters. **Built** (2026-12-05): `/notifications?tab=log`. | 9.10a |
+| 10R.3 | Change-password screen (`PASSWORD_CHANGE_REQUIRED` / `mustChangePassword`). **Built** for staff (`/login` first step, 2026-12-03), students (`/change-password`, 2026-12-09, step 11.2.3c), and Admin (`/login` first step, 2026-12-10, step 11.2.2a). | 10R.3 |
+| 10R.4 | "Create student" form (`/students/new`) & direct assistant creation (`/accounts`). **Built** (2026-12-05). | 10R.4 |
+| 10R.5 | Super admin tenant staff page: members list, direct add/link/invite, role switch, suspend, remove with `LAST_TEACHER`, set password. **Built** on `admin.<root>` `/tenants/[id]` (2026-12-10, step 11.2.2b). | 10R.3, 10R.5, 10R.6 |
+| 10R.6 | Invitation form with role choice (teacher: assistant/student on `/accounts`; admin: teacher/assistant on `/tenants/[id]`). **Built** (2026-12-03 & 2026-12-10). | 10R.6 |
+| 10S.7 | Audience label (`school`/`college`) on Super Admin create and edit tenant forms. **Built** (2026-12-10, steps 11.2.2a & 11.2.2b). | 10S.7 |
+| 10S.8 | Central dashboard sign-in and shell: sidebar academy name/logo + "Itqan dashboard" + student refusal banner. **Built** (2026-12-03). | 10S.8 |
+| 10S.10 | Super admin tenant domains: list, add, make primary, remove. **Built** on `admin.<root>` `/tenants/[id]` (2026-12-10, step 11.2.2b). | 10S.10 |
+| 10S.16 | Admin Dashboard student support: student detail/rescue dialog, device limit, force sign-out, revoke device, request inbox approve/reject, end enrollment, academy audit log. **Built** on `admin.<root>` `/tenants/[id]` (2026-12-10, step 11.2.2c). | 10S.16 |
+| 10S.10 | Better Auth per-site emailed links (`linkOnOwnSite`). **Built** (2026-12-01, step 10S.14). | 10S.10 |
+| 10S.10–11, ADR-018 | The sites app (`apps/sites`): host → academy, template registry (`classic`, `al-awal`), informational public pages, full student area. **Built** (2026-12-09, steps 11.2.3a–g). | 10S.10, 10S.11, 10S.17 |
+| 11.3 | Content-Security-Policy for the web pages: **Built & verified** (2026-12-11; Sentry origin auto-enabled when `SENTRY_DSN` is set in 12.5). | 10.2a, 9.4, 12.5 |
+| 10.5 | Privacy policy and terms pages (Arabic and English) from `docs/legal/`. **Built** in `apps/sites` at `/privacy` and `/terms` (2026-12-09, step 11.2.3b). | 10.5, 6.4, 6.6b, 7.12 |
+| 3.8 | Accessibility and responsive audit of everything above (step 11.7): **Completed & verified** (2026-12-11; 0 critical issues across 40 routes at 375–1440px in AR & EN). | — |
 
 ### Found during Track A
 
@@ -101,7 +101,7 @@ UI items that come up while building logic and are not in the table above. Each 
 
 | Found in step | UI item | Notes |
 |---|---|---|
-| 9.11 | The client reacts to the SSE events `device_revoked` and `session_terminated` (the server then closes the stream): show the blocked or sign-in screen. Staff go to `/login?reason=revoked`, whose banner exists since 4.5. Staff side done in 9.3 (2026-12-04); the student blocked screen waits for the sites app | Part of 5.5 and 9.3 |
-| 3.6 | A favicon for `apps/web` (none exists; browsers get 404 on `/favicon.ico`) | With the 3.7 state pages or the 11.2 dashboard pages |
-| 6.8b | "Send the link again" on a student whose email is not confirmed: a staff action that resends the confirmation email. Its link must open the student's own academy site, so it waits for the sites app (11.2 part 3) and the 10S.10 emailed-links row. Owner decision (2026-12-03) | Needs a new staff endpoint |
-| 3.7 | Loading skeletons: each dashboard page builds its own, in the shape of its content (§6) | With each page in 11.2 |
+| 9.11 | Client reaction to SSE `device_revoked` and `session_terminated`. **Done** for staff (`/login?reason=revoked`, 2026-12-04) and students (`apps/sites/src/lib/live.ts` → `/blocked?reason=deviceRevoked` & `/login?reason=revoked`, 2026-12-09). | Part of 5.5 and 9.3 |
+| 3.6 | Favicons for `apps/web` and `apps/sites` (`src/app/icon.svg` + `public/favicon.ico`, plus `/icon.svg` in `apps/web/src/proxy.ts`). **Done** (2026-12-10, step 11.4). | Zero `/favicon.ico` 404s |
+| 6.8b | "Send the link again" on a pending unverified student (`POST /api/students/:membershipId/resend-verification`, rate-limited, audited, using per-site links from 10S.14; button on `/students/[id]`). **Done** (2026-12-10, step 11.4). | Preserves docs/05 §1a |
+| 3.7 | Loading skeletons shaped to each page's content (§6). **Done** across staff, admin, and student pages (steps 11.2.1–11.2.3). | Complete |

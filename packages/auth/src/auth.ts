@@ -2,7 +2,8 @@ import process from "node:process";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { openAPI } from "better-auth/plugins";
-import { createTenantLookup, normalizeHost, systemPrisma } from "@itqan/database";
+import { createTenantLookup, getRootDomain, normalizeHost, systemPrisma } from "@itqan/database";
+import { parseHost } from "@itqan/shared";
 import { sendResetPasswordEmail, sendVerificationEmail } from "./email/client.js";
 import { accountPolicyPlugin } from "./account-policy.js";
 import { resolveAuthSecret } from "./secrets.js";
@@ -31,7 +32,7 @@ export const DISABLED_AUTH_PATHS = [
   "/verify-password",
 ];
 
-const STATIC_TRUSTED_ORIGINS = [
+const DEV_TRUSTED_ORIGINS = [
   "http://localhost:3000",
   "http://localhost:8080",
   "http://*.localhost",
@@ -39,23 +40,41 @@ const STATIC_TRUSTED_ORIGINS = [
   "http://*.localhost:3000",
 ];
 
-// 10S.10 (ADR-015): a teacher's own domain is trusted for the request that comes from it. Better
-// Auth resolves trusted origins on every call, so only a request whose Origin is not one of ours
-// costs a lookup, through the same 60 s cache the API middleware uses. Server-side calls send no
-// Origin and never touch the database. Plain http is trusted only outside production.
+// 10S.10 + 11.8 (ADR-015): derive trusted origins strictly per request. In production, localhost is
+// never trusted, and a custom teacher domain (or platform subdomain) is trusted ONLY when the
+// Origin hostname matches the request's own Host header (never cross-host).
 const domainLookup = createTenantLookup(systemPrisma);
 export async function trustedOriginsFor(request?: Request): Promise<string[]> {
+  const isProd = process.env["NODE_ENV"] === "production";
+  const base = isProd ? [] : DEV_TRUSTED_ORIGINS;
   const origin = request?.headers.get("origin");
-  if (!origin) return STATIC_TRUSTED_ORIGINS;
+  if (!origin) return base;
   let url: URL;
   try {
     url = new URL(origin);
   } catch {
-    return STATIC_TRUSTED_ORIGINS;
+    return base;
   }
-  const secure = url.protocol === "https:" || process.env["NODE_ENV"] !== "production";
-  if (!secure || !(await domainLookup.findByHost(normalizeHost(url.host)))) return STATIC_TRUSTED_ORIGINS;
-  return [...STATIC_TRUSTED_ORIGINS, url.origin];
+  const secure = url.protocol === "https:" || !isProd;
+  if (!secure) return base;
+
+  const originHost = normalizeHost(url.host);
+  const reqHostHeader = request?.headers.get("host");
+  // When a Host header is present, the Origin must match the exact target host so a custom
+  // teacher domain can never act as a trusted Origin for admin.<root>, dashboard.<root>, or
+  // another academy.
+  if (reqHostHeader && normalizeHost(reqHostHeader) !== originHost) {
+    return base;
+  }
+
+  const parsed = parseHost(url.host, getRootDomain());
+  if (parsed.kind === "admin" || parsed.kind === "dashboard" || parsed.kind === "tenant") {
+    return [...base, url.origin];
+  }
+  if (await domainLookup.findByHost(originHost)) {
+    return [...base, url.origin];
+  }
+  return base;
 }
 
 export const auth = betterAuth({
@@ -133,9 +152,8 @@ export const auth = betterAuth({
     resetPasswordTokenExpiresIn: 3600,
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url, token }) => {
-      // FR-A02: an unproven address is not trusted with a reset link. The API answers the same
-      // either way; such users ask the super admin (FR-A07).
-      if (!user.emailVerified) return;
+      // FR-A02 + 11.8: unproven (including unverified pending) or suspended accounts never trigger reset emails.
+      if (!user.emailVerified || (user as { status?: string }).status === "suspended") return;
       await sendResetPasswordEmail({
         to: user.email,
         // 10S.14: the link opens on the person's own site (ADR-015 §9).

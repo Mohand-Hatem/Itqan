@@ -28,7 +28,7 @@ export class SupportRequestsController {
   constructor(@Inject(SupportRequestsService) private readonly service: SupportRequestsService) {}
 
   @Post()
-  @Roles("student", "teacher", "assistant")
+  @Roles("student")
   create(
     @Body() body: unknown,
     @CurrentUser() user: AuthUser,

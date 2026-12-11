@@ -333,5 +333,43 @@ describe("Step 9.8a: General Support Requests API", () => {
       const closeRes = await closeRequest(tA, teacherA.cookie, reqBId, "Attempt from Tenant A");
       expect(closeRes.status).toBe(404);
     });
+
+    it("rejects POST /support-requests from staff with 403 and refuses /close on device_change requests with 400 (Step 11.5)", async () => {
+      const t = await fx.tenant();
+      const teacher = await staff(t, "teacher");
+      const { user: studentUser, membership: studentMem } = await fx.member(t.id, "student");
+
+      // Staff cannot open student support requests (even on the dashboard host)
+      const staffCreate = await http.send(
+        "dashboard.localhost",
+        "POST",
+        "/api/support-requests",
+        { message: "Teacher trying to open ticket" },
+        { cookie: teacher.cookie },
+      );
+      expect(staffCreate.status).toBe(403);
+      expect((staffCreate.body as { reason?: string }).reason).toBe(AccessReasonCode.ROLE_FORBIDDEN);
+
+      // Device-change request cannot be closed via /close (must use approve/reject)
+      const pendingDevice = await systemPrisma.device.create({
+        data: { userId: studentUser.id, status: "pending", secretHash: "hash-placeholder" },
+      });
+      const deviceReq = await systemPrisma.supportRequest.create({
+        data: {
+          tenantId: t.id,
+          membershipId: studentMem.id,
+          type: "device_change",
+          status: "open",
+          pendingDeviceId: pendingDevice.id,
+        },
+      });
+
+      const closeRes = await closeRequest(t, teacher.cookie, deviceReq.id, "Closed wrongly");
+      expect(closeRes.status).toBe(400);
+      expect((closeRes.body as { reason?: string }).reason).toBe("ONLY_GENERAL_CLOSEABLE");
+
+      const stillOpen = await systemPrisma.supportRequest.findUniqueOrThrow({ where: { id: deviceReq.id } });
+      expect(stillOpen.status).toBe("open");
+    });
   });
 });

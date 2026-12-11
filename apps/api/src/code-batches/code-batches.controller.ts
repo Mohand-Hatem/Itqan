@@ -11,13 +11,14 @@ import {
   Query,
 } from "@nestjs/common";
 import type { AuthUser } from "@itqan/auth";
+import type { Membership } from "@itqan/database";
 import {
   CodeBatchCodesQuerySchema,
   CodeBatchCreateSchema,
   CodeBatchListQuerySchema,
 } from "@itqan/shared";
 import { CurrentUser } from "../auth/current-user.decorator.js";
-import { Roles } from "../auth/roles.decorator.js";
+import { CurrentMembership, Roles } from "../auth/roles.decorator.js";
 import { CodeBatchesService } from "./code-batches.service.js";
 
 @Controller("code-batches")
@@ -56,7 +57,11 @@ export class CodeBatchesController {
 
   @Get(":id/codes")
   @Roles("teacher", "assistant")
-  listCodes(@Param("id", new ParseUUIDPipe()) id: string, @Query() raw: unknown) {
+  listCodes(
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Query() raw: unknown,
+    @CurrentMembership() membership?: Membership,
+  ) {
     const parsed = CodeBatchCodesQuerySchema.safeParse(raw);
     if (!parsed.success) {
       throw new BadRequestException({
@@ -65,7 +70,7 @@ export class CodeBatchesController {
         message: "Invalid query parameters.",
       });
     }
-    return this.service.listCodes(id, parsed.data);
+    return this.service.listCodes(id, parsed.data, membership?.role);
   }
 
   @Post(":id/revoke")

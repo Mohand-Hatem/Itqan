@@ -21,7 +21,7 @@ const HOUR_MS = 60 * 60 * 1000;
 @Controller("signout-requests")
 @UseGuards(ThrottlerGuard)
 // No access code here, so the per-code limit (code routes only) does not apply.
-@SkipThrottle({ code: true })
+@SkipThrottle({ code: true, resend: true, push: true })
 export class SignOutRequestsController {
   constructor(
     @Inject(SupportRequestsService) private readonly service: SupportRequestsService,

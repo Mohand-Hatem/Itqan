@@ -158,29 +158,46 @@ export class EnrollmentsService {
       });
     }
 
-    const updated = await systemPrisma.enrollment.update({
-      where: { id: enrollmentId },
-      data: {
-        status: "terminated",
-        terminatedAt: new Date(),
-        terminatedBy: actorUserId,
-        updatedAt: new Date(),
-      },
-    });
+    return systemPrisma.$transaction(async (tx) => {
+      const now = new Date();
+      const claimed = await tx.enrollment.updateMany({
+        where: { id: enrollmentId, tenantId, status: "active" },
+        data: {
+          status: "terminated",
+          terminatedAt: now,
+          terminatedBy: actorUserId,
+          updatedAt: now,
+        },
+      });
+      if (claimed.count === 0) {
+        throw new BadRequestException({
+          statusCode: 400,
+          reason: "ENROLLMENT_ALREADY_TERMINATED",
+          message: "This enrollment is already terminated.",
+        });
+      }
 
-    await this.audit.record({
-      action: "enrollment.terminate",
-      tenantId: enrollment.tenantId,
-      targetType: "enrollment",
-      targetId: updated.id,
-      actorUserId,
-      meta: {
-        membershipId: enrollment.membershipId,
-        courseId: enrollment.courseId,
-      },
-    });
+      const updated = await tx.enrollment.findUniqueOrThrow({
+        where: { id: enrollmentId },
+      });
 
-    return updated;
+      await this.audit.record(
+        {
+          action: "enrollment.terminate",
+          tenantId: enrollment.tenantId,
+          targetType: "enrollment",
+          targetId: updated.id,
+          actorUserId,
+          meta: {
+            membershipId: enrollment.membershipId,
+            courseId: enrollment.courseId,
+          },
+        },
+        tx,
+      );
+
+      return updated;
+    });
   }
 
   async checkAccess(courseId: string, authUser: AuthUser, preloadedMembership?: Membership) {

@@ -293,4 +293,58 @@ describe("Courses API", () => {
       });
     });
   });
+
+  describe("thumbnailAssetId ownership & readiness (Step 11.5)", () => {
+    it("rejects cross-tenant, private, or pending thumbnailAssetId and accepts a ready public asset of the same tenant", async () => {
+      const [tA, tB] = [await fx.tenant(), await fx.tenant()];
+      const teacherA = await fx.staffLogin(tA, "teacher");
+      const teacherB = await fx.staffLogin(tB, "teacher");
+
+      const mkAsset = (
+        tenantId: string,
+        uploadedBy: string,
+        purpose: "public" | "content",
+        status: "ready" | "pending",
+      ) =>
+        systemPrisma.mediaAsset.create({
+          data: {
+            tenantId,
+            uploadedBy,
+            purpose,
+            status,
+            storageKey: `${tenantId}/thumb-${Math.random().toString(36).slice(2)}.png`,
+            originalName: "thumb.png",
+            mimeType: "image/png",
+            fileSize: BigInt(1024),
+          },
+        });
+
+      const otherTenantPublic = await mkAsset(tB.id, teacherB.user.id, "public", "ready");
+      const privateReady = await mkAsset(tA.id, teacherA.user.id, "content", "ready");
+      const publicPending = await mkAsset(tA.id, teacherA.user.id, "public", "pending");
+      const ownPublicReady = await mkAsset(tA.id, teacherA.user.id, "public", "ready");
+
+      for (const badId of [otherTenantPublic.id, privateReady.id, publicPending.id]) {
+        const createBad = await as(tA, teacherA.cookie, "POST", "/courses", {
+          title: "Bad Thumb",
+          thumbnailAssetId: badId,
+        });
+        expect(createBad.status).toBe(400);
+        expect(reasonOf(createBad.body)).toBe("ASSET_NOT_USABLE");
+      }
+
+      const createGood = await as(tA, teacherA.cookie, "POST", "/courses", {
+        title: "Good Thumb",
+        thumbnailAssetId: ownPublicReady.id,
+      });
+      expect(createGood.status).toBe(201);
+      const courseId = (createGood.body as { id: string }).id;
+
+      const patchBad = await as(tA, teacherA.cookie, "PATCH", `/courses/${courseId}`, {
+        thumbnailAssetId: otherTenantPublic.id,
+      });
+      expect(patchBad.status).toBe(400);
+      expect(reasonOf(patchBad.body)).toBe("ASSET_NOT_USABLE");
+    });
+  });
 });

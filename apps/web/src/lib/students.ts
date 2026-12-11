@@ -92,6 +92,7 @@ export type StudentDetail = {
     name: string;
     email: string;
     emailVerified: boolean;
+    userStatus?: "active" | "suspended" | "pending";
     phone: string | null;
     status: StudentStatus;
     maxDevices: number;
@@ -181,7 +182,8 @@ export type StudentChange =
   | { kind: "endCourse"; enrollmentId: string }
   | { kind: "approveRequest"; requestId: string }
   | { kind: "extendAttempt"; attemptId: string }
-  | { kind: "moveAttempt"; attemptId: string; deviceId: string };
+  | { kind: "moveAttempt"; attemptId: string; deviceId: string }
+  | { kind: "resendVerification" };
 
 /** The request each change sends (method, path, body). */
 export function changeRequest(membershipId: string, c: StudentChange): [Method, string, unknown?] {
@@ -204,6 +206,8 @@ export function changeRequest(membershipId: string, c: StudentChange): [Method, 
       return ["POST", `/attempts/${c.attemptId}/extend`, { extraMinutes: 10 }];
     case "moveAttempt":
       return ["POST", `/attempts/${c.attemptId}/move-device`, { newDeviceId: c.deviceId }];
+    case "resendVerification":
+      return ["POST", `/students/${membershipId}/resend-verification`, {}];
   }
 }
 

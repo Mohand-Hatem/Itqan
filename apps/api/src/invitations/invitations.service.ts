@@ -421,7 +421,7 @@ export class InvitationsService {
     }
 
     const courses = await systemPrisma.course.findMany({
-      where: { id: { in: inv.courseIds }, deletedAt: null },
+      where: { id: { in: inv.courseIds }, tenantId: inv.tenantId, deletedAt: null },
       select: { id: true, title: true, description: true },
     });
 
@@ -733,7 +733,7 @@ export class InvitationsService {
             source: "invitation",
             grantedBy: inv.createdBy,
           },
-          update: { status: "active" },
+          update: { status: "active", terminatedAt: null, terminatedBy: null },
         });
       }
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { Controller, Get, Inject, Req, Res } from "@nestjs/common";
+import { Controller, Get, Inject, Req, Res, ServiceUnavailableException } from "@nestjs/common";
 import type { AuthSession, AuthUser } from "@itqan/auth";
 import { getRequestContext } from "@itqan/database";
 import type { Request, Response } from "express";
@@ -17,6 +17,14 @@ export class SseController {
     @Req() _req: Request,
     @Res() res: Response,
   ) {
+    if (!this.sseService.canAcceptConnection(user.id)) {
+      throw new ServiceUnavailableException({
+        statusCode: 503,
+        reason: "SSE_CAPACITY_EXCEEDED",
+        message: "Live updates are temporarily at capacity. Please reconnect shortly.",
+      });
+    }
+
     const ctx = getRequestContext();
     const tenantId = ctx?.kind === "tenant" ? ctx.tenantId : "";
 

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { disableBrowserPush } from "@/lib/push";
 
 /** Ends the session through the API (same origin behind Nginx), then goes to sign-in. */
 export function useSignOut() {
@@ -10,6 +11,7 @@ export function useSignOut() {
   const t = useTranslations("shell");
   return async () => {
     try {
+      await disableBrowserPush();
       const res = await fetch("/api/auth/sign-out", {
         method: "POST",
         headers: { "content-type": "application/json" },

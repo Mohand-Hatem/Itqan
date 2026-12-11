@@ -10,8 +10,10 @@ const doc = readFileSync(join(__dirname, "../../../../docs/11-design.md"), "utf8
 const norm = (v: string) => v.replace(/\s+/g, "").toLowerCase();
 
 function docTokens(): Map<string, string> {
+  // Only §3 (dashboard tokens); §12 documents apps/sites tokens in its own table.
+  const section = /^## 3\. Tokens\b([\s\S]*?)^## 4\./m.exec(doc)?.[1] ?? "";
   const out = new Map<string, string>();
-  for (const line of doc.split(/\r?\n/)) {
+  for (const line of section.split(/\r?\n/)) {
     const m = /^\|\s*`(--[a-z0-9-]+)`\s*\|\s*([^|]+?)\s*\|/.exec(line);
     if (!m) continue;
     const cell = m[2]!;

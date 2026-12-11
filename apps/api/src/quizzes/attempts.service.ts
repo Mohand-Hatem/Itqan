@@ -415,7 +415,7 @@ export class AttemptsService {
       return this.toStudentResponse(finalized, finalized.quiz, false, now, allSubmitted);
     }
 
-    const isActive = attempt.submittedAt === null && now.getTime() < deadlineMs;
+    const isActive = attempt.submittedAt === null && now.getTime() < deadlineWithGraceMs;
 
     if (isActive && attempt.deviceId !== session?.deviceId) {
       throw new ForbiddenException({
@@ -480,6 +480,9 @@ export class AttemptsService {
       });
     }
 
+    // Step 11.5: re-verify quiz liveness and active course enrollment mid-attempt.
+    await this.assertStudentQuizAccess(attempt.quiz, user, membership);
+
     if (attempt.submittedAt !== null) {
       throw new BadRequestException({
         statusCode: 400,
@@ -535,55 +538,72 @@ export class AttemptsService {
       });
     }
 
-    if (attempt.quiz.navigation === "linear") {
-      const existingAnswers = await this.db.attemptAnswer.findMany({
-        where: { attemptId },
-        select: { questionId: true },
+    // Step 11.5: serialize against finalizeAttempt() by locking the attempt row and re-checking
+    // submittedAt (and linear navigation) inside the same transaction as the upsert.
+    const saved = await this.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM attempts WHERE id = ${attemptId}::uuid FOR UPDATE`;
+      const fresh = await tx.attempt.findUniqueOrThrow({
+        where: { id: attemptId },
+        select: { submittedAt: true },
       });
+      if (fresh.submittedAt !== null) {
+        throw new BadRequestException({
+          statusCode: 400,
+          reason: AttemptReasonCode.ATTEMPT_ALREADY_SUBMITTED,
+          message: "This attempt has already been submitted.",
+        });
+      }
 
-      let maxAnsweredIndex = -1;
-      for (const ans of existingAnswers) {
-        const idx = questions.findIndex((q) => q.id === ans.questionId);
-        if (idx > maxAnsweredIndex) {
-          maxAnsweredIndex = idx;
+      if (attempt.quiz.navigation === "linear") {
+        const existingAnswers = await tx.attemptAnswer.findMany({
+          where: { attemptId },
+          select: { questionId: true },
+        });
+
+        let maxAnsweredIndex = -1;
+        for (const ans of existingAnswers) {
+          const idx = questions.findIndex((q) => q.id === ans.questionId);
+          if (idx > maxAnsweredIndex) {
+            maxAnsweredIndex = idx;
+          }
+        }
+
+        if (questionIndex < maxAnsweredIndex) {
+          throw new BadRequestException({
+            statusCode: 400,
+            reason: AttemptReasonCode.LINEAR_NAVIGATION_BACKTRACK_FORBIDDEN,
+            message: "Cannot modify answers to previous questions in linear navigation mode.",
+          });
+        }
+
+        if (questionIndex > maxAnsweredIndex + 1) {
+          throw new BadRequestException({
+            statusCode: 400,
+            reason: AttemptReasonCode.LINEAR_NAVIGATION_SKIP_FORBIDDEN,
+            message: "Questions must be answered sequentially in linear navigation mode.",
+          });
         }
       }
 
-      if (questionIndex < maxAnsweredIndex) {
-        throw new BadRequestException({
-          statusCode: 400,
-          reason: AttemptReasonCode.LINEAR_NAVIGATION_BACKTRACK_FORBIDDEN,
-          message: "Cannot modify answers to previous questions in linear navigation mode.",
-        });
-      }
-
-      if (questionIndex > maxAnsweredIndex + 1) {
-        throw new BadRequestException({
-          statusCode: 400,
-          reason: AttemptReasonCode.LINEAR_NAVIGATION_SKIP_FORBIDDEN,
-          message: "Questions must be answered sequentially in linear navigation mode.",
-        });
-      }
-    }
-
-    const saved = await this.db.attemptAnswer.upsert({
-      where: {
-        attemptId_questionId: {
+      return tx.attemptAnswer.upsert({
+        where: {
+          attemptId_questionId: {
+            attemptId,
+            questionId,
+          },
+        },
+        update: {
+          selectedOptionIds: distinctOptionIds,
+          savedAt: now,
+        },
+        create: {
+          tenantId,
           attemptId,
           questionId,
+          selectedOptionIds: distinctOptionIds,
+          savedAt: now,
         },
-      },
-      update: {
-        selectedOptionIds: distinctOptionIds,
-        savedAt: now,
-      },
-      create: {
-        tenantId,
-        attemptId,
-        questionId,
-        selectedOptionIds: distinctOptionIds,
-        savedAt: now,
-      },
+      });
     });
 
     return {
@@ -699,6 +719,9 @@ export class AttemptsService {
       });
     }
 
+    // Step 11.5: re-verify quiz liveness and active course enrollment before submitting.
+    await this.assertStudentQuizAccess(attempt.quiz, user, membership);
+
     const now = new Date();
 
     let allSubmitted = false;
@@ -744,7 +767,14 @@ export class AttemptsService {
       ).count === 1
     ) {
       const submitted = await this.db.attempt.findMany({
-        where: { quizId: attempt.quiz.id, submittedAt: { not: null } },
+        where: {
+          quizId: attempt.quiz.id,
+          submittedAt: { not: null },
+          membership: {
+            status: "active",
+            enrollments: { some: { courseId: attempt.quiz.courseId, status: "active" } },
+          },
+        },
         distinct: ["membershipId"],
         select: { membership: { select: { userId: true } } },
       });
@@ -1072,13 +1102,16 @@ export class AttemptsService {
 
     const isStaff = membership?.role === "teacher" || membership?.role === "assistant";
 
-    // Non-staff must own the attempt
-    if (!isStaff && attempt.membershipId !== membership.id) {
-      throw new NotFoundException({
-        statusCode: 404,
-        reason: AttemptReasonCode.ATTEMPT_NOT_FOUND,
-        message: "Attempt not found.",
-      });
+    // Non-staff must own the attempt and still have active access to the quiz & course (Step 11.5)
+    if (!isStaff) {
+      if (attempt.membershipId !== membership.id) {
+        throw new NotFoundException({
+          statusCode: 404,
+          reason: AttemptReasonCode.ATTEMPT_NOT_FOUND,
+          message: "Attempt not found.",
+        });
+      }
+      await this.assertStudentQuizAccess(attempt.quiz, user, membership);
     }
 
     const now = new Date();
@@ -1113,7 +1146,14 @@ export class AttemptsService {
       return this.buildReviewResponse(currentAttempt, currentAttempt.quiz, "full");
     }
 
-    const reviewReleased = isReviewReleased(currentAttempt.quiz, now);
+    const allSubmitted =
+      currentAttempt.quiz.gradeRelease === "all_submitted"
+        ? await this.checkAllSubmitted(currentAttempt.quiz.id, currentAttempt.quiz.courseId)
+        : false;
+    const reviewReleased = isReviewReleased(
+      { ...currentAttempt.quiz, allSubmitted },
+      now,
+    );
 
     if (!reviewReleased) {
       throw new ForbiddenException({
@@ -1217,52 +1257,57 @@ export class AttemptsService {
       });
     }
 
-    const attempt = await this.db.attempt.findUnique({
-      where: { id: attemptId },
-      include: { quiz: true, membership: true },
-    });
-
-    if (!attempt) {
-      throw new NotFoundException({
-        statusCode: 404,
-        reason: AttemptReasonCode.ATTEMPT_NOT_FOUND,
-        message: "Attempt not found.",
-      });
-    }
-
     const secondsToAdd = input.extraTimeSec ?? input.extraMinutes! * 60;
     const now = new Date();
-    const isAlreadySubmitted = attempt.submittedAt !== null;
-
-    if (isAlreadySubmitted && !input.reopen) {
-      throw new BadRequestException({
-        statusCode: 400,
-        reason: AttemptReasonCode.ATTEMPT_ALREADY_SUBMITTED,
-        message: "Attempt has already been submitted and reopen was not requested.",
-      });
-    }
-
-    if (isAlreadySubmitted && input.reopen) {
-      const reviewReleased = isReviewReleased(attempt.quiz, now);
-
-      if (reviewReleased) {
-        throw new BadRequestException({
-          statusCode: 400,
-          reason: AttemptReasonCode.ATTEMPT_CANNOT_REOPEN,
-          message:
-            "Cannot reopen attempt because answers and review have already been released.",
-        });
-      }
-    }
 
     const result = await this.db.$transaction(async (tx) => {
-      const current = await tx.attempt.findUniqueOrThrow({
+      // Lock the attempt row so submittedAt and quiz release state are read atomically (Step 11.5).
+      await tx.$queryRaw`SELECT id FROM attempts WHERE id = ${attemptId}::uuid FOR UPDATE`;
+      const current = await tx.attempt.findUnique({
         where: { id: attemptId },
         include: { quiz: true },
       });
 
+      if (!current) {
+        throw new NotFoundException({
+          statusCode: 404,
+          reason: AttemptReasonCode.ATTEMPT_NOT_FOUND,
+          message: "Attempt not found.",
+        });
+      }
+
+      const isAlreadySubmitted = current.submittedAt !== null;
+
+      if (isAlreadySubmitted && !input.reopen) {
+        throw new BadRequestException({
+          statusCode: 400,
+          reason: AttemptReasonCode.ATTEMPT_ALREADY_SUBMITTED,
+          message: "Attempt has already been submitted and reopen was not requested.",
+        });
+      }
+
+      if (isAlreadySubmitted && input.reopen) {
+        const allSubmitted =
+          current.quiz.gradeRelease === "all_submitted"
+            ? await this.checkAllSubmitted(current.quiz.id, current.quiz.courseId)
+            : false;
+        const reviewReleased = isReviewReleased(
+          { ...current.quiz, allSubmitted },
+          now,
+        );
+
+        if (reviewReleased) {
+          throw new BadRequestException({
+            statusCode: 400,
+            reason: AttemptReasonCode.ATTEMPT_CANNOT_REOPEN,
+            message:
+              "Cannot reopen attempt because answers and review have already been released.",
+          });
+        }
+      }
+
       const newExtraTimeSec = current.extraTimeSec + secondsToAdd;
-      const wasReopened = isAlreadySubmitted && input.reopen;
+      const wasReopened = isAlreadySubmitted && Boolean(input.reopen);
 
       const updateData: {
         extraTimeSec: number;
@@ -1399,6 +1444,7 @@ export class AttemptsService {
         where: {
           userId: attempt.membership.userId,
           deviceId: previousDeviceId,
+          tenantId: ctx.tenantId,
         },
       });
 
@@ -1496,5 +1542,28 @@ export class AttemptsService {
       maxScore: done.length ? Math.max(...done.map((a) => a.maxScore)) : null,
       attempts: rows,
     };
+  }
+
+  /** Step 11.5: verify the quiz is still live & published and the student is still enrolled. */
+  private async assertStudentQuizAccess(
+    quiz: Pick<Quiz, "courseId" | "deletedAt" | "publishedAt">,
+    user: AuthUser,
+    membership: Membership,
+  ): Promise<void> {
+    if (quiz.deletedAt !== null) {
+      throw new NotFoundException({
+        statusCode: 404,
+        reason: "QUIZ_NOT_FOUND",
+        message: "Quiz not found.",
+      });
+    }
+    if (!quiz.publishedAt) {
+      throw new BadRequestException({
+        statusCode: 400,
+        reason: AttemptReasonCode.QUIZ_NOT_PUBLISHED,
+        message: "Quiz is not published.",
+      });
+    }
+    await this.enrollments.checkAccess(quiz.courseId, user, membership);
   }
 }

@@ -29,7 +29,7 @@
 | NestJS (`helmet`, `apps/api/src/app.setup.ts`), every response | `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` (the API serves only JSON and event streams), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, no `X-Powered-By` |
 | Nginx, every response | `server_tokens off`; nosniff and Referrer-Policy when the upstream did not send them (no duplicates); `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`; `X-Powered-By` hidden |
 | Nginx, HTTPS only (staging, production) | `Strict-Transport-Security: max-age=31536000; includeSubDomains` |
-| Next.js pages | `poweredByHeader: false`. The page CSP (nonce-based; self + R2 + Firebase + Sentry + the design's font and script sources) is step 11.3 and waits for the design |
+| Next.js pages (`apps/web` & `apps/sites` `src/proxy.ts`, step 11.3) | `poweredByHeader: false`, `X-Frame-Options: DENY`, and a per-request nonce `Content-Security-Policy` (`default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic'; object-src 'none'; frame-ancestors 'none'`; R2 private/public origins for `img-src`, `media-src`, `connect-src`; Firebase FCM origins for `connect-src`; `worker-src 'self' blob:` for PDF.js & service worker; Sentry origin added automatically when `SENTRY_DSN` is set in 12.5) |
 
 No CORS on the API: pages and `/api` share one host (Nginx, or Next.js rewrites in the preview), so no other origin may read API responses. Browser uploads go straight to R2, which has its own CORS rule. `npm run headers:check` scans the local stack; a public scan (Mozilla Observatory) runs once the domain exists (step 12.3).
 

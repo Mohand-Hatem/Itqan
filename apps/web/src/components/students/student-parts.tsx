@@ -23,7 +23,19 @@ import { cn } from "@/lib/utils";
 /** Teacher-only actions (end access, device limit) are hidden for assistants; the API refuses them anyway. */
 export const useIsTeacher = () => useShellData()?.person.role === "teacher";
 
-export type Done = "suspended" | "reactivated" | "signedOut" | "revoked" | "ended" | "restored" | "added" | "limit" | "approved" | "extended" | "moved";
+export type Done =
+  | "suspended"
+  | "reactivated"
+  | "signedOut"
+  | "revoked"
+  | "ended"
+  | "restored"
+  | "added"
+  | "limit"
+  | "approved"
+  | "extended"
+  | "moved"
+  | "verificationSent";
 
 /** One student's actions with their toasts. `busy(kind)` says which button waits. */
 export function useStudentAct(membershipId: string) {

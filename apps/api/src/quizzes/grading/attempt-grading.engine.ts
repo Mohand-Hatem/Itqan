@@ -138,18 +138,35 @@ export function isGradeReleased(
 }
 
 export interface ReviewReleaseContext {
+  gradeRelease?: GradeRelease;
   reviewReleaseAt: Date | null;
   closesAt: Date | null;
   gradesReleasedAt: Date | null;
+  allSubmitted?: boolean;
 }
 
 /**
  * Whether students may see review (correct answers, explanations). docs/06-flows.md section 7:
  * review_release_at decides when, default closes_at, so nobody reads the answer key while
- * classmates are still inside the exam window. A quiz with neither time opens review only once
- * staff release grades by hand; "grades on submit" alone never does.
+ * classmates are still inside the exam window. Step 11.8: review is never open before grades
+ * themselves are released (so `gradeRelease: "manual"` stays locked past `closesAt` until staff
+ * explicitly release grades).
  */
 export function isReviewReleased(quiz: ReviewReleaseContext, now: Date = new Date()): boolean {
+  if (
+    quiz.gradeRelease &&
+    !isGradeReleased(
+      {
+        gradeRelease: quiz.gradeRelease,
+        closesAt: quiz.closesAt,
+        gradesReleasedAt: quiz.gradesReleasedAt,
+        allSubmitted: quiz.allSubmitted,
+      },
+      now,
+    )
+  ) {
+    return false;
+  }
   const at = quiz.reviewReleaseAt ?? quiz.closesAt ?? quiz.gradesReleasedAt;
   return at !== null && now.getTime() >= at.getTime();
 }

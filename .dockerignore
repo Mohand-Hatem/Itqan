@@ -7,4 +7,15 @@ coverage
 docs
 tasks
 *.md
+!docs/legal
+!docs/legal/**
 *.tsbuildinfo
+.env
+.env.*
+!.env.example
+nginx/certs
+.claude
+.mcp.json
+.playwright-mcp
+.impeccable
+screens

@@ -1,6 +1,11 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { getRequestContext, type ScopedPrismaClient } from "@itqan/database";
-import type { CourseCreateInput, CoursePatchInput, CourseQueryInput } from "@itqan/shared";
+import {
+  ContentReasonCode,
+  type CourseCreateInput,
+  type CoursePatchInput,
+  type CourseQueryInput,
+} from "@itqan/shared";
 import { AuditService } from "../audit/audit.service.js";
 import { SCOPED_PRISMA } from "../database/database.module.js";
 
@@ -30,6 +35,10 @@ export class CoursesService {
     }
 
     return this.db.$transaction(async (tx) => {
+      if (input.thumbnailAssetId) {
+        await this.assertPublicThumbnailAsset(tx, input.thumbnailAssetId);
+      }
+
       const course = await tx.course.create({
         data: {
           tenantId,
@@ -159,6 +168,14 @@ export class CoursesService {
         });
       }
 
+      if (
+        input.thumbnailAssetId !== undefined &&
+        input.thumbnailAssetId !== null &&
+        input.thumbnailAssetId !== existing.thumbnailAssetId
+      ) {
+        await this.assertPublicThumbnailAsset(tx, input.thumbnailAssetId);
+      }
+
       const updated = await tx.course.update({
         where: { id },
         data: {
@@ -232,5 +249,23 @@ export class CoursesService {
 
       return { id, deleted: true };
     });
+  }
+
+  /** Step 11.5: course thumbnails must belong to this tenant as ready public images. */
+  private async assertPublicThumbnailAsset(
+    tx: Pick<ScopedPrismaClient, "mediaAsset">,
+    assetId: string,
+  ) {
+    const asset = await tx.mediaAsset.findFirst({
+      where: { id: assetId, status: "ready", purpose: "public" },
+      select: { id: true },
+    });
+    if (!asset) {
+      throw new BadRequestException({
+        statusCode: 400,
+        reason: ContentReasonCode.ASSET_NOT_USABLE,
+        message: "Use an uploaded public image of this site.",
+      });
+    }
   }
 }

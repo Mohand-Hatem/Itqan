@@ -63,6 +63,7 @@ export class JobsService {
         publishedAt: { not: null },
         gradeRelease: { in: ["on_close", "all_submitted"] },
         closesAt: { lte: now },
+        course: { deletedAt: null },
         tenant: { status: "active" },
       },
       select: { id: true, tenant: { select: { id: true, slug: true } } },
@@ -81,10 +82,17 @@ export class JobsService {
             if (claimed.count === 0) return null;
             const row = await tx.quiz.findUniqueOrThrow({
               where: { id: quiz.id },
-              select: { id: true, title: true },
+              select: { id: true, title: true, courseId: true },
             });
             const submitted = await tx.attempt.findMany({
-              where: { quizId: quiz.id, submittedAt: { not: null } },
+              where: {
+                quizId: quiz.id,
+                submittedAt: { not: null },
+                membership: {
+                  status: "active",
+                  enrollments: { some: { courseId: row.courseId, status: "active" } },
+                },
+              },
               distinct: ["membershipId"],
               select: { membership: { select: { userId: true } } },
             });
@@ -110,6 +118,7 @@ export class JobsService {
         publishedAt: { not: null },
         opensAt: { lte: now },
         OR: [{ closesAt: null }, { closesAt: { gt: now } }],
+        course: { deletedAt: null },
         tenant: { status: "active" },
       },
       select: { id: true, tenant: { select: { id: true, slug: true } } },
@@ -236,15 +245,18 @@ export class JobsService {
     let failed = 0;
     for (const asset of stale) {
       failed += await this.safely(`pending upload ${asset.id}`, async () => {
+        // Step 11.5: claim the row first so a racing confirm() cannot leave a ready asset pointing
+        // to a deleted object. Only delete in R2 when this job actually flipped pending -> failed.
+        const { count } = await systemPrisma.mediaAsset.updateMany({
+          where: { id: asset.id, status: "pending" },
+          data: { status: "failed" },
+        });
+        if (count === 0) return 0;
         // Deleting a key that was never uploaded is not an error in R2.
         await this.storage.delete(
           asset.purpose === "public" ? "public" : "private",
           asset.storageKey,
         );
-        const { count } = await systemPrisma.mediaAsset.updateMany({
-          where: { id: asset.id, status: "pending" },
-          data: { status: "failed" },
-        });
         return count;
       });
     }

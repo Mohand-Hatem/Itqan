@@ -143,7 +143,7 @@ export class InvitationsController {
   @Public()
   @HttpCode(200)
   @UseGuards(ThrottlerGuard)
-  @SkipThrottle({ email: true, code: true })
+  @SkipThrottle({ email: true, code: true, resend: true, push: true })
   @Throttle({ ip: { limit: 10, ttl: 60 * 60 * 1000 } })
   acceptWithPassword(@Body() raw: unknown) {
     const parsed = InvitationAcceptWithPasswordSchema.safeParse(raw);

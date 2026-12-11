@@ -433,6 +433,7 @@ export class AdminTenantsService {
           ],
         },
       });
+      await tx.pushToken.deleteMany({ where: { tenantId: id } });
 
       await this.audit.record(
         {
@@ -517,6 +518,7 @@ export class AdminTenantsService {
         const delRes = await tx.session.deleteMany({
           where: { userId: targetUserId },
         });
+        await tx.pushToken.deleteMany({ where: { userId: targetUserId } });
         sessionsEvicted = delRes.count;
       }
 

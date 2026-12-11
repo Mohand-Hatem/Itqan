@@ -665,7 +665,14 @@ export class QuizzesService {
       });
       if (claimed.count === 0) return { updated, afterCommit: () => {} };
       const submitted = await tx.attempt.findMany({
-        where: { quizId: id, submittedAt: { not: null } },
+        where: {
+          quizId: id,
+          submittedAt: { not: null },
+          membership: {
+            status: "active",
+            enrollments: { some: { courseId: updated.courseId, status: "active" } },
+          },
+        },
         distinct: ["membershipId"],
         select: { membership: { select: { userId: true } } },
       });

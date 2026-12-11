@@ -1,0 +1,212 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn.css";
+
+/* Step 11.2.3a (docs/11-design.md §12.2): unified Round-2 teacher-site tokens.
+   Academy colors from GET /public/settings override the brand vars inline on <html>. */
+:root {
+  --site-primary: #0D3B46;
+  --site-primary-hover: #00252D;
+  --site-board-deep: #07262E;
+  --site-board-border: #195361;
+  --site-on-primary: #FFFFFF;
+
+  --site-accent: #D97706;
+  --site-accent-strong: #B45309;
+  --site-on-accent: #1B1C1A;
+  --site-accent-text: #92400E;
+  --site-accent-on-board: #FDBA74;
+
+  --site-bg: #FAF8F5;
+  --site-surface: #FFFFFF;
+  --site-surface-low: #F5F3F0;
+  --site-surface-high: #EAE8E5;
+  --site-border: #C1C8CA;
+  --site-control-border: #71787B;
+
+  --site-text: #1B1C1A;
+  --site-text-muted: #41484A;
+
+  --site-success: #1B7F4B;
+  --site-warning-text: #92400E;
+  --site-warning-bg: #FFF4D6;
+  --site-error: #BA1A1A;
+  --site-error-bg: #FFDAD6;
+
+  --f-display: var(--font-alexandria), "Alexandria", system-ui, sans-serif;
+  --f-body: var(--font-noto-arabic), "Noto Sans Arabic", system-ui, sans-serif;
+  --f-code: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+@theme inline {
+  --color-primary: var(--site-primary);
+  --color-primary-hover: var(--site-primary-hover);
+  --color-board-deep: var(--site-board-deep);
+  --color-board-border: var(--site-board-border);
+  --color-on-primary: var(--site-on-primary);
+
+  --color-accent: var(--site-accent);
+  --color-accent-strong: var(--site-accent-strong);
+  --color-on-accent: var(--site-on-accent);
+  --color-accent-text: var(--site-accent-text);
+  --color-accent-on-board: var(--site-accent-on-board);
+
+  --color-background: var(--site-bg);
+  --color-surface: var(--site-surface);
+  --color-surface-low: var(--site-surface-low);
+  --color-surface-high: var(--site-surface-high);
+  --color-border: var(--site-border);
+  --color-control-border: var(--site-control-border);
+
+  --color-foreground: var(--site-text);
+  --color-muted-foreground: var(--site-text-muted);
+  --color-card: var(--site-surface);
+  --color-card-foreground: var(--site-text);
+  --color-popover: var(--site-surface);
+  --color-popover-foreground: var(--site-text);
+  --color-secondary: var(--site-surface-low);
+  --color-secondary-foreground: var(--site-text);
+  --color-muted: var(--site-surface-high);
+  --color-destructive: var(--site-error);
+  --color-input: var(--site-control-border);
+  --color-ring: var(--site-accent);
+
+  --color-success: var(--site-success);
+  --color-warning-text: var(--site-warning-text);
+  --color-warning-bg: var(--site-warning-bg);
+  --color-error: var(--site-error);
+  --color-error-bg: var(--site-error-bg);
+
+  --font-display: var(--f-display);
+  --font-body: var(--f-body);
+  --font-code: var(--f-code);
+  --font-sans: var(--f-body);
+  --font-mono: var(--f-code);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--site-bg);
+    color: var(--site-text);
+    font-family: var(--f-body);
+    font-size: 16px;
+    line-height: 1.75;
+    overscroll-behavior-y: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--f-display);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--site-primary);
+    color: var(--site-on-primary);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--site-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* Utilities from screens/al-awal/shared/public.css & site.css */
+.graph-paper {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--site-primary) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--site-primary) 6%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.nums {
+  font-variant-numeric: tabular-nums;
+}
+
+[dir="rtl"] .flip-rtl {
+  transform: scaleX(-1);
+}
+
+/* Draw-once SVG curve animation (used by al-awal hero & how-it-works) */
+[data-draw] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: siteDraw 1.4s cubic-bezier(0.2, 0, 0, 1) 0.2s forwards;
+}
+
+[data-draw-dot] {
+  opacity: 0;
+  animation: siteAppear 0.3s ease-out var(--d, 1s) forwards;
+}
+
+@keyframes siteDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes siteAppear {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Video watermark (FR-C05): moving deterrence overlay; steps instead of gliding under reduced motion. */
+.video-wm {
+  position: absolute;
+  inset-block-start: 8%;
+  inset-inline-start: 6%;
+  padding: 0.2rem 0.5rem;
+  font: 600 13px / 1.4 var(--f-body);
+  color: rgba(255, 255, 255, 0.48);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  animation: siteWmMove 28s linear infinite;
+  z-index: 5;
+}
+
+@keyframes siteWmMove {
+  0%,
+  100% {
+    top: 8%;
+    left: 6%;
+  }
+  25% {
+    top: 72%;
+    left: 52%;
+  }
+  50% {
+    top: 30%;
+    left: 60%;
+  }
+  75% {
+    top: 80%;
+    left: 8%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .video-wm {
+    animation: siteWmMove 28s steps(1, end) infinite !important;
+  }
+}

@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PASSWORD_TOO_SHORT } from "@itqan/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, KeyRound, UserRound } from "lucide-react";
+import { Bell, Check, KeyRound, Radio, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { callApi, fetchApi } from "@/lib/browser-api";
+import { useBrowserPush } from "@/lib/push";
 import { field, grid2, grid3, hint, Section, softRow } from "./profile-parts";
 
 // profile.html `#me` and `#security`: the person's own name, and Better Auth's password and sessions.
@@ -268,5 +269,91 @@ function Sessions() {
         </ul>
       )}
     </div>
+  );
+}
+
+/** profile.html `#notifications` (step 9.4): browser push alerts + live updates status. */
+export function NotificationsSection() {
+  const t = useTranslations("profile.notifications");
+  const { status, busy, enable, disable } = useBrowserPush();
+
+  const handleEnable = async () => {
+    const result = await enable();
+    if (result === "enabled") {
+      toast(t("enabledToast"), { icon: <Check /> });
+    } else if (result === "denied") {
+      toast(t("deniedToast"));
+    } else {
+      toast(t("failedToast"));
+    }
+  };
+
+  const handleDisable = async () => {
+    await disable();
+    toast(t("disabledToast"), { icon: <Check /> });
+  };
+
+  return (
+    <Section id="notifications" icon={Bell} title={t("title")} sub={t("sub")}>
+      <div className="grid gap-2.5">
+        <div className={softRow}>
+          <span className="grid size-[38px] flex-none place-items-center rounded-[10px] bg-paper">
+            <Bell aria-hidden className="size-[19px]" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <b className="block text-[14.5px]">{t("browserTitle")}</b>
+            <small className="block text-[12.5px] text-ink-2">
+              {status === "denied"
+                ? t("browserDenied")
+                : status === "unsupported"
+                  ? t("browserUnsupported")
+                  : status === "unavailable"
+                    ? t("browserUnavailable")
+                    : t("browserSub")}
+            </small>
+          </div>
+          {status === "loading" ? (
+            <Skeleton className="h-9 w-24 rounded-lg" />
+          ) : status === "enabled" ? (
+            <div className="flex items-center gap-2">
+              <Badge variant="ok">{t("onChip")}</Badge>
+              <Button
+                variant="light"
+                size="sm"
+                className="min-h-9 px-3 text-[13.5px] shadow-[0_2px_0_var(--ink)]"
+                busy={busy}
+                onClick={() => void handleDisable()}
+              >
+                {t("turnOff")}
+              </Button>
+            </div>
+          ) : status === "off" ? (
+            <Button
+              size="sm"
+              className="min-h-9 px-3.5 text-[13.5px]"
+              busy={busy}
+              onClick={() => void handleEnable()}
+            >
+              {t("turnOn")}
+            </Button>
+          ) : status === "denied" ? (
+            <Badge variant="warn">{t("blockedChip")}</Badge>
+          ) : (
+            <Badge variant="off">{t("offChip")}</Badge>
+          )}
+        </div>
+
+        <div className={softRow}>
+          <span className="grid size-[38px] flex-none place-items-center rounded-[10px] bg-paper">
+            <Radio aria-hidden className="size-[19px]" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <b className="block text-[14.5px]">{t("liveTitle")}</b>
+            <small className="block text-[12.5px] text-ink-2">{t("liveSub")}</small>
+          </div>
+          <Badge variant="ok">{t("onChip")}</Badge>
+        </div>
+      </div>
+    </Section>
   );
 }

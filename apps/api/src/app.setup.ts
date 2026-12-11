@@ -1,8 +1,94 @@
 import type { INestApplication } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { authNodeHandler } from "@itqan/auth";
-import type { Application } from "express";
+import type { Application, NextFunction, Request, Response } from "express";
 import helmet from "helmet";
+
+const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/**
+ * Step 11.8: Same-origin CSRF defense for NestJS cookie-authenticated unsafe methods (/api/*).
+ * Blocks cross-site AND same-site cross-subdomain attacks (e.g. a teacher site submitting a form
+ * against admin.<root>, dashboard.<root>, or another academy's <slug>.<root>).
+ */
+function hostsMatch(url: URL, rawHost: string | undefined, isProd: boolean): boolean {
+  if (!rawHost) return false;
+  const host = rawHost.toLowerCase();
+  if (isProd) return url.host.toLowerCase() === host;
+  return url.hostname.toLowerCase() === host.replace(/:\d+$/, "");
+}
+
+function csrfOriginGuard(req: Request, res: Response, next: NextFunction) {
+  if (!UNSAFE_METHODS.has(req.method.toUpperCase())) return next();
+
+  // 1. Modern browsers always send Sec-Fetch-Site on fetch/XHR/form submissions.
+  const fetchSite = req.headers["sec-fetch-site"];
+  if (typeof fetchSite === "string" && fetchSite !== "same-origin" && fetchSite !== "none") {
+    res.status(403).json({
+      statusCode: 403,
+      reason: "CSRF_ORIGIN_MISMATCH",
+      message: "Cross-origin requests are not allowed.",
+    });
+    return;
+  }
+
+  // 2. When Origin (or Referer alongside cookies) is present, verify exact host match.
+  const host = req.headers.host;
+  const isProd = process.env["NODE_ENV"] === "production";
+  const origin = req.headers.origin;
+  if (typeof origin === "string") {
+    if (!host || origin === "null") {
+      res.status(403).json({
+        statusCode: 403,
+        reason: "CSRF_ORIGIN_MISMATCH",
+        message: "Cross-origin requests are not allowed.",
+      });
+      return;
+    }
+    try {
+      const originUrl = new URL(origin);
+      const validProto = isProd
+        ? originUrl.protocol === "https:"
+        : originUrl.protocol === "http:" || originUrl.protocol === "https:";
+      if (!validProto || !hostsMatch(originUrl, host, isProd)) {
+        res.status(403).json({
+          statusCode: 403,
+          reason: "CSRF_ORIGIN_MISMATCH",
+          message: "Cross-origin requests are not allowed.",
+        });
+        return;
+      }
+    } catch {
+      res.status(403).json({
+        statusCode: 403,
+        reason: "CSRF_ORIGIN_MISMATCH",
+        message: "Cross-origin requests are not allowed.",
+      });
+      return;
+    }
+  } else if (req.headers.cookie && typeof req.headers.referer === "string") {
+    try {
+      const refUrl = new URL(req.headers.referer);
+      if (!hostsMatch(refUrl, host, isProd)) {
+        res.status(403).json({
+          statusCode: 403,
+          reason: "CSRF_ORIGIN_MISMATCH",
+          message: "Cross-origin requests are not allowed.",
+        });
+        return;
+      }
+    } catch {
+      res.status(403).json({
+        statusCode: 403,
+        reason: "CSRF_ORIGIN_MISMATCH",
+        message: "Cross-origin requests are not allowed.",
+      });
+      return;
+    }
+  }
+
+  next();
+}
 
 /**
  * Options for NestFactory.create (main.ts and the HTTP tests). Nest's own body parsing is off so
@@ -41,6 +127,7 @@ export function configureApp(app: INestApplication): INestApplication {
   // guards never see /api/auth/*: Better Auth protects its own routes.
   const server = app.getHttpAdapter().getInstance() as Application;
   server.all("/api/auth/*splat", authNodeHandler);
+  server.use(csrfOriginGuard);
 
   // Every other route parses JSON and forms exactly as Nest's default did.
   const nest = app as NestExpressApplication;

@@ -175,6 +175,7 @@ export class AssistantsService {
           OR: [{ tenantId }, ...(isSuperAdmin ? [] : [{ tenantId: null, deviceId: null }])],
         },
       });
+      await tx.pushToken.deleteMany({ where: { userId: membership.userId } });
 
       // Permanently delete membership row
       await tx.membership.delete({

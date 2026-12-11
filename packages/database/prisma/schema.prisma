@@ -178,6 +178,7 @@ model Tenant {
   announcements   Announcement[]
   comments        Comment[]
   domains         TenantDomain[]
+  pushTokens      PushToken[]
 
   @@map("tenants")
 }
@@ -221,6 +222,7 @@ model User {
   auditLogs              AuditLog[]
   devices                Device[]
   notifications          Notification[]
+  pushTokens             PushToken[]
   decidedSupportRequests SupportRequest[]  @relation("SupportRequestDecidedBy")
   createdInvitations     Invitation[]      @relation("InvitationCreatedBy")
   redeemedInvitations    Invitation[]      @relation("InvitationRedeemedBy")
@@ -275,6 +277,7 @@ model Device {
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   sessions Session[]
   attempts Attempt[]
+  pushTokens PushToken[]
 
   supportRequests SupportRequest[]
 
@@ -872,4 +875,26 @@ model Comment {
   @@index([tenantId, contentItemId, createdAt])
   @@index([tenantId, parentId])
   @@map("comments")
+}
+
+// FCM web push tokens per user/device (docs/04-database.md, FR-N03, step 9.4).
+// Deleted immediately when the bound student device is revoked or FCM reports token unregistered.
+model PushToken {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  // Set for student sessions (tied to their bound device); null for staff sessions.
+  deviceId  String?  @map("device_id") @db.Uuid
+  token     String   @unique
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  tenant Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId])
+  @@index([deviceId])
+  @@map("push_tokens")
 }

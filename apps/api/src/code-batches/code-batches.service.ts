@@ -186,7 +186,7 @@ export class CodeBatchesService {
     };
   }
 
-  async listCodes(batchId: string, query: CodeBatchCodesQueryInput) {
+  async listCodes(batchId: string, query: CodeBatchCodesQueryInput, actorRole?: string) {
     const batch = await this.db.accessCodeBatch.findUnique({
       where: { id: batchId },
       include: {
@@ -306,7 +306,8 @@ export class CodeBatchesService {
       items: page.map((c) => ({
         id: c.id,
         serial: c.serialNumber,
-        code: decryptAccessCode(c.codeEncrypted),
+        // Step 11.8: only teachers may view decrypted plaintext unredeemed codes; assistants see masked codes only.
+        code: actorRole === "teacher" && !c.redeemedAt && !c.revokedAt ? decryptAccessCode(c.codeEncrypted) : null,
         codeMasked: `${c.codePrefix}-••••-••••`,
         status: c.redeemedAt ? "redeemed" : c.revokedAt ? "revoked" : "unredeemed",
         redeemedAt: c.redeemedAt,
@@ -360,6 +361,7 @@ export class CodeBatchesService {
         },
         data: {
           revokedAt: new Date(),
+          codeEncrypted: null,
         },
       });
 

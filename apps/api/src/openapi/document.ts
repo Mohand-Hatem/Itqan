@@ -45,7 +45,13 @@ const per = (ms: number) =>
         ? "minute"
         : `${ms / 60_000} minutes`
       : `${ms / 1000} s`;
-const TRACKED_BY: Record<string, string> = { email: "email", ip: "IP", code: "access code" };
+const TRACKED_BY: Record<string, string> = {
+  email: "email",
+  ip: "IP",
+  code: "access code",
+  resend: "staff + student",
+  push: "user",
+};
 
 /** Guard metadata of every controller route, keyed `Controller_method` like Nest's operation ids. */
 export function guardMetadata(app: INestApplication): Map<string, GuardInfo> {

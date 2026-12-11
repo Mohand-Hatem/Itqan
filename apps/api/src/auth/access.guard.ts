@@ -12,6 +12,7 @@ import { AccessReasonCode } from "@itqan/shared";
 import type { Request } from "express";
 import { IS_PUBLIC_KEY } from "./public.decorator.js";
 import {
+  ALLOW_ON_ADMIN_HOST_KEY,
   ALLOW_WHILE_PASSWORD_CHANGE_KEY,
   ROLES_KEY,
   SUPER_ADMIN_ONLY_KEY,
@@ -84,13 +85,25 @@ export class AccessGuard implements CanActivate {
       return true;
     }
 
-    // 3. Admin portal host check (admin.localhost)
+    // 3. Admin portal host check (admin.localhost): fail closed on tenant routes (step 11.8).
+    // Only routes explicitly marked @SuperAdminOnly() or @AllowOnAdminHost() (GET /me) answer here.
     if (reqContext?.kind === "admin") {
       if (!user.isSuperAdmin) {
         throw new ForbiddenException({
           statusCode: 403,
           reason: AccessReasonCode.NO_ACCESS,
           message: "Super admin access required for admin portal.",
+        });
+      }
+      const allowOnAdmin = this.reflector.getAllAndOverride<boolean>(ALLOW_ON_ADMIN_HOST_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]);
+      if (!allowOnAdmin) {
+        throw new ForbiddenException({
+          statusCode: 403,
+          reason: AccessReasonCode.NO_ACCESS,
+          message: "Use Admin Dashboard endpoints for academy operations.",
         });
       }
       return true;
@@ -188,6 +201,11 @@ export class AccessGuard implements CanActivate {
       return true;
     }
 
-    return true;
+    // Fail closed if a protected route is ever reached without a recognized request context.
+    throw new ForbiddenException({
+      statusCode: 403,
+      reason: AccessReasonCode.NO_ACCESS,
+      message: "Access denied.",
+    });
   }
 }

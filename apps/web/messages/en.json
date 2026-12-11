@@ -647,7 +647,8 @@
       "changed": "This student changed, so the page is updated.",
       "failed": "That didn’t go through. Try again.",
       "extended": "10 minutes added to their attempt",
-      "moved": "They can carry on from the other device without losing answers"
+      "moved": "They can carry on from the other device without losing answers",
+      "verificationSent": "Confirmation link sent to the student’s email"
     },
     "page": {
       "crumbs": "Breadcrumb",
@@ -661,7 +662,10 @@
         "suspended": "This account is suspended",
         "suspendedBody": "They can’t sign in to this academy. Their courses, progress and grades are kept.",
         "unverified": "Email not confirmed yet",
-        "unverifiedBody": "They can’t sign in until they open the link we sent."
+        "unverifiedBody": "They can’t sign in until they open the link we sent.",
+        "unverifiedActiveBody": "They can sign in right away and confirm their email from their profile.",
+        "resendVerification": "Send the link again",
+        "verificationSent": "Confirmation link sent"
       },
       "stats": {
         "courses": "Courses",
@@ -700,6 +704,7 @@
         "student_suspend": "Account suspended",
         "student_reactivate": "Account reactivated",
         "student_max_devices": "Device limit changed",
+        "student_verification_resend": "Confirmation link resent",
         "support_request_create": "Sent a request",
         "support_request_approve": "Request approved",
         "support_request_reject": "Request declined",
@@ -952,6 +957,7 @@
       "you": "You",
       "me": "My profile",
       "security": "Password and sessions",
+      "notifications": "Notifications",
       "academy": "Academy · teacher only",
       "brand": "Name and brand",
       "home": "Home page",
@@ -997,6 +1003,26 @@
       "signOut": "Sign out",
       "signedOut": "Signed out of {device}",
       "signOutFailed": "Could not sign out of it. Try again."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "sub": "Choose how this browser alerts you about urgent academy events",
+      "browserTitle": "Alerts in this browser",
+      "browserSub": "Get notified about new device requests and closed quizzes even when this tab is closed.",
+      "browserDenied": "Notifications are blocked in your browser settings. Allow them for this site to turn alerts back on.",
+      "browserUnsupported": "This browser does not support background web notifications.",
+      "browserUnavailable": "Browser push alerts are not configured on this server yet.",
+      "liveTitle": "Live updates",
+      "liveSub": "The bell and inbox refresh automatically while the dashboard is open.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "onChip": "On",
+      "offChip": "Off",
+      "blockedChip": "Blocked",
+      "enabledToast": "Browser alerts turned on for this device",
+      "disabledToast": "Browser alerts turned off",
+      "deniedToast": "Browser permission was not granted",
+      "failedToast": "Could not turn on browser alerts. Try again."
     },
     "academy": {
       "replace": "Replace",
@@ -2407,6 +2433,492 @@
       "policySavedShared": "Saved · updated in all {count} places that use this file",
       "freshLink": "Opened a fresh link, valid 5 minutes",
       "linkFailed": "Could not get a link. Try again."
+    }
+  },
+  "admin": {
+    "brand": "Itqan Platform",
+    "subtitle": "Super Admin Console",
+    "role": "Super Admin",
+    "nav": {
+      "academies": "Academies",
+      "signOut": "Sign out",
+      "mainMenu": "Admin navigation",
+      "openMenu": "Open menu",
+      "sideMenu": "Toggle sidebar",
+      "sections": "Platform sections",
+      "account": "Admin account"
+    },
+    "titles": {
+      "academies": "Academies",
+      "tenantDetail": "Academy details"
+    },
+    "login": {
+      "title": "Admin sign in · Itqan",
+      "heading": "Platform Admin Console",
+      "lead": "Sign in with your Super Admin account to manage academies and platform operations.",
+      "badge": "Restricted to Itqan platform administrators only",
+      "submit": "Sign in to Admin Console",
+      "forgot": "Forgot password?",
+      "foot": "Looking for a teacher or assistant dashboard? Use dashboard.itqan instead.",
+      "art": {
+        "say": "Every academy, domain, and teacher provisioned from one calm console.",
+        "noteTitle": "Super Admin host",
+        "noteBody": "This sign-in only admits platform administrators. Staff and student accounts stay isolated on their own hosts."
+      },
+      "first": {
+        "heading": "Set your permanent password",
+        "lead": "Choose a strong password of at least 12 characters before opening the Admin Console.",
+        "submit": "Save password and continue"
+      },
+      "banners": {
+        "wrong": {
+          "title": "Email or password did not match",
+          "body": "Check both fields and try again."
+        },
+        "suspended": {
+          "title": "This account is suspended",
+          "body": "Ask another platform administrator to reactivate your account."
+        },
+        "limited": {
+          "title": "Too many sign-in attempts",
+          "body": "Please wait {seconds} seconds before trying again."
+        },
+        "notAdmin": {
+          "title": "Super Admin access required",
+          "body": "This account is not a platform administrator. Teachers and assistants sign in on the staff dashboard."
+        },
+        "expired": {
+          "title": "Your session ended",
+          "body": "Sign in again to continue managing the platform."
+        },
+        "signedOut": {
+          "title": "Signed out",
+          "body": "You have been signed out of the Admin Console."
+        },
+        "ok": {
+          "title": "Signed in",
+          "body": "Opening the Admin Console..."
+        }
+      }
+    },
+    "academies": {
+      "subtitle": "Create academies, assign initial teachers, choose website templates, and monitor usage.",
+      "createCta": "New academy",
+      "searchPlaceholder": "Search by academy name, slug, or teacher email...",
+      "kpis": {
+        "total": "Loaded academies",
+        "active": "Active",
+        "paused": "Paused roles",
+        "students": "Total students"
+      },
+      "filters": {
+        "all": "All",
+        "active": "Active",
+        "paused": "Paused",
+        "deleted": "Deleted"
+      },
+      "status": {
+        "active": "Active",
+        "paused": "Paused",
+        "deleted": "Deleted"
+      },
+      "pausedRoles": {
+        "teacher": "Teachers paused",
+        "assistant": "Assistants paused",
+        "student": "Students paused"
+      },
+      "audience": {
+        "school": "School",
+        "college": "College"
+      },
+      "templates": {
+        "classic": "Classic template",
+        "al-awal": "Al-Awal template"
+      },
+      "card": {
+        "teachers": "Teachers",
+        "noTeachers": "No active teachers",
+        "moreTeachers": "+{count} more",
+        "courses": "Courses",
+        "students": "Students",
+        "assistants": "Assistants",
+        "storage": "Storage",
+        "created": "Created {date}",
+        "openSite": "Open site",
+        "manage": "Manage"
+      },
+      "empty": {
+        "title": "No academies match your filter",
+        "body": "Clear your search or create the first academy on the platform.",
+        "reset": "Clear filters"
+      },
+      "error": {
+        "title": "Could not load academies",
+        "body": "Check the API connection and try again.",
+        "retry": "Try again"
+      },
+      "loadMore": "Load more academies",
+      "loadingMore": "Loading..."
+    },
+    "create": {
+      "title": "Create new academy",
+      "description": "Provisions the tenant workspace, website subdomain, and initial teacher account.",
+      "nameLabel": "Academy name",
+      "namePlaceholder": "e.g. Al-Awal Math Academy",
+      "slugLabel": "Subdomain slug",
+      "slugPlaceholder": "e.g. alawal",
+      "slugHint": "3–32 lowercase letters, numbers, or single hyphens.",
+      "slugPreview": "Academy URL:",
+      "audienceLabel": "Audience",
+      "templateLabel": "Website template",
+      "teacherSection": "Initial teacher account",
+      "teacherEmailLabel": "Teacher email",
+      "teacherEmailPlaceholder": "teacher@academy.com",
+      "teacherNameLabel": "Teacher name",
+      "teacherNamePlaceholder": "Optional if linking an existing account",
+      "teacherNameHint": "Used when creating a brand-new user account.",
+      "tempPasswordLabel": "Temporary password",
+      "tempPasswordPlaceholder": "At least 12 characters",
+      "tempPasswordHint": "Required for a new teacher (they will change it on first sign-in). Leave blank to link an existing account.",
+      "generatePassword": "Generate",
+      "copyPassword": "Copy",
+      "copiedPassword": "Password copied to clipboard",
+      "cancel": "Cancel",
+      "submit": "Create academy",
+      "toastCreated": "Academy \"{name}\" created",
+      "toastLinked": "Academy \"{name}\" created and linked to the existing teacher account",
+      "errors": {
+        "slugTaken": "That subdomain slug is already taken.",
+        "emailNotAvailable": "That email already belongs to another academy. Use a different email.",
+        "passwordRequired": "A temporary password (12+ characters) is required for a new teacher account.",
+        "passwordTooShort": "Temporary password must be at least 12 characters.",
+        "nameRequired": "Teacher name is required for a new account.",
+        "invalidBody": "Check the highlighted fields and try again.",
+        "generic": "Could not create the academy. Try again.",
+        "nameMin": "Enter at least 2 characters.",
+        "slugInvalid": "Use 3–32 lowercase letters, numbers, or non-consecutive hyphens (not reserved).",
+        "emailInvalid": "Enter a valid email address.",
+        "passwordMin": "Password must be at least 12 characters."
+      }
+    },
+    "detail": {
+      "back": "Back to academies",
+      "notFoundTitle": "Academy not found",
+      "notFoundBody": "This academy may have been deleted or the link is no longer valid.",
+      "errorTitle": "Could not load academy",
+      "errorBody": "Check the API connection and try again.",
+      "retry": "Try again",
+      "tabs": {
+        "overview": "Overview & lifecycle",
+        "domains": "Custom domains",
+        "members": "Members & invitations",
+        "support": "Support requests",
+        "audit": "Audit log"
+      },
+      "overview": {
+        "settingsTitle": "Academy settings",
+        "settingsDesc": "Update display name, subdomain slug, educational audience, or public website template.",
+        "save": "Save changes",
+        "saved": "Academy settings saved",
+        "noChanges": "No changes to save",
+        "lifecycleTitle": "Role access & pause controls",
+        "lifecycleDesc": "Pausing a role immediately ends active sessions for that role in this academy while other roles keep working.",
+        "roles": {
+          "teacher": {
+            "title": "Teachers",
+            "desc": "Access to the central staff dashboard and course management."
+          },
+          "assistant": {
+            "title": "Assistants",
+            "desc": "Access to assigned staff operations on the dashboard."
+          },
+          "student": {
+            "title": "Students",
+            "desc": "Access to lessons, videos, files, and exams on the academy site."
+          }
+        },
+        "active": "Active",
+        "paused": "Paused",
+        "pauseAction": "Pause",
+        "resumeAction": "Resume",
+        "pauseConfirmTitle": "Pause {role}?",
+        "pauseConfirmBody": "All active {role} sessions in \"{academy}\" will be signed out immediately and blocked from signing in until resumed.",
+        "resumeConfirmTitle": "Resume {role}?",
+        "resumeConfirmBody": "{role} in \"{academy}\" will be able to sign in again immediately.",
+        "pauseSuccess": "{role} paused for this academy",
+        "resumeSuccess": "{role} resumed for this academy",
+        "dangerTitle": "Danger zone",
+        "dangerDesc": "Soft-deleting this academy immediately evicts all active sessions and takes its public site offline.",
+        "deleteButton": "Delete academy",
+        "deleteConfirmTitle": "Delete \"{academy}\"?",
+        "deleteConfirmBody": "This evicts every active session and removes the academy from the active directory. Type the slug below to confirm.",
+        "deleteSlugLabel": "Type \"{slug}\" to confirm",
+        "deleteConfirmAction": "Delete permanently",
+        "deleteSuccess": "Academy \"{academy}\" deleted ({sessions} sessions ended)",
+        "cancel": "Cancel"
+      },
+      "domains": {
+        "title": "Custom domains",
+        "desc": "Attach a teacher's own domain (for example alawal.com). The primary domain is used for student links and redirects.",
+        "hostLabel": "Domain name",
+        "hostPlaceholder": "e.g. alawal.com",
+        "hostHint": "Enter a bare domain name without https://, paths, or ports. Cannot be under the platform root domain.",
+        "setPrimaryOnAdd": "Set as primary domain",
+        "addButton": "Add domain",
+        "primaryBadge": "Primary",
+        "secondaryBadge": "Secondary",
+        "makePrimary": "Make primary",
+        "remove": "Remove",
+        "addedAt": "Added {date}",
+        "emptyTitle": "No custom domains yet",
+        "emptyBody": "Students currently access this academy through its subdomain. Add a custom domain above when ready.",
+        "removeConfirmTitle": "Remove \"{host}\"?",
+        "removeConfirmBody": "The academy will stop answering on {host} immediately. If it was primary, the oldest remaining domain becomes primary.",
+        "removeConfirmAction": "Remove domain",
+        "toastAdded": "Domain \"{host}\" added",
+        "toastPrimary": "\"{host}\" is now the primary domain",
+        "toastRemoved": "Domain \"{host}\" removed",
+        "errors": {
+          "domainNotAllowed": "Use the teacher's own domain, not one under the platform's root domain.",
+          "domainTaken": "That domain is already attached to an academy.",
+          "invalidHost": "Enter a valid bare domain name like alawal.com.",
+          "generic": "Could not update domains. Try again."
+        }
+      },
+      "members": {
+        "title": "Academy members",
+        "desc": "Manage teachers, assistants, and students for this academy. Every academy must keep at least one active teacher.",
+        "addMember": "Add member",
+        "inviteStaff": "Invite staff",
+        "searchPlaceholder": "Search by name or email...",
+        "roleFilter": {
+          "staff": "Staff (Teachers & Assistants)",
+          "teacher": "Teachers",
+          "assistant": "Assistants",
+          "student": "Students",
+          "all": "All roles"
+        },
+        "statusFilter": {
+          "all": "All statuses",
+          "active": "Active",
+          "suspended": "Suspended"
+        },
+        "roles": {
+          "teacher": "Teacher",
+          "assistant": "Assistant",
+          "student": "Student"
+        },
+        "membershipStatus": {
+          "active": "Active",
+          "suspended": "Membership suspended"
+        },
+        "userStatus": {
+          "active": "Account active",
+          "suspended": "Account suspended",
+          "pending": "Email pending"
+        },
+        "mustChangePassword": "Password change required",
+        "actions": {
+          "menu": "Member actions",
+          "makeTeacher": "Promote to teacher",
+          "makeAssistant": "Change to assistant",
+          "suspendMembership": "Suspend in academy",
+          "activateMembership": "Reactivate in academy",
+          "suspendAccount": "Suspend global account",
+          "activateAccount": "Reactivate global account",
+          "setPassword": "Set temporary password",
+          "rescueStudent": "Inspect & rescue student",
+          "removeStaff": "Remove from academy"
+        },
+        "confirm": {
+          "roleTitle": "Change role for {name}?",
+          "roleBody": "Update {name} from {from} to {to} in this academy.",
+          "membershipSuspendTitle": "Suspend {name} in this academy?",
+          "membershipSuspendBody": "They will lose access to this academy until reactivated.",
+          "membershipActivateTitle": "Reactivate {name} in this academy?",
+          "membershipActivateBody": "They will regain access with their current role.",
+          "userSuspendTitle": "Suspend global account for {name}?",
+          "userSuspendBody": "This suspends {name}'s account across the entire platform and immediately evicts all active sessions.",
+          "userActivateTitle": "Reactivate global account for {name}?",
+          "userActivateBody": "{name} will be able to sign in again.",
+          "removeTitle": "Remove {name} from this academy?",
+          "removeBody": "This deletes their staff membership and ends active sessions for this academy.",
+          "confirmButton": "Confirm",
+          "cancel": "Cancel"
+        },
+        "toast": {
+          "roleUpdated": "Updated role for {name}",
+          "membershipUpdated": "Updated academy membership for {name}",
+          "userSuspended": "Suspended {name} ({sessions} sessions ended)",
+          "userActivated": "Reactivated {name}",
+          "removed": "Removed {name} ({sessions} sessions ended)",
+          "memberAdded": "Added {name} as {role}",
+          "memberLinked": "Linked existing account as {role}",
+          "inviteSent": "Invitation sent to {email}"
+        },
+        "emptyTitle": "No members match your filter",
+        "emptyBody": "Try changing the role filter or search term, or add a new member.",
+        "loadMore": "Load more members",
+        "addDialog": {
+          "title": "Add member directly",
+          "desc": "Creates a new account or links an existing account directly to this academy.",
+          "roleLabel": "Role",
+          "emailLabel": "Email address",
+          "emailPlaceholder": "person@academy.com",
+          "nameLabel": "Full name",
+          "namePlaceholder": "Optional if linking an existing account",
+          "passwordLabel": "Temporary password",
+          "passwordHint": "Required for a new account (min {min} characters). Leave blank to link an existing account.",
+          "submit": "Add member"
+        },
+        "inviteDialog": {
+          "title": "Invite staff member",
+          "desc": "Sends an email invitation link to join this academy as a teacher or assistant.",
+          "roleLabel": "Staff role",
+          "emailLabel": "Email address",
+          "emailPlaceholder": "staff@academy.com",
+          "submit": "Send invitation"
+        },
+        "passwordDialog": {
+          "title": "Set temporary password",
+          "desc": "Sets a new password for {name}, forces a password change at next sign-in, and ends all active sessions.",
+          "passwordLabel": "New temporary password",
+          "passwordHint": "Minimum {min} characters for {role}.",
+          "submit": "Set password",
+          "toastSuccess": "Temporary password set for {name} ({sessions} sessions ended)"
+        },
+        "errors": {
+          "lastTeacher": "This academy must keep at least one active teacher. Add or activate another teacher first.",
+          "emailNotAvailable": "This email already belongs to another academy. Use a different email.",
+          "alreadyMember": "This person already belongs to this academy.",
+          "passwordRequired": "A temporary password is required when creating a new account.",
+          "passwordTooShort": "Password is too short for this role.",
+          "nameRequired": "Full name is required when creating a new account.",
+          "cannotSuspendSelf": "You cannot suspend your own Super Admin account.",
+          "superAdminProtected": "A Super Admin's password can only be reset with the bootstrap recovery command.",
+          "notStaff": "This action is only available for teachers and assistants.",
+          "generic": "Action failed. Try again."
+        }
+      },
+      "support": {
+        "title": "Academy support requests",
+        "desc": "Review and decide student device-change, sign-out, and general help requests inside this academy.",
+        "searchPlaceholder": "Search by student name, email, or message...",
+        "statusFilter": {
+          "open": "Open",
+          "done": "Decided",
+          "all": "All"
+        },
+        "typeFilter": {
+          "all": "All types",
+          "device_change": "Device change",
+          "sign_out_other": "Sign out other",
+          "general": "General help"
+        },
+        "statuses": {
+          "open": "Open",
+          "approved": "Approved",
+          "rejected": "Rejected",
+          "closed": "Closed"
+        },
+        "types": {
+          "device_change": "Device change",
+          "sign_out_other": "Sign out other",
+          "general": "General help"
+        },
+        "pendingDevice": "Requesting device: {device}",
+        "replacesCount": "Approving revokes {count} older device(s) to fit limit ({max}).",
+        "sessionsCount": "Approving ends {count} active session(s).",
+        "decidedBy": "Decided by {name} · {date}",
+        "reply": "Staff reply: {text}",
+        "inspectStudent": "Inspect student",
+        "approve": "Approve",
+        "reject": "Reject",
+        "confirmApproveTitle": "Approve request for {name}?",
+        "confirmApproveBody": "This applies the requested device or session rescue action immediately and records an audit entry.",
+        "confirmRejectTitle": "Reject request for {name}?",
+        "confirmRejectBody": "The request will be marked as rejected without changing the student's devices or sessions.",
+        "toastApproved": "Request approved for {name}",
+        "toastRejected": "Request rejected for {name}",
+        "errors": {
+          "requestStale": "The student's pending browser is no longer waiting. Ask the student to submit a new request.",
+          "alreadyDecided": "This request has already been decided.",
+          "generic": "Could not update the request. Try again."
+        },
+        "emptyTitle": "No support requests found",
+        "emptyBody": "There are no student requests matching the current filter in this academy.",
+        "loadMore": "Load more requests"
+      },
+      "rescue": {
+        "title": "Student rescue & access",
+        "loading": "Loading student details...",
+        "error": "Could not load student details. Try again.",
+        "statusActive": "Active in academy",
+        "statusSuspended": "Suspended in academy",
+        "activeSessions": "{count} active session(s)",
+        "accessTitle": "Access & device limit",
+        "maxDevicesLabel": "Max registered devices (1–10)",
+        "saveLimit": "Save limit",
+        "suspend": "Suspend student",
+        "reactivate": "Reactivate student",
+        "forceSignOut": "Force sign-out all sessions",
+        "devicesTitle": "Registered devices",
+        "noDevices": "No devices registered yet.",
+        "deviceStatus": {
+          "active": "Active",
+          "pending": "Pending approval",
+          "revoked": "Revoked"
+        },
+        "lastSeen": "Last seen {date}",
+        "revokeDevice": "Revoke",
+        "enrollmentsTitle": "Course enrollments",
+        "noEnrollments": "No course enrollments.",
+        "enrollmentStatus": {
+          "active": "Active",
+          "terminated": "Terminated"
+        },
+        "progressLabel": "{done} / {total} completed",
+        "terminateEnrollment": "End enrollment",
+        "close": "Close",
+        "confirmSignOutTitle": "Sign out all sessions for {name}?",
+        "confirmSignOutBody": "Every active browser session for this student in this academy will end immediately.",
+        "confirmRevokeTitle": "Revoke this device?",
+        "confirmRevokeBody": "The device \"{device}\" will be revoked and signed out immediately.",
+        "confirmTerminateTitle": "End enrollment in \"{course}\"?",
+        "confirmTerminateBody": "The student will immediately lose access to this course's videos, files, and exams.",
+        "toastLimitSaved": "Max devices updated to {limit}",
+        "toastStatusSaved": "Student access updated",
+        "toastSignedOut": "All active sessions ended for {name}",
+        "toastDeviceRevoked": "Device revoked",
+        "toastEnrollmentEnded": "Enrollment terminated",
+        "toastError": "Action failed. Try again."
+      },
+      "audit": {
+        "title": "Academy audit log",
+        "desc": "Read-only timeline of staff, student, and Super Admin actions inside this academy.",
+        "categories": {
+          "all": "All events",
+          "people": "People & devices",
+          "content": "Courses & content",
+          "quiz": "Quizzes & attempts",
+          "access": "Codes & invites",
+          "settings": "Settings",
+          "auth": "Sign-ins"
+        },
+        "actionPlaceholder": "Filter exact action (e.g. device.revoke)...",
+        "fromDate": "From date",
+        "toDate": "To date",
+        "clearDates": "Clear",
+        "systemActor": "System / Anonymous",
+        "detailsToggle": "Details",
+        "hideDetails": "Hide",
+        "targetLabel": "Target",
+        "ipLabel": "IP",
+        "noMeta": "No extra metadata recorded.",
+        "emptyTitle": "No audit entries match your filter",
+        "emptyBody": "Try clearing the category, action, or date filter.",
+        "loadMore": "Load older entries"
+      }
     }
   }
 }

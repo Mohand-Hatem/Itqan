@@ -8,6 +8,7 @@ import type {
   MarkNotificationsReadResponseDto,
 } from "@itqan/shared";
 import { SCOPED_PRISMA } from "../database/database.module.js";
+import { PushTokensService } from "./push-tokens.service.js";
 import { SseService } from "./sse.service.js";
 
 export type NotificationEmailOptions = {
@@ -71,6 +72,7 @@ export class NotificationsService {
   constructor(
     @Inject(SCOPED_PRISMA) private readonly db: ScopedPrismaClient,
     @Optional() @Inject(SseService) private readonly sseService?: SseService,
+    @Optional() @Inject(PushTokensService) private readonly pushTokensService?: PushTokensService,
   ) {}
 
   /**
@@ -103,8 +105,15 @@ export class NotificationsService {
     });
 
     // Inside a transaction the push waits for commit, so nobody sees a row that rolls back.
-    if (!tx) this.emitCreated(row);
-    else registerPostCommit?.(() => this.emitCreated(row));
+    if (!tx) {
+      this.emitCreated(row);
+      void this.dispatchPush(row);
+    } else {
+      registerPostCommit?.(() => {
+        this.emitCreated(row);
+        void this.dispatchPush(row);
+      });
+    }
 
     if (input.sendEmail) {
       const emailPayload = {
@@ -155,7 +164,10 @@ export class NotificationsService {
     const rows = await tx.notification.createManyAndReturn!({ data });
 
     return () => {
-      for (const row of rows) this.emitCreated(row);
+      for (const row of rows) {
+        this.emitCreated(row);
+        void this.dispatchPush(row);
+      }
       const emails = inputs.filter((input) => input.sendEmail);
       if (emails.length === 0) return;
       void (async () => {
@@ -198,6 +210,20 @@ export class NotificationsService {
   async notify(inputs: CreateNotificationInput[]): Promise<void> {
     const afterCommit = await this.stage(this.db, inputs);
     afterCommit();
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private dispatchPush(row: any): Promise<unknown> | void {
+    if (!this.pushTokensService) return;
+    return this.pushTokensService.sendNotificationPush({
+      notificationId: row.id,
+      tenantId: row.tenantId,
+      userId: row.userId,
+      type: row.type,
+      title: row.title,
+      body: row.body,
+      data: (row.data ?? {}) as Record<string, unknown>,
+    });
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

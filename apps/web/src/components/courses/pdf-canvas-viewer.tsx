@@ -17,6 +17,7 @@ type PdfPageProxy = {
   render: (opts: {
     canvasContext: CanvasRenderingContext2D;
     viewport: { width: number; height: number };
+    transform?: number[];
     canvas?: HTMLCanvasElement;
   }) => { promise: Promise<void>; cancel: () => void };
 };
@@ -80,7 +81,12 @@ export function PdfCanvasViewer({
       try {
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-        const task = pdfjs.getDocument({ url }) as unknown as {
+        const task = pdfjs.getDocument({
+          url,
+          cMapUrl: "/pdfjs/cmaps/",
+          cMapPacked: true,
+          standardFontDataUrl: "/pdfjs/standard_fonts/",
+        }) as unknown as {
           promise: Promise<unknown>;
           destroy?: () => Promise<void>;
         };
@@ -123,18 +129,29 @@ export function PdfCanvasViewer({
         const base = p.getViewport({ scale: 1 });
         const avail = Math.max(220, (stageWidth || stageRef.current?.clientWidth || 544) - 44);
         const targetCssWidth = Math.min(500, avail) * (zoom / 100);
+        const viewport = p.getViewport({ scale: targetCssWidth / base.width });
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const viewport = p.getViewport({ scale: (targetCssWidth / base.width) * dpr });
 
         const canvas = mainCanvasRef.current;
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-        canvas.style.width = `${Math.round(targetCssWidth)}px`;
-        canvas.style.height = `${Math.round((base.height / base.width) * targetCssWidth)}px`;
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = `${Math.floor(viewport.width)}px`;
+        canvas.style.height = `${Math.floor(viewport.height)}px`;
 
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
-        renderTask = p.render({ canvasContext: ctx, viewport, canvas });
+        // PDF.js assumes LTR Canvas2D glyph alignment; under <html dir="rtl"> Canvas2D inherits
+        // "rtl" and anchors each glyph on the right edge, scrambling kerning and overlapping text.
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.direction = "ltr";
+        ctx.textAlign = "left";
+        renderTask = p.render({
+          canvasContext: ctx,
+          viewport,
+          transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined,
+          canvas,
+        });
         await renderTask.promise;
         if (!cancelled) setPageRendering(false);
       } catch {
@@ -206,7 +223,7 @@ export function PdfCanvasViewer({
           <div className="grid h-[420px] place-items-center text-sm font-semibold text-ink-2">{t("loadingPdf")}</div>
         ) : (
           <div className={cn("bg-paper shadow-[0_2px_10px_rgba(26,23,18,.2)] transition-opacity", pageRendering && "opacity-75")}>
-            <canvas ref={mainCanvasRef} className="block max-w-none" />
+            <canvas ref={mainCanvasRef} dir="ltr" className="block max-w-none" />
           </div>
         )}
       </div>
@@ -245,6 +262,10 @@ function PdfThumb({
         canvas.height = Math.floor(viewport.height);
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.direction = "ltr";
+        ctx.textAlign = "left";
         renderTask = p.render({ canvasContext: ctx, viewport, canvas });
         await renderTask.promise;
       } catch {
@@ -272,7 +293,7 @@ function PdfThumb({
         active && "border-ink bg-[rgba(255,253,248,.5)] font-bold text-ink",
       )}
     >
-      <canvas ref={ref} className="block w-full rounded-[3px] bg-paper shadow-[0_1px_3px_rgba(26,23,18,.25)]" />
+      <canvas ref={ref} dir="ltr" className="block w-full rounded-[3px] bg-paper shadow-[0_1px_3px_rgba(26,23,18,.25)]" />
       <span>{display}</span>
     </button>
   );

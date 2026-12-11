@@ -99,10 +99,17 @@ Files and videos live in R2 (docs/03 §4). Each environment has its own two buck
 ```json
 [
   {
-    "AllowedOrigins": ["http://localhost:3000", "http://*.localhost:3000"],
+    "AllowedOrigins": [
+      "http://localhost:3000",
+      "http://*.localhost:3000",
+      "http://localhost:3001",
+      "http://*.localhost:3001",
+      "http://localhost:8080",
+      "http://*.localhost:8080"
+    ],
     "AllowedMethods": ["GET", "PUT", "HEAD"],
-    "AllowedHeaders": ["Content-Type"],
-    "ExposeHeaders": ["ETag", "Content-Length"],
+    "AllowedHeaders": ["Content-Type", "Range"],
+    "ExposeHeaders": ["ETag", "Content-Length", "Accept-Ranges", "Content-Range"],
     "MaxAgeSeconds": 3600
   }
 ]

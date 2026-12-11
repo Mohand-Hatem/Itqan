@@ -27,6 +27,7 @@ export const TENANT_MODELS: ReadonlySet<string> = new Set([
   "Announcement",
   "Comment",
   "TenantDomain",
+  "PushToken",
 ]);
 
 export class TenantScopeError extends Error {

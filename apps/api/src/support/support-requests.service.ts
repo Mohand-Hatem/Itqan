@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Inject,
@@ -236,21 +237,16 @@ export class SupportRequestsService {
     return created;
   }
 
-  /** Staff answers and closes a support request (step 9.8a, FR-N05). */
+  /** Staff answers and closes a general support request (step 9.8a, FR-N05; locked in 11.5). */
   async close(id: string, actorUserId: string, responseMessage?: string) {
     return this.db.$transaction(async (tx) => {
-      const request = await tx.supportRequest.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          type: true,
-          status: true,
-          membership: { select: { userId: true } },
-        },
-      });
-      if (!request) throw new NotFoundException();
-      if (request.status !== "open") {
-        throw conflict(SupportRequestReason.REQUEST_NOT_OPEN, "This request was already decided.");
+      const request = await this.lockOpenRequest(tx, id);
+      if (request.type !== "general") {
+        throw new BadRequestException({
+          statusCode: 400,
+          reason: "ONLY_GENERAL_CLOSEABLE",
+          message: "Use approve or reject for device and sign-out requests.",
+        });
       }
       const now = new Date();
       const updated = await tx.supportRequest.update({
@@ -280,7 +276,7 @@ export class SupportRequestsService {
       );
       return {
         ...updated,
-        studentUserId: request.membership.userId,
+        studentUserId: request.userId,
       };
     }).then(async (res) => {
       if (this.notificationsService) {
@@ -342,6 +338,7 @@ export class SupportRequestsService {
             data: { status: "revoked", revokedAt: now },
           });
           await tx.session.deleteMany({ where: { deviceId: { in: revokedDeviceIds } } });
+          await tx.pushToken.deleteMany({ where: { deviceId: { in: revokedDeviceIds } } });
         }
         await tx.device.update({ where: { id: pending.id }, data: { status: "active" } });
       } else if (request.type === "sign_out_other") {
@@ -405,6 +402,7 @@ export class SupportRequestsService {
           where: { id: request.pendingDeviceId, status: "pending" },
           data: { status: "revoked", revokedAt: now },
         });
+        await tx.pushToken.deleteMany({ where: { deviceId: request.pendingDeviceId } });
       }
       await this.closeRequest(tx, id, "rejected", actorUserId, now);
       await this.audit.record(

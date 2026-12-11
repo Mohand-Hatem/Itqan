@@ -105,6 +105,14 @@ jobs:
           push: false
           tags: itqan-web:test
 
+      - name: Build Docker image for Sites
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: apps/sites/Dockerfile
+          push: false
+          tags: itqan-sites:test
+
       - name: Build Docker image for API
         uses: docker/build-push-action@v5
         with:

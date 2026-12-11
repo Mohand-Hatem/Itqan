@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useNow, useTranslations } from "next-intl";
+import { useState } from "react";
 import { useAgo, useDeviceName } from "@/components/requests/request-parts";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -52,6 +53,7 @@ export function StudentPage({ initial }: { initial: StudentDetail }) {
   const isTeacher = useIsTeacher();
   const data = useStudent(initial.profile.membershipId, initial).data ?? initial;
   const { act, busy, pending } = useStudentAct(initial.profile.membershipId);
+  const [resentVerification, setResentVerification] = useState(false);
 
   const { profile: p, courses, devices, deviceRequest, sessions } = data;
   const suspended = p.status === "suspended";
@@ -143,7 +145,25 @@ export function StudentPage({ initial }: { initial: StudentDetail }) {
       )}
       {!p.emailVerified && (
         <Notice tone="info" icon={Mail} title={t("page.alerts.unverified")}>
-          {t("page.alerts.unverifiedBody")}
+          {p.userStatus === "active" ? t("page.alerts.unverifiedActiveBody") : t("page.alerts.unverifiedBody")}
+          {p.userStatus !== "active" && (
+            <div className="mt-2.5">
+              <Button
+                type="button"
+                size="sm"
+                variant="light"
+                className={lineBtn}
+                disabled={resentVerification || pending}
+                busy={busy("resendVerification")}
+                onClick={() => {
+                  setResentVerification(true);
+                  act({ kind: "resendVerification" }, "verificationSent");
+                }}
+              >
+                {resentVerification ? t("page.alerts.verificationSent") : t("page.alerts.resendVerification")}
+              </Button>
+            </div>
+          )}
         </Notice>
       )}
 

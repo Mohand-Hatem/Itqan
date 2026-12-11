@@ -17,7 +17,7 @@ import { CodeRedemptionService } from "./code-redemption.service.js";
 
 // Per-code limit only (step 10.3); the support routes' email and IP limits do not apply here.
 @UseGuards(ThrottlerGuard)
-@SkipThrottle({ email: true, ip: true })
+@SkipThrottle({ email: true, ip: true, resend: true, push: true })
 @Controller("register-with-code")
 export class RegisterWithCodeController {
   constructor(@Inject(CodeRedemptionService) private readonly service: CodeRedemptionService) {}
@@ -41,7 +41,7 @@ export class RegisterWithCodeController {
 
 // Per-code limit only (step 10.3); the support routes' email and IP limits do not apply here.
 @UseGuards(ThrottlerGuard)
-@SkipThrottle({ email: true, ip: true })
+@SkipThrottle({ email: true, ip: true, resend: true, push: true })
 @Controller("codes")
 export class CodesController {
   constructor(@Inject(CodeRedemptionService) private readonly service: CodeRedemptionService) {}

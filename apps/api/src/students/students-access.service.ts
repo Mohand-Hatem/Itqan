@@ -1,7 +1,9 @@
-import { ForbiddenException, Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
+import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
+import type { Auth } from "@itqan/auth";
 import { getRequestContext, type ScopedPrismaClient } from "@itqan/database";
 import { AccessReasonCode, type StudentAccessPatch } from "@itqan/shared";
 import { AuditService } from "../audit/audit.service.js";
+import { AUTH_INSTANCE } from "../auth/session.guard.js";
 import { SCOPED_PRISMA } from "../database/database.module.js";
 import { SseService } from "../notifications/sse.service.js";
 
@@ -17,6 +19,7 @@ export class StudentsAccessService {
   constructor(
     @Inject(SCOPED_PRISMA) private readonly db: ScopedPrismaClient,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(AUTH_INSTANCE) private readonly auth: Auth,
     @Optional() @Inject(SseService) private readonly sseService?: SseService,
   ) {}
 
@@ -48,6 +51,7 @@ export class StudentsAccessService {
             data: { status: "revoked", revokedAt: new Date() },
           });
           const { count } = await tx.session.deleteMany({ where: { deviceId } });
+          await tx.pushToken.deleteMany({ where: { deviceId } });
           await this.audit.record(
             {
               action: "device.revoke",
@@ -140,6 +144,9 @@ export class StudentsAccessService {
           const { count } = await tx.session.deleteMany({
             where: { userId: student.userId, tenantId: context.tenantId },
           });
+          await tx.pushToken.deleteMany({
+            where: { userId: student.userId, tenantId: context.tenantId },
+          });
           await record("student.suspend", { sessionsEnded: count });
         } else {
           await record("student.reactivate");
@@ -159,6 +166,50 @@ export class StudentsAccessService {
 
       return { membershipId, status, maxDevices };
     });
+  }
+
+  /**
+   * Step 11.4 (6.8b follow-up): resend the email verification link for a self-registered pending
+   * student of this academy. The link is built for the student's own academy site (10S.14).
+   * Preserves docs/05 §1a: directly-created active accounts verify only from their own signed-in session.
+   */
+  async resendVerification(membershipId: string, actorUserId: string) {
+    const student = await this.db.membership.findUnique({
+      where: { id: membershipId },
+      select: {
+        role: true,
+        user: { select: { id: true, email: true, status: true, emailVerified: true } },
+      },
+    });
+    if (student?.role !== "student") throw new NotFoundException();
+    if (student.user.emailVerified) {
+      throw new ConflictException({
+        statusCode: 409,
+        reason: "ALREADY_VERIFIED",
+        message: "This student's email is already confirmed.",
+      });
+    }
+    if (student.user.status !== "pending") {
+      throw new ConflictException({
+        statusCode: 409,
+        reason: "ACCOUNT_NOT_PENDING",
+        message: "Only pending self-registered accounts can be resent a verification email by staff.",
+      });
+    }
+
+    await this.auth.api.sendVerificationEmail({
+      body: { email: student.user.email },
+    });
+
+    await this.audit.record({
+      action: "student.verification_resend",
+      targetType: "membership",
+      targetId: membershipId,
+      actorUserId,
+      meta: { userId: student.user.id },
+    });
+
+    return { membershipId, sent: true as const };
   }
 
   /** A student membership of this tenant (404 for other tenants and for staff), user row locked. */

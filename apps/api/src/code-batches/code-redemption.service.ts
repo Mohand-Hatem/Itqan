@@ -109,6 +109,7 @@ export class CodeRedemptionService {
         },
         data: {
           redeemedAt: new Date(),
+          codeEncrypted: null,
         },
       });
 
@@ -337,6 +338,7 @@ export class CodeRedemptionService {
         data: {
           redeemedAt: new Date(),
           redeemedBy: authUser.id,
+          codeEncrypted: null,
         },
       });
 
@@ -397,6 +399,8 @@ export class CodeRedemptionService {
             status: "active",
             source: "code",
             grantedBy: code.batch.createdById,
+            terminatedAt: null,
+            terminatedBy: null,
             updatedAt: new Date(),
           },
         });

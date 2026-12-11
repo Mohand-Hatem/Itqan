@@ -5,8 +5,18 @@ import { defineConfig } from "vitest/config";
 config({ quiet: true });
 
 export default defineConfig({
-  // apps/web's `@/` import alias (its tsconfig paths), for web specs that render components.
-  resolve: { alias: [{ find: /^@\//, replacement: `${import.meta.dirname}/apps/web/src/` }] },
+  // Resolve `@/` to the owning Next.js app (apps/web or apps/sites) so both apps' specs can import `@/...`.
+  plugins: [
+    {
+      name: "workspace-at-alias",
+      enforce: "pre",
+      resolveId(source, importer) {
+        if (!source.startsWith("@/")) return null;
+        const app = importer?.replaceAll("\\", "/").includes("/apps/sites/") ? "sites" : "web";
+        return this.resolve(`${import.meta.dirname}/apps/${app}/src/${source.slice(2)}`, importer, { skipSelf: true });
+      },
+    },
+  ],
   test: {
     globals: true,
     environment: "node",
