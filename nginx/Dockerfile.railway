@@ -1,0 +1,14 @@
+FROM nginx:alpine
+
+# Defaults match Railway service names (`api`, `web`, `sites`) and Railway internal IPv6 DNS.
+ENV PORT=80
+ENV NGINX_RESOLVER="[fd12::10]"
+ENV API_UPSTREAM="api.railway.internal:4000"
+ENV WEB_UPSTREAM="web.railway.internal:3000"
+ENV SITES_UPSTREAM="sites.railway.internal:3001"
+
+COPY nginx/nginx.railway.conf.template /etc/nginx/nginx.conf.template
+
+EXPOSE 80
+
+CMD ["/bin/sh", "-c", "envsubst '${PORT} ${NGINX_RESOLVER} ${API_UPSTREAM} ${WEB_UPSTREAM} ${SITES_UPSTREAM}' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf && exec nginx -g 'daemon off;'"]
